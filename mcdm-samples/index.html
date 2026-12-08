@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>MCDM Samples: One Problem, Many Judges</title>
+<meta name="description" content="Companion to How AI Broke Through: run one build-project choice through SAW, TOPSIS, PROMETHEE, ELECTRE, AHP, PAPRIKA, AIRM, ANP, MACBETH and MAGIQ — decision-science engines that formalize preference, with live arithmetic and honest disagreements.">
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --surface2:#f4efe4;
+    --ink:#1d1a15; --muted:#655d4f; --faint:#8a8172;
+    --line:#e2dac8; --line-strong:#cbbfa3;
+    --accent:#8a5410; --accent-ink:#6f420b; --accent-soft:#f3e8d2;
+    --good:#1e6b3a; --good-bg:#e6f2e9;
+    --bad:#9b2c2c; --bad-bg:#f9e8e8;
+    --warn:#7a5a00; --warn-bg:#f7eed3;
+    --code-bg:#211d18; --code-ink:#f2ead6;
+    --shadow:0 1px 3px rgba(30,25,15,.07),0 8px 28px rgba(30,25,15,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110; --surface:#1e1b18; --surface2:#26221d;
+      --ink:#ece6d8; --muted:#b3a996; --faint:#8d8474;
+      --line:#38322a; --line-strong:#524a3c;
+      --accent:#e3a44e; --accent-ink:#eec27e; --accent-soft:#2f2716;
+      --good:#6fce8d; --good-bg:#1c2f22;
+      --bad:#e88a8a; --bad-bg:#331e1e;
+      --warn:#e0c06a; --warn-bg:#2f2a16;
+      --code-bg:#0c0b09; --code-ink:#f2ead6;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  a:hover{text-decoration-thickness:2px}
+  sup a{text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700}
+  button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:800px;margin:0 auto;padding:28px 20px 72px}
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  header.chapter{padding-bottom:20px;border-bottom:3px double var(--accent);margin-bottom:8px}
+  h1{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:18.5px;line-height:1.5;margin:0}
+  .chapter-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+  .chip strong{color:var(--ink)}
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0 8px;box-shadow:var(--shadow)}
+  .toc h2{border:0;margin:0 0 10px;padding:0;font-size:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{margin:0;padding-left:22px;font-size:15.5px;columns:2;column-gap:32px}
+  .toc li{margin-bottom:5px;break-inside:avoid}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:560px){.toc ol{columns:1}}
+  h2{font-size:26px;line-height:1.25;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+  h3{font-size:20.5px;margin:30px 0 8px;line-height:1.3}
+  h4{font-size:17px;margin:22px 0 6px}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 15px;padding-left:26px}
+  li{margin-bottom:6px}
+  strong{font-weight:700}
+  blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+  blockquote p{margin:0}
+  .small{font-size:14.5px;color:var(--muted)}
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:15px 18px;margin:20px 0}
+  .callout .label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)} .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)} .callout.honest .label{color:var(--warn)}
+  .callout.good{border-left-color:var(--good)} .callout.good .label{color:var(--good)}
+  .callout.wall{border-left-color:var(--bad);background:var(--bad-bg)} .callout.wall .label{color:var(--bad)}
+  .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .figure-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .figure-card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.15}
+  .figure-card .cap{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+  .math{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 16px;margin:15px 0;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:15px 17px;margin:15px 0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+  pre.code code{background:none;padding:0;font-size:inherit;color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.87em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:15px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .scroll table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+  .scroll th,.scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .scroll th{background:var(--surface2);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll tr:last-child td{border-bottom:0}
+  .scroll td.num,.scroll th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .scroll tr.winner td{background:var(--good-bg);font-weight:700}
+  .scroll td.hot{background:var(--accent-soft);font-weight:700}
+  .scroll td.blocked{background:var(--bad-bg)}
+  .refs-note{background:var(--accent-soft);border-radius:8px;padding:13px 17px;font-size:15px;margin:12px 0 18px;line-height:1.6}
+  ol.refs{font-size:14.5px;padding-left:24px}
+  ol.refs li{margin-bottom:9px;overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px;padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;white-space:nowrap}
+  .next-chapter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;margin-top:38px;box-shadow:var(--shadow)}
+  footer{margin-top:46px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+  @media(max-width:480px){
+    body{font-size:16.5px}
+    .wrap{padding:20px 15px 60px}
+    h1{font-size:29px} h2{font-size:23px}
+    .math{font-size:12px} pre.code{font-size:12px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  /* --- page-specific additions (MCDM Samples) --- */
+  .play{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .play h3{margin-top:0}
+  .play .hint{font-size:15px;color:var(--muted)}
+  .ctl{margin:14px 0}
+  .ctl label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:12px;margin-bottom:4px;flex-wrap:wrap}
+  .ctl label output{font-variant-numeric:tabular-nums;color:var(--accent-ink);font-weight:700;overflow-wrap:anywhere}
+  .ctl input[type="range"]{width:100%;min-height:36px;accent-color:var(--accent);cursor:pointer}
+  .play-out{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-top:14px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .btn{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;background:var(--surface2);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;min-height:44px}
+  .btn:hover{border-color:var(--accent)}
+  .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#1d1a15}}
+  .badge{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.05em;border-radius:4px;padding:2px 7px;white-space:nowrap}
+  .badge.pass{background:var(--good-bg);color:var(--good)}
+  .badge.fail{background:var(--bad-bg);color:var(--bad)}
+  .badge.warnb{background:var(--warn-bg);color:var(--warn)}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 82px;gap:10px;align-items:center;margin:8px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+  @media(max-width:480px){.bar-row{grid-template-columns:104px 1fr 68px;font-size:13px}}
+  .bar-track{background:var(--surface2);border:1px solid var(--line);border-radius:6px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent);min-width:0}
+  .bar-fill.win{background:var(--good)}
+  .bar-fill.neg{background:var(--bad)}
+  .bar-val{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .mini{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+  .mini h4{margin:0 0 8px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .mini p:last-child{margin-bottom:0}
+  .beliefbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  @media(max-width:640px){.beliefbox{grid-template-columns:1fr}}
+  .beliefbox .bb{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface2);font-size:15px;line-height:1.55}
+  .beliefbox .bb b{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+  .beliefbox .bb.belief b{color:var(--good)}
+  .beliefbox .bb.failure b{color:var(--bad)}
+  .beliefbox .bb p{margin:0}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
+  .tab{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13.5px;font-weight:700;background:var(--surface2);color:var(--muted);border:1px solid var(--line-strong);border-bottom:0;border-radius:9px 9px 0 0;padding:10px 13px;min-height:44px}
+  .tab[aria-selected="true"]{background:var(--surface);color:var(--accent-ink);border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+  .panel{border:1px solid var(--line-strong);border-radius:0 12px 12px 12px;background:var(--surface);padding:20px;box-shadow:var(--shadow)}
+  .panel[hidden]{display:none}
+  @media(max-width:480px){.panel{padding:15px}.tab{padding:9px 10px;font-size:12.5px}}
+  .weights-strip{background:var(--accent-soft);border:1px solid var(--line-strong);border-radius:10px;padding:13px 16px;margin:16px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.6}
+  .weights-strip .ws-title{font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink)}
+  .rankline{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin:12px 0;overflow-wrap:anywhere;line-height:1.65}
+  .pairrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:10px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14.5px}
+  .pairrow select{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14.5px;min-height:44px;padding:6px 8px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--ink);max-width:100%}
+  @media(max-width:560px){.pairrow{grid-template-columns:1fr}}
+  fieldset{border:1px solid var(--line);border-radius:8px;margin:14px 0;padding:12px 14px}
+  legend{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0 6px}
+  .radiorow{display:flex;flex-wrap:wrap;gap:14px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14.5px}
+  .radiorow label{display:flex;gap:7px;align-items:center;min-height:44px;cursor:pointer}
+  .radiorow input{width:20px;height:20px;accent-color:var(--accent)}
+  .qbox{border:1px solid var(--line-strong);border-radius:10px;padding:16px;background:var(--surface2);margin:14px 0}
+  .qbox .qprog{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink)}
+  .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  @media(max-width:560px){.optgrid{grid-template-columns:1fr}}
+  .optcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.55}
+  .optcard b{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .static-figure{font-variant-numeric:tabular-nums}
+  .teach{font-size:19px;line-height:1.5;font-style:italic;text-align:center;margin:18px 0;padding:14px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  noscript .nojs{display:block;background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:12px 15px;margin:14px 0;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="chapter">
+  <p class="series">How AI Broke Through · A learning project</p>
+  <h1>MCDM Samples: One Problem, Many Judges</h1>
+  <p class="subtitle">Ten decision engines, one choice of next build project, zero agreement guaranteed. Run each judge by hand — weighted sums, ideal points, preference flows, vetoes, pairwise comparisons, trade-off questions, stability checks — and watch the same data produce different second places. The method is a philosophy before it is arithmetic.</p>
+  <div class="chapter-meta">
+    <span class="chip">Companion to: <strong><a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> · <a href="../chapter-5-scale-then-manners/">Chapter 5 (RLHF)</a></strong></span>
+    <span class="chip">Sibling page: <strong><a href="../decision-making-samples/">Decision-Making Samples</a></strong></span>
+    <span class="chip">You&rsquo;ll run: <strong>SAW · TOPSIS · PROMETHEE · ELECTRE · AHP · PAPRIKA · AIRM · ANP · MACBETH · MAGIQ</strong></span>
+  </div>
+</header>
+<nav class="toc" aria-label="Page contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#intro">Introduction: AI&rsquo;s neighbor, honestly labelled</a></li>
+    <li><a href="#problem">The one problem</a></li>
+    <li><a href="#families">The families: what each one believes</a></li>
+    <li><a href="#switcher">The method switcher</a></li>
+    <li><a href="#panel-saw">SAW — the weighted sum</a></li>
+    <li><a href="#panel-topsis">TOPSIS — nearest the ideal</a></li>
+    <li><a href="#panel-promethee">PROMETHEE — preference flows</a></li>
+    <li><a href="#panel-electre">ELECTRE — concordance and veto</a></li>
+    <li><a href="#panel-ahp">AHP — pairwise weights</a></li>
+    <li><a href="#panel-paprika">PAPRIKA — trade-off questions</a></li>
+    <li><a href="#panel-airm">AIRM — the stability strip</a></li>
+    <li><a href="#panel-anp">ANP — feedback weights</a></li>
+    <li><a href="#panel-macbeth">MACBETH — words into a scale</a></li>
+    <li><a href="#panel-magiq">MAGIQ — ranks into weights</a></li>
+    <li><a href="#why-ai">Why this matters for AI now</a></li>
+    <li><a href="#exercises">Exercises</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<section id="intro">
+<h2><span class="era">Companion · Start here</span>Introduction: AI&rsquo;s neighbor, honestly labelled</h2>
+<p>First, the honest framing, because this project keeps its strands separate. The engines on this page are <strong>decision science and operations research</strong> — AI&rsquo;s neighbor, not part of the learning lineage the chapters trace. <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> followed systems that learned from examples and data; nothing here learns from data. Multi-criteria decision-making (MCDM, also MCDA for analysis) does the opposite job: it <strong>formalizes human preference</strong> — turning &ldquo;learning matters more than cost, but not infinitely more&rdquo; into arithmetic that can be checked, argued with, and rerun.<sup><a href="#ref12">[12]</a></sup> Where a neural net infers weights from millions of examples, these methods elicit weights from a person, a few judgments at a time, and then show their working.</p>
+<p>So why does an AI learning project give them a page? Because modern AI is converging with them from the other side. RLHF — the technique <a href="../chapter-5-scale-then-manners/">Chapter 5</a> covers — learns from pairwise human preferences (&ldquo;this answer is better than that one&rdquo;), which is AHP&rsquo;s pairwise move learned at scale instead of elicited by hand.<sup><a href="#ref15">[15]</a></sup><sup><a href="#ref16">[16]</a></sup> Alignment goals like helpful, harmless, and honest are multi-criteria trade-offs, sometimes with vetoes no score may buy off. And any hybrid system that combines learned components with written principles — the shape this project keeps returning to — needs an arbitrator when its layers disagree. Rules can dispose of the forbidden; something still has to arbitrate the allowed. That something is what this page teaches you to build and, just as importantly, to distrust in the right places.</p>
+<p>The page is anchored on Stephane&rsquo;s list, left as food for thought on 3 December 2026: <strong>MCDM/MCDA</strong> (the family name, not one method), <strong>AIRM</strong>, <strong>AHP</strong>, <strong>ANP</strong>, <strong>ELECTRE</strong>, <strong>MACBETH</strong>, <strong>PAPRIKA</strong>, <strong>PROMETHEE</strong>, and <strong>MAGIQ</strong> (Multi-Attribute Global Inference of Quality — written &ldquo;magic&rdquo; in the list, a reading Stephane confirmed on 4 December 2026). Two neighbours join the list because the comparison needs them: <strong>SAW</strong>, the simple weighted sum every fancier method must beat, and <strong>TOPSIS</strong>, the distance-to-ideal judge whose disagreement with SAW is this page&rsquo;s central exhibit. A third neighbour, <strong>VIKOR</strong> (compromise ranking by maximum group utility and minimum individual regret), is named here for completeness and cited in the references, but not run — no VIKOR numbers appear on this page.<sup><a href="#ref9">[9]</a></sup></p>
+<div class="callout honest">
+  <p class="label">What this page does not claim</p>
+  <p>No method here discovers the &ldquo;right&rdquo; project. Each encodes a different belief about what &ldquo;better&rdquo; means — trade everything, stay near the ideal, win pairwise majorities, respect vetoes — and the arithmetic only follows the belief. When two methods disagree on identical data, neither has made a calculation error. They have answered different questions. Learning to hear which question each method is asking is the skill; the rankings are just where you practice it.</p>
+</div>
+<p class="small">How to read the numbers: every score states its normalization convention where it appears, because a score without its convention is a rumor. Static figures printed in prose are marked and match the live widgets at the default weights; the widgets recompute everything from the raw problem data, so if prose and widget ever disagree, the widget is showing its work and the prose is wrong — that ordering is deliberate. Historical claims carry bracketed references; print sources are marked.</p>
+</section>
+
+<section id="problem">
+<h2><span class="era">Fixed throughout · One problem</span>The one problem: pick the next build project</h2>
+<p>Every judge on this page decides the same case. Four candidate projects, four criteria. Learning and Fun are benefits scored 0–10 (higher is better). Cost in dollars and Weeks of effort are costs (lower is better). The default weights say learning matters most, fun next, and cost and time equally least:</p>
+<div class="scroll"><table>
+<tr><th>Project</th><th class="num">Learning (benefit, 0–10)</th><th class="num">Fun (benefit, 0–10)</th><th class="num">Cost $ (lower better)</th><th class="num">Weeks (lower better)</th></tr>
+<tr><td><strong>A</strong> Fuzzy fan controller</td><td class="num">7</td><td class="num">6</td><td class="num">20</td><td class="num">1</td></tr>
+<tr><td><strong>B</strong> Decision-tree game</td><td class="num">6</td><td class="num">9</td><td class="num">0</td><td class="num">2</td></tr>
+<tr><td><strong>C</strong> ANFIS predictor</td><td class="num">10</td><td class="num">7</td><td class="num">0</td><td class="num">3</td></tr>
+<tr><td><strong>D</strong> Agent loop</td><td class="num">8</td><td class="num">8</td><td class="num">10</td><td class="num">2</td></tr>
+<tr><td><em>Default weight</em></td><td class="num"><em>0.40</em></td><td class="num"><em>0.30</em></td><td class="num"><em>0.15</em></td><td class="num"><em>0.15</em></td></tr>
+</table></div>
+<p>Read the tensions before any arithmetic. C teaches the most and costs nothing, but takes longest. B is the most fun and free, but teaches least. D is the all-rounder: second-best learning, second-best fun, middling cost and time. A is fastest and teaches respectably, but it is the only project that costs real money and the least fun. There is no dominant winner — no project is at least as good as another on every criterion — which is exactly why the choice of judge matters. (Check: C beats A on learning, fun, and cost, but loses on weeks. D beats A on learning, fun, and cost, but loses on weeks. Every pair trades something.)</p>
+<div class="callout">
+  <p class="label">Normalization conventions used on this page</p>
+  <p><strong>SAW (its default toggle position), MAGIQ scoring, AHP/ANP-weighted scoring, PAPRIKA weight-adoption scoring, and the AIRM strip</strong> use <em>min-max normalization across the four projects</em>: benefits become (x − min)/(max − min), costs become (max − x)/(max − min), so 1 is always best-in-set and 0 worst-in-set. SAW&rsquo;s toggle offers divide-by-max as the stated alternative; PAPRIKA&rsquo;s own project values are part-worth sums, not min-max scores, and its panel says so where the two meet. <strong>TOPSIS</strong> uses <em>vector normalization</em> (each criterion divided by the square root of its sum of squares), its classical convention.<sup><a href="#ref8">[8]</a></sup> <strong>PROMETHEE</strong> and <strong>ELECTRE</strong> compare raw values pairwise and need no normalization, only preference thresholds. Because min-max scores are relative to this set of four, adding a fifth project would rescale every score — a real property of the convention, stated here so nobody mistakes 0.650 for an absolute grade.</p>
+</div>
+<p>At the default weights, the headline results — each derived in its own panel below — are: SAW (min-max) ranks <span class="static-figure">C 0.650 &gt; D 0.550 &gt; B 0.525 &gt; A 0.250</span>; TOPSIS closeness ranks <span class="static-figure">C 0.6764 &gt; B 0.5842 &gt; D 0.5158 &gt; A 0.3125</span>; PROMETHEE II net flow (usual criterion) ranks <span class="static-figure">C +0.2500 &gt; D +0.1833 &gt; B 0.0000 &gt; A −0.4333</span>. Every judge crowns C. They disagree about second place — B or D — and ELECTRE refuses to separate B, C, and D cleanly at all. Two sensitivity exhibits sharpen the point before you touch a slider: SAW under divide-by-max normalization ranks <span class="static-figure">C 0.7833 &gt; B 0.7400 &gt; D 0.7117 &gt; A 0.5800</span> — normalization alone flips second place — and ELECTRE at concordance 0.65 with discordance threshold 0.50 lets only D outrank A, because C&rsquo;s maximal Weeks disadvantage blocks C→A despite concordance 0.85. That disagreement, on identical data and identical weights, is the lesson the switcher below lets you feel.</p>
+</section>
+
+<section id="families">
+<h2><span class="era">The map · Five families</span>The families: what each one believes</h2>
+<p>Ten methods, five beliefs. This table is the map for everything after it: when a widget surprises you, find its family here and the surprise will usually be the belief, faithfully executed.</p>
+<div class="scroll"><table>
+<tr><th>Family</th><th>Methods on this page</th><th>Core belief</th><th>Watch out for</th></tr>
+<tr><td><strong>Value aggregation</strong></td><td>SAW, MACBETH, PAPRIKA, MAGIQ</td><td>Every criterion can be traded against every other at some rate; add up the value.</td><td>A terrible score can be bought off by good ones — there are no vetoes unless you bolt them on.</td></tr>
+<tr><td><strong>Pairwise priority</strong></td><td>AHP, ANP</td><td>Weights should be earned from comparisons, and the comparisons should be checked for consistency.</td><td>Comparison count grows as n(n−1)/2; adding an alternative can reverse ranks (rank reversal).</td></tr>
+<tr><td><strong>Outranking</strong></td><td>ELECTRE, PROMETHEE</td><td>&ldquo;At least as good as&rdquo; is a claim to earn pair by pair; incomparability is a real answer.</td><td>Thresholds and vetoes are judgments, not facts — someone chose them.</td></tr>
+<tr><td><strong>Distance</strong></td><td>TOPSIS</td><td>Best means nearest the ideal point and farthest from the anti-ideal.</td><td>The ideal point is built from the alternatives on the table; change the set and the ideal moves.</td></tr>
+<tr><td><strong>Randomization</strong></td><td>AIRM</td><td>Show the ranking&rsquo;s stability, not just the ranking.</td><td>It needs honest uncertainty ranges; garbage ranges give confident-looking garbage.</td></tr>
+</table></div>
+<p>Each method panel below carries exactly one <strong>belief</strong> sentence and one <strong>failure-mode</strong> sentence — the same badge standard as Chapter 7. If you read nothing else, read those twenty sentences in order; they are the page in miniature. The widgets then let you watch each belief succeed and fail on data you can hold in your head.</p>
+</section>
+
+<section id="switcher">
+<h2><span class="era">Interactive · One problem, many judges</span>The method switcher</h2>
+<p>One set of weights drives every judge below, so disagreements can only come from the methods, never from secretly different inputs. Move the SAW sliders, adopt AHP&rsquo;s weights, answer PAPRIKA&rsquo;s questions, or set MAGIQ ranks — the shared weights update, and TOPSIS, PROMETHEE, ELECTRE, and the AIRM strip all re-judge the same problem with them. The scoreboard keeps the current verdicts side by side.</p>
+<noscript><div class="nojs"><strong>JavaScript is off.</strong> The panels below show the default-weight results as static text (weights Learning 0.40, Fun 0.30, Cost 0.15, Weeks 0.15): SAW (min-max) C 0.650 &gt; D 0.550 &gt; B 0.525 &gt; A 0.250; SAW (divide-by-max) C 0.7833 &gt; B 0.7400 &gt; D 0.7117 &gt; A 0.5800; TOPSIS C 0.6764 &gt; B 0.5842 &gt; D 0.5158 &gt; A 0.3125; PROMETHEE II (usual) C +0.2500 &gt; D +0.1833 &gt; B 0.0000 &gt; A −0.4333; ELECTRE at concordance 0.65, discordance 0.50, $15 cost veto: only D outranks A on thresholds (C→A blocked by Weeks discordance 1.00), A is veto-excluded, and B/C/D are mutually incomparable with kernel {B, C, D}. Turn JavaScript on to move the sliders and re-judge.</div></noscript>
+<div class="weights-strip" id="weights-strip" aria-live="polite">
+  <span class="ws-title">Shared weights now in force</span><br>
+  <span id="weights-text">Learning 0.400 · Fun 0.300 · Cost 0.150 · Weeks 0.150 (defaults). SAW sliders, AHP, PAPRIKA, and MAGIQ can change these; every judge below follows.</span>
+</div>
+<div class="scroll"><table id="scoreboard">
+<tr><th>Judge</th><th>Current ranking (best first)</th><th>Winner</th></tr>
+<tr><td id="sb-saw-label">SAW (min-max)</td><td id="sb-saw">C 0.650 &gt; D 0.550 &gt; B 0.525 &gt; A 0.250</td><td id="sb-saw-w">C — ANFIS predictor</td></tr>
+<tr><td>TOPSIS (vector)</td><td id="sb-topsis">C 0.6764 &gt; B 0.5842 &gt; D 0.5158 &gt; A 0.3125</td><td id="sb-topsis-w">C — ANFIS predictor</td></tr>
+<tr><td>PROMETHEE II (usual)</td><td id="sb-prom">C +0.2500 &gt; D +0.1833 &gt; B 0.0000 &gt; A −0.4333</td><td id="sb-prom-w">C — ANFIS predictor</td></tr>
+<tr><td>ELECTRE (c ≥ 0.65, d ≤ 0.50, veto $15)</td><td id="sb-electre">D≻A on thresholds (C→A blocked by discordance); A veto-excluded; B, C, D incomparable</td><td id="sb-electre-w">No single winner — kernel {B, C, D}</td></tr>
+</table></div>
+<div class="tabs" role="tablist" aria-label="Decision methods">
+  <button type="button" class="tab" role="tab" id="tab-saw" aria-controls="panel-saw" aria-selected="true">SAW</button>
+  <button type="button" class="tab" role="tab" id="tab-topsis" aria-controls="panel-topsis" aria-selected="false" tabindex="-1">TOPSIS</button>
+  <button type="button" class="tab" role="tab" id="tab-promethee" aria-controls="panel-promethee" aria-selected="false" tabindex="-1">PROMETHEE</button>
+  <button type="button" class="tab" role="tab" id="tab-electre" aria-controls="panel-electre" aria-selected="false" tabindex="-1">ELECTRE</button>
+  <button type="button" class="tab" role="tab" id="tab-ahp" aria-controls="panel-ahp" aria-selected="false" tabindex="-1">AHP</button>
+  <button type="button" class="tab" role="tab" id="tab-paprika" aria-controls="panel-paprika" aria-selected="false" tabindex="-1">PAPRIKA</button>
+  <button type="button" class="tab" role="tab" id="tab-airm" aria-controls="panel-airm" aria-selected="false" tabindex="-1">AIRM</button>
+  <button type="button" class="tab" role="tab" id="tab-anp" aria-controls="panel-anp" aria-selected="false" tabindex="-1">ANP</button>
+  <button type="button" class="tab" role="tab" id="tab-macbeth" aria-controls="panel-macbeth" aria-selected="false" tabindex="-1">MACBETH</button>
+  <button type="button" class="tab" role="tab" id="tab-magiq" aria-controls="panel-magiq" aria-selected="false" tabindex="-1">MAGIQ</button>
+</div>
+
+<section class="panel" id="panel-saw" role="tabpanel" aria-labelledby="tab-saw">
+<h3>SAW — the simple weighted sum</h3>
+<p>The baseline everything else must beat. Normalize each criterion to 0–1 (min-max across the four projects, as stated in <a href="#problem">the problem section</a>), multiply by the weights, add. That is the whole method — Simple Additive Weighting, also called the weighted sum model.<sup><a href="#ref10">[10]</a></sup><sup><a href="#ref12">[12]</a></sup> At the default weights the arithmetic, in full:</p>
+<div class="math">Min-max normalized (benefit: (x−min)/(max−min); cost: (max−x)/(max−min))
+        Learning  Fun   Cost  Weeks    SAW = 0.40L + 0.30F + 0.15C + 0.15W
+A          0.25   0.00   0.00   1.00    0.100 + 0.000 + 0.000 + 0.150 = 0.250
+B          0.00   1.00   1.00   0.50    0.000 + 0.300 + 0.150 + 0.075 = 0.525
+C          1.00   0.33   1.00   0.00    0.400 + 0.100 + 0.150 + 0.000 = 0.650
+D          0.50   0.67   0.50   0.50    0.200 + 0.200 + 0.075 + 0.075 = 0.550
+Ranking: C 0.650 &gt; D 0.550 &gt; B 0.525 &gt; A 0.250</div>
+<p>Notice what the normalization did to A: worst fun, worst cost, best weeks. Its perfect weeks score contributes the full 0.150 and nothing else contributes anything — SAW has already told you its philosophy: strengths buy off weaknesses at the exchange rates the weights set. D beats B by only 0.025 because D&rsquo;s learning advantage (0.50 vs 0.00, worth 0.200) outweighs B&rsquo;s fun and cost advantages. That 0.025 gap is the fragile margin the whole page turns on.</p>
+<p>Now the sensitivity exhibit. Min-max stretches every criterion to the full 0–1 range. The other classical convention, <strong>divide-by-max</strong> (benefits x/max; costs 1 − x/max, the zero-safe form since the best cost here is $0), keeps raw gaps at their relative size instead. Same weights, same data, different normalization:</p>
+<div class="math">Divide-by-max normalized (benefit: x/max; cost: 1 − x/max)
+        Learning  Fun   Cost  Weeks    SAW = 0.40L + 0.30F + 0.15C + 0.15W
+A          0.70   0.67   0.00   0.67    0.5800
+B          0.60   1.00   1.00   0.33    0.7400
+C          1.00   0.78   1.00   0.00    0.7833
+D          0.80   0.89   0.50   0.33    0.7117
+Ranking: C 0.7833 &gt; B 0.7400 &gt; D 0.7117 &gt; A 0.5800 — second place flips on normalization alone</div>
+<p>Normalization is a modeling decision, not bookkeeping. The toggle in the widget switches conventions live; the scoreboard follows it, while TOPSIS, PROMETHEE, and ELECTRE keep their own conventions — watch SAW and TOPSIS agree on second place under divide-by-max and disagree under min-max, without either method changing its mind about anything else.</p>
+<div class="callout">
+  <p class="label">Slider flip points (verified, min-max)</p>
+  <p>Convention: one weight varies while the other three keep their base proportions. <strong>Push Fun past 34.9% and B passes D</strong> (at Fun = 0.3488: B = D = 0.5581). <strong>Drop Learning below 31.4% and C loses its crown to B</strong> (at Learning = 0.3143: B = C = 0.6000). <strong>Push Weeks past 39.3% and A climbs out of last place</strong> (at Weeks = 0.3929: A = C = 0.4643, A passes C first; past 46.9% A wins outright). The sliders renormalize raw importances, so hunt by the weight readouts, not the raw slider numbers.</p>
+</div>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>Every criterion can be traded against every other at the fixed exchange rate its weight sets, so one weighted sum is a complete verdict.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>A disastrous score on one criterion is silently bought off by good scores elsewhere — SAW has no way to say &ldquo;this far and no further.&rdquo;</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: move the weights, flip the ranking</h3>
+  <p class="hint">Sliders set raw importances; the weights in force are the sliders renormalized to sum to 1, and every other judge on this page follows them. The normalization toggle switches SAW between min-max and divide-by-max. Try: toggle normalization at the defaults (second place flips); Fun weight past 34.9% (B passes D); Learning below 31.4% (C loses its crown); Weeks past 39.3% (A escapes last place); then reset.</p>
+  <fieldset>
+    <legend>SAW normalization</legend>
+    <div class="radiorow">
+      <label><input type="radio" name="saw-norm" id="saw-norm-minmax" value="minmax" checked> Min-max (full 0–1 stretch)</label>
+      <label><input type="radio" name="saw-norm" id="saw-norm-divmax" value="divmax"> Divide-by-max (x/max; costs 1 − x/max)</label>
+    </div>
+  </fieldset>
+  <div class="ctl"><label for="saw-w0">Learning importance <output id="saw-o0" for="saw-w0">40 → weight 0.400</output></label><input type="range" id="saw-w0" min="0" max="100" step="1" value="40"></div>
+  <div class="ctl"><label for="saw-w1">Fun importance <output id="saw-o1" for="saw-w1">30 → weight 0.300</output></label><input type="range" id="saw-w1" min="0" max="100" step="1" value="30"></div>
+  <div class="ctl"><label for="saw-w2">Cost importance <output id="saw-o2" for="saw-w2">15 → weight 0.150</output></label><input type="range" id="saw-w2" min="0" max="100" step="1" value="15"></div>
+  <div class="ctl"><label for="saw-w3">Weeks importance <output id="saw-o3" for="saw-w3">15 → weight 0.150</output></label><input type="range" id="saw-w3" min="0" max="100" step="1" value="15"></div>
+  <div class="btnrow"><button type="button" class="btn" id="saw-reset">Reset to defaults (40 / 30 / 15 / 15)</button></div>
+  <div id="saw-bars" aria-label="SAW scores as bars"></div>
+  <div class="rankline" id="saw-ranking" aria-live="polite">SAW ranking (min-max, defaults): C 0.650 &gt; D 0.550 &gt; B 0.525 &gt; A 0.250 — winner C, ANFIS predictor.</div>
+  <div class="scroll"><table id="saw-table">
+  <tr><th>Project</th><th class="num">Learning ×w</th><th class="num">Fun ×w</th><th class="num">Cost ×w</th><th class="num">Weeks ×w</th><th class="num">SAW score</th></tr>
+  <tr><td>A Fuzzy fan controller</td><td class="num">0.100</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.150</td><td class="num">0.250</td></tr>
+  <tr><td>B Decision-tree game</td><td class="num">0.000</td><td class="num">0.300</td><td class="num">0.150</td><td class="num">0.075</td><td class="num">0.525</td></tr>
+  <tr class="winner"><td>C ANFIS predictor</td><td class="num">0.400</td><td class="num">0.100</td><td class="num">0.150</td><td class="num">0.000</td><td class="num">0.650</td></tr>
+  <tr><td>D Agent loop</td><td class="num">0.200</td><td class="num">0.200</td><td class="num">0.075</td><td class="num">0.075</td><td class="num">0.550</td></tr>
+  </table></div>
+  <p class="small">Contributions use the selected normalization; row sums are the scores. Other judges keep their own conventions (AIRM, MAGIQ, ANP, and PAPRIKA weight-adoption scoring stay min-max, as stated in their panels). If all four sliders hit zero the page falls back to equal weights rather than dividing by zero — try it and watch the ranking change anyway.</p>
+</div>
+</section>
+
+<section class="panel" id="panel-topsis" role="tabpanel" aria-labelledby="tab-topsis" hidden>
+<h3>TOPSIS — nearest the ideal, farthest from the anti-ideal</h3>
+<p>TOPSIS (Technique for Order Preference by Similarity to Ideal Solution, Hwang &amp; Yoon 1981) builds two imaginary projects: the <strong>ideal</strong> — best observed value on every criterion — and the <strong>anti-ideal</strong> — worst observed on every criterion. Each real project is scored by closeness: C = D<sup>−</sup>/(D<sup>+</sup> + D<sup>−</sup>), where D<sup>+</sup> is its weighted distance to the ideal and D<sup>−</sup> its distance to the anti-ideal.<sup><a href="#ref8">[8]</a></sup> TOPSIS uses <strong>vector normalization</strong> (divide each criterion by √(Σx²)), not SAW&rsquo;s min-max — the convention is part of the method&rsquo;s identity, and the distances below are Euclidean in the weighted normalized space.</p>
+<div class="math">Vector norms: Learning √249 ≈ 15.7797 · Fun √230 ≈ 15.1658 · Cost √500 ≈ 22.3607 · Weeks √18 ≈ 4.2426
+Ideal (weighted, normalized):      (0.2535, 0.1780, 0.0000, 0.0354)  ← C's Learning, B's Fun &amp; Cost, A's Weeks
+Anti-ideal:                        (0.1521, 0.1187, 0.1342, 0.1061)  ← B's Learning, A's Fun &amp; Cost, C's Weeks
+Project   D+ (to ideal)   D− (to anti-ideal)   Closeness C = D−/(D+ + D−)
+A            0.1652            0.0751              0.3125
+B            0.1074            0.1509              0.5842
+C            0.0810            0.1693              0.6764
+D            0.0933            0.0994              0.5158
+Ranking: C 0.6764 &gt; B 0.5842 &gt; D 0.5158 &gt; A 0.3125</div>
+<div class="callout">
+  <p class="label">The disagreement exhibit — read this twice</p>
+  <p>Same data, same weights (0.40 / 0.30 / 0.15 / 0.15). SAW puts <strong>D second</strong> (0.550 vs B&rsquo;s 0.525); PROMETHEE puts <strong>D second</strong> (+0.1833 vs B&rsquo;s 0.0000); TOPSIS puts <strong>B second</strong> (0.5842 vs D&rsquo;s 0.5158). Nobody miscalculated. B sits near the ideal on fun and cost — it <em>defines</em> the ideal there — and far from the anti-ideal, so distance rewards it. D wins more pairwise comparisons against the field, so flow-based judging rewards D. B is the best compromise <em>point</em>; D is the best <em>duelist</em>. Which one deserves second place is not an arithmetic question.</p>
+</div>
+<p class="teach">&ldquo;The method is a philosophy before it is arithmetic.&rdquo;</p>
+<p>Move the SAW sliders and return here: TOPSIS re-judges with the shared weights live, and the B/D order flips at different slider positions than SAW&rsquo;s does. That difference in flip points is the two philosophies made tangible. One more property to feel: because the ideal is assembled from the projects on the table, deleting A (the weeks-ideal donor) would move the ideal and rescore everyone — TOPSIS rankings are relative to the set, exactly as min-max SAW scores are, but through geometry instead of rescaling.</p>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>The best project is the one geometrically closest to the best-observed-on-everything point and farthest from the worst-observed point.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>The ideal point is an artifact of the current alternative set, so adding or removing a project can reorder the survivors without any of them changing.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: closeness under the shared weights</h3>
+  <p class="hint">Vector normalization, weighted Euclidean distances. Change weights in the SAW, AHP, PAPRIKA, or MAGIQ panels and watch B and D trade places here at their own pace.</p>
+  <div id="topsis-bars" aria-label="TOPSIS closeness as bars"></div>
+  <div class="rankline" id="topsis-ranking" aria-live="polite">TOPSIS ranking (vector normalization, defaults): C 0.6764 &gt; B 0.5842 &gt; D 0.5158 &gt; A 0.3125 — B second, where SAW puts D second.</div>
+  <div class="scroll"><table id="topsis-table">
+  <tr><th>Project</th><th class="num">D+ to ideal</th><th class="num">D− to anti-ideal</th><th class="num">Closeness</th></tr>
+  <tr><td>A Fuzzy fan controller</td><td class="num">0.1652</td><td class="num">0.0751</td><td class="num">0.3125</td></tr>
+  <tr><td>B Decision-tree game</td><td class="num">0.1074</td><td class="num">0.1509</td><td class="num">0.5842</td></tr>
+  <tr class="winner"><td>C ANFIS predictor</td><td class="num">0.0810</td><td class="num">0.1693</td><td class="num">0.6764</td></tr>
+  <tr><td>D Agent loop</td><td class="num">0.0933</td><td class="num">0.0994</td><td class="num">0.5158</td></tr>
+  </table></div>
+  <p class="small" id="topsis-note">At the defaults, TOPSIS and SAW disagree on second place (B vs D). The live note here reports whether they still disagree under the weights now in force.</p>
+</div>
+</section>
+
+<section class="panel" id="panel-promethee" role="tabpanel" aria-labelledby="tab-promethee" hidden>
+<h3>PROMETHEE — preference flows</h3>
+<p>PROMETHEE (Brans &amp; Vincke) judges duels, not points.<sup><a href="#ref4">[4]</a></sup> For each ordered pair (a, b) and each criterion, a <strong>preference function</strong> converts a&rsquo;s advantage into a degree of preference between 0 and 1. The weighted sum over criteria is the preference index π(a, b) — how strongly a is preferred to b overall. Averaging π(a, ·) over all opponents gives a&rsquo;s <strong>leaving flow</strong> φ<sup>+</sup> (how much a beats the field); averaging π(·, a) gives the <strong>entering flow</strong> φ<sup>−</sup> (how much the field beats a). <strong>PROMETHEE II</strong> ranks by net flow φ = φ<sup>+</sup> − φ<sup>−</sup>, a complete ranking. <strong>PROMETHEE I</strong> keeps the two flows separate and declares a pair <em>incomparable</em> when a wins on one flow and loses on the other — a partial ranking that refuses to pretend.</p>
+<p>With the <strong>usual criterion</strong> (preference 1 for any strict advantage, 0 otherwise — no thresholds, no partial credit), the default-weight arithmetic is:</p>
+<div class="math">π(a,b) = Σ w_j · P_j(a,b),  P = 1 if a strictly better on j, else 0
+        vs A    vs B    vs C    vs D     φ+      φ−      φ = φ+ − φ−
+A        —      0.55    0.15    0.15    0.2833  0.7167   −0.4333
+B       0.45     —      0.45    0.45    0.4500  0.4500    0.0000
+C       0.85    0.40     —      0.55    0.6000  0.3500   +0.2500
+D       0.85    0.40    0.45     —      0.5667  0.3833   +0.1833
+PROMETHEE II: C +0.2500 &gt; D +0.1833 &gt; B 0.0000 &gt; A −0.4333</div>
+<p>Read B&rsquo;s row: B beats every opponent on exactly fun + cost + weeks-or-learning combinations worth 0.45, and loses to every opponent by exactly 0.45. Perfectly balanced duelist, net zero. D loses narrowly to B head-to-head on π (0.40 vs 0.45) yet finishes ahead of B overall, because D crushes A (0.85) while B only edges A (0.45) — flows reward beating the whole field, not winning the featured bout. Under PROMETHEE I at the defaults, every pair is decided the same way by both flows (C ≻ D, C ≻ B, D ≻ B, all ≻ A): <strong>PROMETHEE I is complete on this data, with no incomparabilities</strong>. The incomparability exhibit on this page belongs to ELECTRE, whose sterner assertion test earns it; PROMETHEE&rsquo;s partial ranking here honestly has nothing to refuse.</p>
+<p>The linear (Type V) criterion softens the usual criterion&rsquo;s cliff edge with stated thresholds — Learning and Fun: indifference q = 0.5, preference p = 2.0 points; Cost: q = $2, p = $10; Weeks: q = 0.5, p = 1.5 weeks. Differences at or below q count for nothing, at or above p count fully, proportionally between. At the default weights:</p>
+<div class="math">Type V linear (q/p above):   φ+       φ−       net
+A                            0.1444   0.5611   −0.4167
+B                            0.3583   0.3361   +0.0222
+C                            0.5333   0.2333   +0.3000
+D                            0.3861   0.2917   +0.0944
+Ranking unchanged: C &gt; D &gt; B &gt; A; PROMETHEE I still complete.
+But B moves 0.0000 → +0.0222 and D's lead over B shrinks 0.1833 → 0.0722:
+small differences below q stop counting. Thresholds are judgments; flows show their price.</div>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>A project&rsquo;s merit is the strength of its pairwise preferences against the whole field, summarized as leaving and entering flows.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>PROMETHEE II&rsquo;s net flow forces a complete ranking even where the two flows conflict, hiding genuine incomparability that PROMETHEE I would have shown.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: usual vs linear preference, I vs II</h3>
+  <p class="hint">The usual criterion (Type I) gives full credit for any advantage, however tiny. The linear criterion (Type V; Learning/Fun q = 0.5, p = 2.0; Cost q = $2, p = $10; Weeks q = 0.5, p = 1.5) gives partial credit between the thresholds — a 1-point learning edge earns (1 − 0.5)/(2.0 − 0.5) = 0.333, not 1. Switch and watch the flows, then compare the PROMETHEE I partial order with the II ranking.</p>
+  <fieldset>
+    <legend>Preference function</legend>
+    <div class="radiorow">
+      <label><input type="radio" name="prom-mode" id="prom-usual" value="usual" checked> Usual (any advantage = 1)</label>
+      <label><input type="radio" name="prom-mode" id="prom-linear" value="linear"> Linear Type V (q/p thresholds above)</label>
+    </div>
+  </fieldset>
+  <div class="scroll"><table id="prom-pi">
+  <tr><th>π(a,b)</th><th class="num">vs A</th><th class="num">vs B</th><th class="num">vs C</th><th class="num">vs D</th></tr>
+  <tr><td>A Fuzzy fan controller</td><td class="num">—</td><td class="num">0.55</td><td class="num">0.15</td><td class="num">0.15</td></tr>
+  <tr><td>B Decision-tree game</td><td class="num">0.45</td><td class="num">—</td><td class="num">0.45</td><td class="num">0.45</td></tr>
+  <tr><td>C ANFIS predictor</td><td class="num">0.85</td><td class="num">0.40</td><td class="num">—</td><td class="num">0.55</td></tr>
+  <tr><td>D Agent loop</td><td class="num">0.85</td><td class="num">0.40</td><td class="num">0.45</td><td class="num">—</td></tr>
+  </table></div>
+  <div class="scroll"><table id="prom-flows">
+  <tr><th>Project</th><th class="num">φ+ leaving</th><th class="num">φ− entering</th><th class="num">φ net</th></tr>
+  <tr><td>A Fuzzy fan controller</td><td class="num">0.2833</td><td class="num">0.7167</td><td class="num">−0.4333</td></tr>
+  <tr><td>B Decision-tree game</td><td class="num">0.4500</td><td class="num">0.4500</td><td class="num">0.0000</td></tr>
+  <tr class="winner"><td>C ANFIS predictor</td><td class="num">0.6000</td><td class="num">0.3500</td><td class="num">+0.2500</td></tr>
+  <tr><td>D Agent loop</td><td class="num">0.5667</td><td class="num">0.3833</td><td class="num">+0.1833</td></tr>
+  </table></div>
+  <div id="prom-bars" aria-label="PROMETHEE net flows as bars"></div>
+  <div class="rankline" id="prom-ranking" aria-live="polite">PROMETHEE II (usual criterion, defaults): C +0.2500 &gt; D +0.1833 &gt; B 0.0000 &gt; A −0.4333.</div>
+  <div class="play-out" id="prom-partial" aria-live="polite">PROMETHEE I partial ranking (usual criterion, defaults): C ≻ D, C ≻ B, D ≻ B, all ≻ A — complete, no incomparable pairs. The incomparability exhibit belongs to ELECTRE. (The widget still lists any incomparabilities that other weights create.)</div>
+</div>
+</section>
+
+<section class="panel" id="panel-electre" role="tabpanel" aria-labelledby="tab-electre" hidden>
+<h3>ELECTRE — concordance, discordance, and the honest &ldquo;cannot say&rdquo;</h3>
+<p>ELECTRE (Roy, from 1968) asks a sterner question than PROMETHEE: not &ldquo;how strongly is a preferred to b?&rdquo; but &ldquo;is there enough evidence to assert a is at least as good as b?&rdquo;<sup><a href="#ref3">[3]</a></sup> The <strong>concordance index</strong> c(a, b) is the total weight of criteria on which a is at least as good as b — a weighted majority test. The <strong>discordance index</strong> d(a, b) is the largest single-criterion disadvantage of a against b, as a fraction of that criterion&rsquo;s observed range — the veto test in numerical form. The assertion a S b (&ldquo;a outranks b&rdquo;) requires both: concordance at or above a threshold c* <em>and</em> discordance at or below d*. When neither a S b nor b S a holds, the pair is <strong>incomparable</strong> — not tied, not equal, but not honestly orderable on current evidence. ELECTRE treats that as an answer, not an error.</p>
+<div class="math">Concordance c(a,b) = Σ weights where a ≥ b (benefits) or a ≤ b (costs); ties count
+        vs A    vs B    vs C    vs D
+A        —      0.55    0.15    0.15
+B       0.45     —      0.60    0.60
+C       0.85    0.55     —      0.55
+D       0.85    0.55    0.45     —
+Discordance d(a,b) = max disadvantage / criterion range (ranges L 4, F 3, Cost 20, Weeks 2)
+        vs A    vs B    vs C    vs D
+A        —      1.00    1.00    0.67
+B       0.50     —      1.00    0.50
+C       1.00    0.67     —      0.50
+D       0.50    0.50    0.50     —
+At c* = 0.65, d* = 0.50: only D→A outranks. C→A has concordance 0.85 but
+discordance 1.00 (Weeks 3 vs 1) — BLOCKED. Nothing reaches 0.65 against B, C, or D.</div>
+<p>So ELECTRE&rsquo;s default verdict has three layers, and the widget keeps them separate. <strong>On thresholds alone (c* = 0.65, d* = 0.50), only D outranks A.</strong> C→A is the exhibit: concordance 0.85 says a strong majority of criteria favor C over A, but C&rsquo;s Weeks disadvantage is maximal (3 weeks vs 1, discordance 1.00), so the veto test blocks the assertion. D→A survives exactly on the boundary (discordance 0.50). C→A holds on concordance alone, or at d* = 1.00 — drag the discordance slider there and watch it appear. <strong>Then the cost veto excludes A outright</strong>: at the $15 default, A ($20) is out whatever its scores, and among B, C, D no concordance reaches 0.65, so <strong>B, C, D are mutually incomparable; kernel = {B, C, D}</strong>. SAW happily separates them by hundredths; ELECTRE asks what those hundredths are made of and declines. B reaches 0.60 against both C and D — one notch below c* — because fun + cost + weeks-tie carry 0.60 of the weight; at c* = 0.60, d* = 0.50 the edges become B→D and D→A with kernel {B, C}. At d* = 0.40 no edges survive at all. Every one of those flips is a judgment about how much majority an assertion needs and how large a single disadvantage may be — the sliders make you own them.</p>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>&ldquo;At least as good as&rdquo; must be earned by a weighted majority of criteria with no veto against it, and pairs that earn it in neither direction are honestly incomparable.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>The concordance threshold and veto levels are judgments wearing the costume of facts, and small changes to either can flip the outranking graph wholesale.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: concordance, discordance, and veto</h3>
+  <p class="hint">Concordance uses the shared weights; discordance is weight-free (largest disadvantage as a fraction of range). Threshold outranking a S b requires c(a, b) ≥ c* and d(a, b) ≤ d*. The cost veto then excludes any project costing more than the limit from consideration outright. Incomparable pairs are listed, never hidden. Try: d* = 1.00 (C→A appears); d* = 0.40 (all edges vanish); c* = 0.60 (B→D appears); veto $25 (A re-enters consideration).</p>
+  <div class="ctl"><label for="electre-threshold">Concordance threshold c* <output id="electre-threshold-out" for="electre-threshold">0.65</output></label><input type="range" id="electre-threshold" min="0.50" max="0.90" step="0.05" value="0.65"></div>
+  <div class="ctl"><label for="electre-discordance">Discordance threshold d* <output id="electre-discordance-out" for="electre-discordance">0.50</output></label><input type="range" id="electre-discordance" min="0" max="1" step="0.05" value="0.50"></div>
+  <div class="ctl"><label for="electre-veto">Cost veto — projects over this are excluded outright <output id="electre-veto-out" for="electre-veto">$15</output></label><input type="range" id="electre-veto" min="0" max="25" step="1" value="15"></div>
+  <div class="scroll"><table id="electre-matrix">
+  <tr><th>c(a,b)</th><th class="num">vs A</th><th class="num">vs B</th><th class="num">vs C</th><th class="num">vs D</th></tr>
+  <tr><td>A Fuzzy fan controller ($20)</td><td class="num">—</td><td class="num">0.55</td><td class="num">0.15</td><td class="num">0.15</td></tr>
+  <tr><td>B Decision-tree game ($0)</td><td class="num">0.45</td><td class="num">—</td><td class="num">0.60</td><td class="num">0.60</td></tr>
+  <tr><td>C ANFIS predictor ($0)</td><td class="num blocked">0.85</td><td class="num">0.55</td><td class="num">—</td><td class="num">0.55</td></tr>
+  <tr><td>D Agent loop ($10)</td><td class="num hot">0.85</td><td class="num">0.55</td><td class="num">0.45</td><td class="num">—</td></tr>
+  </table></div>
+  <div class="scroll"><table id="electre-discordance-matrix">
+  <tr><th>d(a,b)</th><th class="num">vs A</th><th class="num">vs B</th><th class="num">vs C</th><th class="num">vs D</th></tr>
+  <tr><td>A Fuzzy fan controller</td><td class="num">—</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.67</td></tr>
+  <tr><td>B Decision-tree game</td><td class="num">0.50</td><td class="num">—</td><td class="num">1.00</td><td class="num">0.50</td></tr>
+  <tr><td>C ANFIS predictor</td><td class="num blocked">1.00</td><td class="num">0.67</td><td class="num">—</td><td class="num">0.50</td></tr>
+  <tr><td>D Agent loop</td><td class="num">0.50</td><td class="num">0.50</td><td class="num">0.50</td><td class="num">—</td></tr>
+  </table></div>
+  <div class="play-out" id="electre-out" aria-live="polite">Threshold outranking (c* = 0.65, d* = 0.50): D outranks A (c = 0.85, d = 0.50). BLOCKED by discordance: C→A (c = 0.85 but d = 1.00 &gt; 0.50, Weeks 3 vs 1). Cost veto $15: A ($20) excluded outright. Among B, C, D: no outranking edges — mutually incomparable. Kernel: {B, C, D}. ELECTRE&rsquo;s honest answer: eliminate A by veto; among the rest it refuses to manufacture a winner.</div>
+  <p class="small">In the concordance matrix, highlighted cells outrank on thresholds; shaded cells meet concordance but are blocked by discordance. Ties count toward concordance in both directions (a ≥ b includes equality), which is why B–D concordances sum past 1 across the pair — concordance is evidence for an assertion, not a share of a vote. Discordance here is the normalized form; equivalently, veto thresholds are d* × range (at d* = 0.50: Learning 2 points, Fun 1.5, Cost $10, Weeks 1 week).</p>
+</div>
+</section>
+
+<section class="panel" id="panel-ahp" role="tabpanel" aria-labelledby="tab-ahp" hidden>
+<h3>AHP — weights earned from pairwise comparisons</h3>
+<p>Every panel so far took weights as given. AHP (Saaty&rsquo;s Analytic Hierarchy Process) asks where weights come from and refuses to accept &ldquo;I just feel Learning is 0.40.&rdquo;<sup><a href="#ref1">[1]</a></sup> Instead you compare criteria two at a time on Saaty&rsquo;s 1–9 scale (1 equal, 3 moderate, 5 strong, 7 very strong, 9 extreme importance; reciprocals for the reverse direction), and the weights are extracted as the principal eigenvector of the comparison matrix. The comparisons are then audited: perfectly consistent judgments (if Learning is twice Fun and Fun is three times Cost, Learning must be six times Cost) give λ<sub>max</sub> = n; real judgments drift, and the <strong>consistency ratio</strong> CR = CI/RI, with CI = (λ<sub>max</sub> − n)/(n − 1) and RI = 0.90 for n = 4, measures the drift. Saaty&rsquo;s gate: <strong>CR &lt; 0.10 passes</strong>; above it, revise the judgments, do not average away the contradiction. The <a href="../decision-making-samples/">Decision-Making Samples</a> page runs AHP end-to-end on a laptop choice; here AHP plays a different role — it <em>supplies</em> the shared weights the other judges use, so you can feel how elicitation upstream changes verdicts downstream.</p>
+<p>The sample judgments loaded below — Learning twice Fun, five times Cost, three times Weeks; Fun three times Cost, twice Weeks; Weeks twice Cost — give:</p>
+<div class="math">Comparison matrix (rows vs columns: Learning, Fun, Cost, Weeks)
+        L      F      C      W
+L       1      2      5      3
+F      1/2     1      3      2
+C      1/5    1/3     1     1/2
+W      1/3    1/2     2      1
+Eigenvector weights: Learning 0.4829 · Fun 0.2720 · Cost 0.0882 · Weeks 0.1570
+λmax = 4.0145 · CI = (4.0145 − 4)/3 = 0.0048 · CR = 0.0048/0.90 = 0.0054 → PASSES the 0.10 gate</div>
+<p>Adopt those weights and SAW (min-max) re-judges to <span class="static-figure">C 0.6617 &gt; D 0.5453 &gt; B 0.4386 &gt; A 0.2777</span>: C&rsquo;s learning dominance grows, B&rsquo;s fun advantage shrinks, and the B/D gap widens in D&rsquo;s favor — elicitation is not a neutral prelude. Then break it: set Learning-vs-Fun to 9 and Fun-vs-Cost to 9 but Learning-vs-Cost to 1/9 (a cycle: Learning ≫ Fun ≫ Cost ≫ Learning) and watch CR fail. AHP&rsquo;s gate is the only judge on this page that can refuse <em>your inputs</em> rather than rank the projects, and that refusal is its gift.</p>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>Weights should be earned from pairwise comparisons whose mutual consistency is measured, with incoherent judgments sent back for revision.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>The 1–9 scale and the 0.10 gate are conventions, and AHP rankings can reverse when alternatives are added or removed even with perfectly consistent judgments.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: judge the criteria, pass the gate, feed the weights</h3>
+  <p class="hint">Six comparisons for four criteria (n(n−1)/2 = 6). Weights are the principal eigenvector, computed live by power iteration. &ldquo;Use these weights everywhere&rdquo; installs them as the shared weights; SAW sliders follow.</p>
+  <div id="ahp-controls"></div>
+  <div class="scroll"><table id="ahp-matrix">
+  <tr><th>vs</th><th class="num">Learning</th><th class="num">Fun</th><th class="num">Cost</th><th class="num">Weeks</th><th class="num">Weight</th></tr>
+  <tr><td>Learning</td><td class="num">1</td><td class="num">2</td><td class="num">5</td><td class="num">3</td><td class="num">0.4829</td></tr>
+  <tr><td>Fun</td><td class="num">1/2</td><td class="num">1</td><td class="num">3</td><td class="num">2</td><td class="num">0.2720</td></tr>
+  <tr><td>Cost</td><td class="num">1/5</td><td class="num">1/3</td><td class="num">1</td><td class="num">1/2</td><td class="num">0.0882</td></tr>
+  <tr><td>Weeks</td><td class="num">1/3</td><td class="num">1/2</td><td class="num">2</td><td class="num">1</td><td class="num">0.1570</td></tr>
+  </table></div>
+  <div id="ahp-bars" aria-label="AHP weights as bars"></div>
+  <div class="rankline" id="ahp-out" aria-live="polite">λmax = 4.0145 · CI = 0.0048 · CR = 0.0054 — PASS (gate: CR &lt; 0.10). Weights: Learning 0.4829, Fun 0.2720, Cost 0.0882, Weeks 0.1570.</div>
+  <div class="btnrow">
+    <button type="button" class="btn primary" id="ahp-use">Use these weights everywhere</button>
+    <button type="button" class="btn" id="ahp-reset">Restore sample judgments</button>
+    <button type="button" class="btn" id="ahp-break">Break consistency (cycle)</button>
+  </div>
+  <p class="small">Full AHP mechanics — hierarchies, alternative scoring, sensitivity — live on the sibling page: <a href="../decision-making-samples/">Decision-Making Samples §5</a>. This panel deliberately covers only criteria weighting, the piece the other judges consume.</p>
+</div>
+</section>
+
+<section class="panel" id="panel-paprika" role="tabpanel" aria-labelledby="tab-paprika" hidden>
+<h3>PAPRIKA — never ask for weights; ask trade-offs</h3>
+<p>PAPRIKA (Potentially All Pairwise RanKings of all possible Alternatives, Hansen &amp; Ombler) starts from a psychological observation: people are bad at stating weights (&ldquo;Fun is 0.30&rdquo;) but good at answering concrete trade-offs (&ldquo;more learning, less fun — or the reverse?&rdquo;).<sup><a href="#ref5">[5]</a></sup><sup><a href="#ref14">[14]</a></sup> Each question presents two hypothetical projects differing on exactly two criteria; your choice is one linear inequality on the unknown additive weights. Enough inequalities pin the weights down to a feasible region, and PAPRIKA&rsquo;s engine (the method behind 1000minds) uses linear programming to choose the next most informative question and to rank real alternatives once the region is tight enough.<sup><a href="#ref5">[5]</a></sup><sup><a href="#ref14">[14]</a></sup></p>
+<div class="callout honest">
+  <p class="label">Miniature disclosure — model and simplifications</p>
+  <p>The model is PAPRIKA&rsquo;s own: additive part-worths over the observed levels (Learning 6&lt;7&lt;8&lt;10; Fun 6&lt;7&lt;8&lt;9; Cost $20&lt;$10&lt;$0; Weeks 3&lt;2&lt;1), worst level worth 0, best worth the criterion weight w<sub>j</sub>, intermediates free but monotonic, weights summing to 1. Inference is linear programming, as in the real method: the point estimate maximizes the minimum slack t over all your strict answers and monotonicity gaps, subject to a floor w<sub>j</sub> ≥ 0.05 (no criterion is worthless). Simplifications, stated: the eight questions are fixed in advance rather than adaptively chosen (full PAPRIKA picks the next question by LP and typically needs ~25 for a model this size), and the point estimate is the maximin-slack solution rather than 1000minds&rsquo; full ranking machinery. Feasible ranges and proven differences below are exact LP bounds over every weighting consistent with your answers — that part is not simplified at all.</p>
+</div>
+<p>The verification answers loaded by the preset button — prefer the learning-heavy side in Q1, Q3, Q7; the fun side in Q2, Q4, Q5, Q8; indifferent in Q6 — infer <span class="static-figure">weights Learning 0.3846, Fun 0.3077, Cost 0.1538, Weeks 0.1538</span> (part-worths: Learning-7 0.0769, Learning-8 0.1538, Fun-7 0.0769, Fun-8 0.2308, Cost-$10 0.0769, Weeks-2 0.0769) and project values <span class="static-figure">C 0.6154 &gt; B 0.5385 = D 0.5385 &gt; A 0.2308</span>. B and D tie exactly at the point estimate — a good teaching moment, stated plainly rather than broken by rounding. The honest uncertainty matters more: over <em>all</em> weightings consistent with those eight answers, Learning ranges [0.2518, 0.8480] and the pairwise verdicts split — A-last is already <strong>proven</strong> (B−A, D−A, C−A all stay positive across the whole feasible region), while C&rsquo;s crown and B-vs-D are <strong>not yet decided</strong>. That is why PAPRIKA keeps asking — &ldquo;potentially all pairwise rankings&rdquo; — until the ranking is forced. One more question (Q9: Fun-8 at $0 vs Fun-9 at $20, prefer the free option) narrows B−D from [−0.4220, +0.4455] to [−0.4220, +0.3290]: tighter, still straddling zero. And the flip exhibit: answer Q6 &ldquo;prefer ($20, 1 week)&rdquo; instead of indifferent, and the re-solved weights become <span class="static-figure">Learning 0.4000, Fun 0.2667, Cost 0.1333, Weeks 0.2000</span> — Weeks now exceeds Cost; the weight ordering flips on one answer, B and D tie again at 0.4667, and A lifts to 0.2667.</p>
+<p>Answer as yourself, not as the preset. The feasible ranges are the lesson: early answers barely constrain anything, and only the accumulation earns a ranking — preference elicitation with its uncertainty still attached, where AHP hands you one eigenvector and a single consistency number. Note also what &ldquo;use inferred weights everywhere&rdquo; does: SAW (min-max, linear intermediates) under the preset weights ranks C 0.6410 &gt; D 0.5513 &gt; B 0.5385 &gt; A 0.2500, breaking the B=D tie that PAPRIKA&rsquo;s free part-worths preserve. Same weights, different value functions — the tie was information about the intermediates, and linear scoring spends it.</p>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>People cannot state weights reliably but can answer two-criteria trade-offs reliably, so weights should be inferred from choices rather than requested as numbers.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>The inferred weights are only as good as the additive model and the question set — interactions between criteria and unasked trade-offs stay invisible inside the feasible region.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: eight trade-offs</h3>
+  <p class="hint">Each pair differs on two criteria only; all else is equal. Choose the project you would rather build next, or &ldquo;about equal&rdquo; for indifference (an exact equality constraint). After every answer the LP re-solves: inferred weights, part-worths, project values, feasible ranges, and proven pairwise verdicts update live.</p>
+  <div class="qbox" id="paprika-qbox">
+    <p class="qprog" id="paprika-prog">Question 1 of 8</p>
+    <p id="paprika-qtext">Which would you rather build?</p>
+    <div class="optgrid">
+      <div class="optcard" id="paprika-left"><b>Option L</b><br>Learning 10 · Fun 6 (all else equal)</div>
+      <div class="optcard" id="paprika-right"><b>Option R</b><br>Learning 6 · Fun 9 (all else equal)</div>
+    </div>
+    <div class="btnrow" role="group" aria-label="PAPRIKA answer">
+      <button type="button" class="btn" id="paprika-choose-left">Prefer L</button>
+      <button type="button" class="btn" id="paprika-choose-equal">About equal</button>
+      <button type="button" class="btn" id="paprika-choose-right">Prefer R</button>
+      <button type="button" class="btn" id="paprika-restart">Restart questions</button>
+      <button type="button" class="btn" id="paprika-preset">Load verification answers</button>
+    </div>
+  </div>
+  <div id="paprika-bars" aria-label="Inferred PAPRIKA weights as bars"></div>
+  <div class="rankline" id="paprika-out" aria-live="polite">Verification answers (preset): weights Learning 0.3846, Fun 0.3077, Cost 0.1538, Weeks 0.1538. Project values (part-worth sums): C 0.6154 &gt; B 0.5385 = D 0.5385 &gt; A 0.2308 — B and D tie exactly. Proven across all consistent weightings: A last. Not yet decided: C&rsquo;s crown, B vs D. Answer the questions yourself, or load the preset, to recompute live.</div>
+  <div id="paprika-ranges" aria-label="PAPRIKA feasible ranges and proven verdicts"></div>
+  <div class="btnrow"><button type="button" class="btn primary" id="paprika-use">Use inferred weights everywhere</button></div>
+  <p class="small">If your answers contradict each other (the LP is infeasible even before the 0.05 floor is relaxed), the widget says so plainly and keeps your answers visible — contradiction is information, and hiding it would be the one unforgivable move on this page. Ranges use a slack floor of 0.001, as in the verification.</p>
+</div>
+</section>
+
+<section class="panel" id="panel-airm" role="tabpanel" aria-labelledby="tab-airm" hidden>
+<h3>AIRM — the stability strip</h3>
+<p>Every ranking so far was a point estimate: these weights, this order, full stop. AIRM (Aggregated Indices Randomization Method) asks the follow-up question the others skip: <em>how much would the weights have to wobble before the winner changes?</em><sup><a href="#ref11">[11]</a></sup> It builds the composite index, then randomizes the inputs within stated uncertainty ranges and reports how often each alternative wins. A winner that survives 95% of plausible weightings is a decision; a winner that survives 40% is a coin flip wearing a crown.</p>
+<p class="teach">&ldquo;A ranking without a stability check is half an answer.&rdquo;</p>
+<p>The strip below perturbs the shared weights multiplicatively by ±20% (each weight × Uniform[0.8, 1.2], independently, then renormalized), recomputes SAW (min-max), and counts wins over <strong>N = 10,000</strong> trials from a fixed seed (20261203). The verified frequencies at the base weights are stark: <span class="static-figure">C wins 99.96%, B 0.04%, D 0.00%, A 0.00% — A is last in 100% of trials, and P(D scores above B) = 0.7972</span>. C&rsquo;s crown and A&rsquo;s last place are rock-solid under ±20% wobble; the live contest is D-vs-B for second, which D holds about four times in five — the 0.025 base margin, made visible as a frequency. The browser strip uses the same seed, N, and method with a different random-number generator than the verification&rsquo;s numpy PCG64, so its last digits land near the verified frequencies rather than on them; the output line states its own counts exactly. Then move the SAW sliders until D nearly ties C and rerun: the strip turns a knife-edge ranking into visible frequencies, which is the entire point. The ±20% range is itself a judgment; AIRM&rsquo;s honesty requirement is that you state it, which the widget does in its output line. (AIRM in full randomizes over the whole admissible weight set under ordinal and interval information; the ±20% strip is a simplified Monte Carlo in that spirit, stated as such.<sup><a href="#ref11">[11]</a></sup>)</p>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>A ranking should be reported with its stability under plausible input uncertainty, because the win frequency is part of the answer.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>The stability picture is only as honest as the perturbation ranges chosen, and narrow ranges manufacture false confidence as reliably as wide ones manufacture false doubt.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: shake the weights</h3>
+  <p class="hint">Seeded Monte Carlo: N = 10,000 trials, seed 20261203, each shared weight × U[0.8, 1.2], renormalized, SAW (min-max) winner counted, plus P(D &gt; B) and A-last frequency. Same seed, same browser result — change the shared weights and rerun to compare. Verified (numpy PCG64) at base weights: C 99.96%, B 0.04%, P(D &gt; B) = 0.7972.</p>
+  <div class="btnrow"><button type="button" class="btn primary" id="airm-run">Run stability check (N = 10,000)</button></div>
+  <div id="airm-bars" aria-label="AIRM win frequencies as bars"></div>
+  <div class="rankline" id="airm-out" aria-live="polite">Not run yet under the current weights. Verified frequencies at the base weights (N = 10,000, seed 20261203): C wins 99.96%, B 0.04%, D 0.00%, A 0.00%; A last 100%; P(D &gt; B) = 0.7972. Run the check for this browser&rsquo;s seeded frequencies, which land near those values.</div>
+  <p class="small">Win frequencies sum to 100%. A project can also be tracked by its average rank, but win frequency is the decision-relevant statistic: it answers &ldquo;if my weights are roughly right, how often is this still the pick?&rdquo;</p>
+</div>
+</section>
+
+<section class="panel" id="panel-anp" role="tabpanel" aria-labelledby="tab-anp" hidden>
+<h3>ANP — when criteria influence each other</h3>
+<p>AHP assumes criteria are independent: the importance of Fun does not depend on Learning. ANP (Saaty&rsquo;s Analytic Network Process) drops that assumption.<sup><a href="#ref2">[2]</a></sup> Criteria form a network with feedback — Learning feeds Fun (new skills make the next build more enjoyable), Weeks feeds Cost perception (a long project&rsquo;s dollars feel heavier), and so on. Each influence is itself elicited by pairwise comparisons, assembled into a column-stochastic <strong>supermatrix</strong>, and the limit priorities are the supermatrix&rsquo;s stationary distribution: the weights that reproduce themselves after one round of influence, π = Wπ.</p>
+<p>The miniature below keeps the machinery honest and tiny: one criteria cluster with inner dependence. The influence story, stated so it can be argued with: Learning is influenced by Learning, Fun, and Weeks (fun sustains study; time enables learning); Fun by Learning, Fun, and Cost (budget buys fun tools); Cost by Fun, Cost, and Weeks (fun features cost money; longer projects cost more); Weeks by Learning, Cost, and Weeks (the learning curve takes time; money buys speed). Each column&rsquo;s influencers are pairwise-compared — on Learning: L:F = 2, L:W = 3, F:W = 2; on Fun: L:F = 1, L:C = 3, F:C = 2; on Cost: C:F = 2, W:F = 2, C:W = 1; on Weeks: W:L = 2, W:C = 1, C:L = 2 — and the eigenvector priorities form the supermatrix columns. Starting from the AHP sample weights and iterating the supermatrix until it settles (about 56 iterations; the same limit from a uniform start) gives the limit priorities — computed live by power iteration, not typed in:</p>
+<div class="math">Supermatrix S (rows/cols L,F,C,W; columns sum to 1)     AHP w    One pass   Limit π
+        L       F       C       W
+L     0.5396  0.4434  0.0000  0.2000                   0.4829   0.4126     0.3199
+F     0.2970  0.3874  0.2000  0.0000                   0.2720   0.2664     0.2268
+C     0.0000  0.1692  0.4000  0.4000                   0.0882   0.1441     0.2197
+W     0.1634  0.0000  0.4000  0.4000                   0.1570   0.1770     0.2336
+SAW (min-max): AHP C 0.6617 &gt; D 0.5453 &gt; B 0.4386 &gt; A 0.2777
+               Limit C 0.6152 &gt; B 0.5633 &gt; D 0.5378 &gt; A 0.3136 — second place flips</div>
+<p>Feedback amplifies Cost (0.088 → 0.220) and Weeks (0.157 → 0.234) at equilibrium — money and time keep influencing each other until their weights more than double — and second place flips from D to B. One feedback pass barely moves anything (C 0.6454 &gt; D 0.5444 &gt; B 0.4989 &gt; A 0.2801); the flip is an equilibrium effect, visible only at the limit. Whether that flip is insight or noise depends entirely on whether you believe the arrows.</p>
+<div class="callout honest">
+  <p class="label">The overkill caveat, with counts</p>
+  <p>AHP needed <strong>6</strong> criteria comparisons. This ANP miniature needs <strong>18</strong> — the 6 goal comparisons plus 4 columns × 3 influencer comparisons — triple the elicitation, before any alternative comparisons. What the extra 12 judgments buy is exactly one bit of decision-relevant information: whether feedback, if believed, flips second place. When criteria are genuinely independent, those judgments purchase noise. ANP earns its keep only when feedback is strong, real, and nameable arrow by arrow; &ldquo;everything influences everything&rdquo; is not a model, it is a fog machine.</p>
+</div>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>Criteria influence each other, so weights should be the stationary outcome of that feedback network rather than a one-shot hierarchy.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>Feedback multiplies the elicitation burden and the ways to be wrong, so on independent criteria ANP is overkill that converts judgment noise into authoritative-looking decimals.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Worked mechanics: supermatrix to limit priorities</h3>
+  <p class="hint">Supermatrix S built live from the influencer comparisons above (each column an eigenvector). Limit priorities π solve π = Sπ by power iteration from the AHP sample weights. Rankings use SAW (min-max) under AHP, one-pass, and limit weights.</p>
+  <div class="scroll"><table id="anp-table">
+  <tr><th>S (row ← column)</th><th class="num">← Learning</th><th class="num">← Fun</th><th class="num">← Cost</th><th class="num">← Weeks</th><th class="num">AHP weight</th><th class="num">ANP limit π</th></tr>
+  <tr><td>Learning</td><td class="num">0.5396</td><td class="num">0.4434</td><td class="num">0.0000</td><td class="num">0.2000</td><td class="num">0.4829</td><td class="num">0.3199</td></tr>
+  <tr><td>Fun</td><td class="num">0.2970</td><td class="num">0.3874</td><td class="num">0.2000</td><td class="num">0.0000</td><td class="num">0.2720</td><td class="num">0.2268</td></tr>
+  <tr><td>Cost</td><td class="num">0.0000</td><td class="num">0.1692</td><td class="num">0.4000</td><td class="num">0.4000</td><td class="num">0.0882</td><td class="num">0.2197</td></tr>
+  <tr><td>Weeks</td><td class="num">0.1634</td><td class="num">0.0000</td><td class="num">0.4000</td><td class="num">0.4000</td><td class="num">0.1570</td><td class="num">0.2336</td></tr>
+  </table></div>
+  <div id="anp-bars" aria-label="ANP limit priorities as bars"></div>
+  <div class="rankline" id="anp-out" aria-live="polite">Limit priorities π: Learning 0.3199, Fun 0.2268, Cost 0.2197, Weeks 0.2336. SAW under AHP weights: C 0.6617 &gt; D 0.5453 &gt; B 0.4386 &gt; A 0.2777. SAW under ANP limit weights: C 0.6152 &gt; B 0.5633 &gt; D 0.5378 &gt; A 0.3136 — second place flips. Judgments: AHP 6 vs ANP 18.</div>
+  <div class="btnrow"><button type="button" class="btn" id="anp-use">Use ANP limit weights everywhere</button></div>
+  <p class="small">Each column comes from its own 3×3 pairwise comparison matrix (judgments stated in the prose); zeros mean &ldquo;no influence arrow,&rdquo; not &ldquo;influence judged zero by comparison.&rdquo; A full ANP would add alternative clusters and their comparisons on top of the 18 counted here.</p>
+</div>
+</section>
+
+<section class="panel" id="panel-macbeth" role="tabpanel" aria-labelledby="tab-macbeth" hidden>
+<h3>MACBETH — words first, numbers earned</h3>
+<p>MACBETH (Measuring Attractiveness by a Categorical Based Evaluation Technique, Bana e Costa &amp; Vansnick) refuses to ask for numbers at all in the first step.<sup><a href="#ref6">[6]</a></sup> You compare performance levels in words — is the jump from Learning 8 to Learning 10 a <em>weak</em>, <em>moderate</em>, <em>strong</em>, or <em>extreme</em> improvement in attractiveness? — using seven semantic categories (null, very weak, weak, moderate, strong, very strong, extreme). Linear programming then finds a cardinal value scale (conventionally anchored 0–100) whose differences respect every category judgment, and MACBETH checks the judgments for inconsistency the way AHP checks CR.<sup><a href="#ref6">[6]</a></sup> The numbers are earned from words, and the words stay auditable.</p>
+<p>Worked miniature for the Learning criterion. Raw order: C(10) &gt; D(8) &gt; A(7) &gt; B(6). The difference judgments, stated as the decision-maker&rsquo;s: C−D <em>moderate</em> (3), D−A <em>very weak</em> (1), A−B <em>weak</em> (2), C−A <em>strong</em> (4), D−B <em>moderate</em> (3), C−B <em>very strong</em> (5). The MACBETH basic-scale LP (unit threshold δ = 1; each category-k difference at least k; any higher-category difference exceeds any lower-category difference by at least 1; minimize the scale range) solves to basic scale C = 6, D = 3, A = 2, B = 0 — rescaled: <span class="static-figure">C = 100, D = 50, A = 33.33, B = 0</span>, with all six category and separation constraints verified. The widget runs that LP live. Raw-points spacing would give B = 0, A = 25, D = 50, C = 100; MACBETH lifts A to 33.33 because the 7-vs-6 gap was judged <em>weak</em>, not <em>very weak</em> — value is judged, not read off the ruler, and &ldquo;one point of Learning&rdquo; was never one thing. Substituting the MACBETH Learning scale into SAW (other criteria min-max, base weights) gives <span class="static-figure">C 0.6500 &gt; D 0.5500 &gt; B 0.5250 &gt; A 0.2833</span>: ranking unchanged, A gains +0.0333 but stays last. An honest null effect, publishable as such — the bow is real, its decision consequence here is nil, and both halves of that sentence matter.</p>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>Attractiveness differences should be judged in words first and converted to a cardinal scale only under consistency constraints, so numbers never claim more precision than the judgments contain.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>Category judgments can be inconsistent or gameable, and the LP scale inherits every ambiguity in what the judge meant by &ldquo;strong.&rdquo;</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Worked mechanics: categories to a Learning value scale</h3>
+  <p class="hint">Categories coded 0–6 (null, very weak, weak, moderate, strong, very strong, extreme). The basic-scale LP runs live: category-k differences ≥ k, higher categories separated from lower by ≥ 1, range minimized, then rescaled 0–100.</p>
+  <div class="scroll"><table id="macbeth-judgments">
+  <tr><th>Comparison</th><th>Category judgment</th><th class="num">Code</th></tr>
+  <tr><td>C (10) − D (8)</td><td>moderate</td><td class="num">3</td></tr>
+  <tr><td>D (8) − A (7)</td><td>very weak</td><td class="num">1</td></tr>
+  <tr><td>A (7) − B (6)</td><td>weak</td><td class="num">2</td></tr>
+  <tr><td>C (10) − A (7)</td><td>strong</td><td class="num">4</td></tr>
+  <tr><td>D (8) − B (6)</td><td>moderate</td><td class="num">3</td></tr>
+  <tr><td>C (10) − B (6)</td><td>very strong</td><td class="num">5</td></tr>
+  </table></div>
+  <div id="macbeth-bars" aria-label="MACBETH Learning scale as bars"></div>
+  <div class="rankline" id="macbeth-out" aria-live="polite">Basic scale: C = 6, D = 3, A = 2, B = 0. Rescaled: C = 100, D = 50, A = 33.33, B = 0 (raw spacing would give A = 25). SAW with MACBETH Learning (base weights): C 0.6500 &gt; D 0.5500 &gt; B 0.5250 &gt; A 0.2833 — ranking unchanged; A gains +0.0333, stays last.</div>
+  <p class="small">MACBETH also elicits criterion weights by the same categorical machinery (comparing swings); this miniature fixes weights at the shared values to isolate the value-function lesson.</p>
+</div>
+</section>
+
+<section class="panel" id="panel-magiq" role="tabpanel" aria-labelledby="tab-magiq" hidden>
+<h3>MAGIQ — ranks in, weights out</h3>
+<p>MAGIQ (Multi-Attribute Global Inference of Quality, McCaffrey) takes the opposite elicitation stance from AHP: if all you can honestly supply is a <em>ranking</em> of criteria — Learning first, Fun second, Cost and Weeks tied — then weights should be derived from ranks alone by a principled formula, not invented decimals.<sup><a href="#ref7">[7]</a></sup> MAGIQ&rsquo;s rank-to-weight conversion (the rank-order-centroid form) gives the criterion ranked r-th of N the weight w<sub>r</sub> = (1/N)·Σ<sub>k=r..N</sub> 1/k: the centroid of all weight vectors consistent with the ranking, which is exactly the right &ldquo;least-committal&rdquo; summary of ordinal information. Tied ranks share the average of their positions&rsquo; weights. Projects are then scored by weighted sum over min-max normalized criteria, as in SAW.</p>
+<div class="math">N = 4:  w1 = (1/4)(1 + 1/2 + 1/3 + 1/4) = 0.5208
+        w2 = (1/4)(1/2 + 1/3 + 1/4)     = 0.2708
+        w3 = (1/4)(1/3 + 1/4)           = 0.1458
+        w4 = (1/4)(1/4)                 = 0.0625
+Default ranks Learning 1, Fun 2, Cost = Weeks tied at 3 → each gets (0.1458 + 0.0625)/2 = 0.1042
+MAGIQ weights: 0.5208 / 0.2708 / 0.1042 / 0.1042
+SAW (min-max): C 0.7153 &gt; D 0.5451 &gt; B 0.4271 &gt; A 0.2344</div>
+<p>Notice the formula&rsquo;s character: first place always takes over half the weight at N = 4. That is not a bug; it is what &ldquo;Learning outranks Fun outranks Cost&rdquo; commits you to if every consistent weight vector is equally plausible — the centroid leans hard toward the top rank, which is why C&rsquo;s margin grows under MAGIQ weights while the ranking matches base SAW. Compare the AHP sample weights (0.4829 / 0.2720 / 0.0882 / 0.1570): close on Learning and Fun, but AHP&rsquo;s pairwise judgments put Weeks clearly above Cost — intensity information that MAGIQ&rsquo;s tied default ranks deliberately do not supply. Break the tie below and watch how little ordinal information it takes to move the verdicts.</p>
+<div class="beliefbox">
+  <div class="bb belief"><b>Belief</b><p>When only an ordinal ranking of criteria is honestly available, weights should be the centroid of all weight vectors consistent with that ranking.</p></div>
+  <div class="bb failure"><b>Failure mode</b><p>Ranks discard intensity — &ldquo;Learning barely beats Fun&rdquo; and &ldquo;Learning dwarfs Fun&rdquo; produce identical weights, so MAGIQ cannot hear how much more first place matters.</p></div>
+</div>
+<div class="play" style="margin:0">
+  <h3>Try it: rank the criteria</h3>
+  <p class="hint">Assign each criterion a rank 1 (most important) to 4; ties are allowed and share averaged weights. Scoring is SAW (min-max) under the derived weights.</p>
+  <div id="magiq-controls"></div>
+  <div id="magiq-bars" aria-label="MAGIQ weights as bars"></div>
+  <div class="rankline" id="magiq-out" aria-live="polite">Default ranks (Learning 1, Fun 2, Cost 3, Weeks 3 — tie) give weights 0.5208 / 0.2708 / 0.1042 / 0.1042. SAW ranking: C 0.7153 &gt; D 0.5451 &gt; B 0.4271 &gt; A 0.2344.</div>
+  <div class="btnrow"><button type="button" class="btn primary" id="magiq-use">Use MAGIQ weights everywhere</button></div>
+  <p class="small">MAGIQ is the engine Stephane named as &ldquo;magic&rdquo; in his list — confirmed by him on 4 December 2026.</p>
+</div>
+</section>
+</section>
+
+<section id="why-ai">
+<h2><span class="era">Synthesis · Back to AI</span>Why this matters for AI now</h2>
+<p>These engines predate modern AI and owe it nothing — which is precisely why their reappearance inside AI is worth noticing. Three convergences, each stated without overclaiming:</p>
+<h3>1. RLHF is pairwise preference learning — AHP&rsquo;s move, learned at scale</h3>
+<p>AHP elicits &ldquo;Learning over Fun, moderately&rdquo; from one judge and extracts weights by eigenvector. RLHF elicits &ldquo;this response over that response&rdquo; from many judges and extracts a reward model by gradient descent.<sup><a href="#ref15">[15]</a></sup><sup><a href="#ref16">[16]</a></sup> The pairwise comparison is the same atom of preference information; what changed is the extraction machinery and the scale. The old questions return wearing new clothes: Are the comparisons consistent, and what happens when they cycle? Whose trade-offs does the aggregate encode? <a href="../chapter-5-scale-then-manners/">Chapter 5</a> traces how this became the alignment workhorse; this page supplies the prehistory that makes its assumptions visible. PAPRIKA&rsquo;s lesson applies directly: pairwise choices are reliable elicitation, and the feasible-region view — many reward functions fit the same preferences — is the honest picture RLHF point estimates tend to hide.</p>
+<h3>2. Alignment is multi-criteria, vetoes included</h3>
+<p>&ldquo;Helpful, harmless, honest&rdquo; is a criteria list. A system that maximizes helpfulness by trading away harmlessness at a fixed exchange rate is running SAW — and SAW&rsquo;s failure mode (a disastrous score bought off by good ones) is exactly the failure alignment practice rejects when it treats safety constraints as non-negotiable. That is ELECTRE&rsquo;s architecture: weighted majorities for ordinary trade-offs, vetoes for the lines no score may cross, and incomparability admitted where evidence does not separate options. Multi-objective alignment work that keeps a Pareto front of rewards instead of collapsing them into one scalar is, in this page&rsquo;s vocabulary, refusing SAW&rsquo;s single sum in favor of keeping the trade-off surface visible.<sup><a href="#ref17">[17]</a></sup> Naming the architecture does not settle where the vetoes belong — ELECTRE&rsquo;s own failure mode warns that thresholds are judgments — but it turns &ldquo;the model should be safe and helpful&rdquo; into checkable structure: which criteria, which weights, which vetoes, whose judgments.</p>
+<h3>3. The hybrid arbitrator</h3>
+<p><a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1&rsquo;s decision-making section</a> left a hybrid shape on the table: learned components below, written principles above. The moment such a system has layers that disagree — comfort vs energy vs safety in a behavior architecture, confidence vs caution in an agent loop — it needs an arbitrator, and the arbitrator is an MCDM problem whether or not it is called one. The design this page argues for, in one line: <strong>rules dispose of the forbidden; MCDM arbitrates the allowed</strong>. Hard rules (the decision-table discipline of the <a href="../decision-making-samples/">sibling page</a>) veto the impermissible; then a PROMETHEE- or ELECTRE-style arbitrator with stated weights, thresholds, and a stability check chooses among what remains — and can say &ldquo;incomparable, escalate&rdquo; instead of fabricating a winner. Every piece of that design is runnable above, at toy scale, with its failure mode labelled. Scaling it is engineering; understanding what each piece believes is the part no scale-up can do for you.</p>
+<div class="callout good">
+  <p class="label">The one-sentence version</p>
+  <p>Learning systems infer preferences from data; MCDM formalizes preferences from judgments — and modern AI, through RLHF, alignment trade-offs, and hybrid arbitration, now needs both, with the seams between them kept honest.</p>
+</div>
+<div class="next-chapter">
+  <p style="margin:0"><strong>Keep going:</strong> <a href="../chapter-5-scale-then-manners/">Chapter 5 — Scale, Then Manners</a> for RLHF in full; <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> for the decision-making lineage this page neighbors; <a href="../decision-making-samples/">Decision-Making Samples</a> for decision tables, ID3, expected value, MYCIN rules, and the full AHP demo; <a href="../how-ai-broke-through/">How AI Broke Through — home</a> for the whole map.</p>
+</div>
+</section>
+
+<section id="exercises">
+<h2><span class="era">Homework · Three moves</span>Exercises</h2>
+<ol>
+  <li><strong>Find SAW&rsquo;s flip points.</strong> Using the SAW sliders, find (a) the smallest Fun importance, holding the others at defaults, at which B passes D, and (b) the Weeks importance at which A escapes last place. Write both as weight vectors, not slider positions. Then check TOPSIS at those weights: does its B/D order flip at the same place? Explain the difference in one sentence using the word &ldquo;ideal.&rdquo;</li>
+  <li><strong>Own an ELECTRE judgment.</strong> Set the threshold so B outranks C, then defend or attack that threshold in three sentences: what majority does B actually hold against C, which criterion carries it, and should a tie on Weeks count as concordance evidence? Reset to 0.65 and state what additional judgment — not data — would separate B, C, and D.</li>
+  <li><strong>Design the arbitrator.</strong> For a hybrid system with comfort, energy, and safety layers: assign each layer a role (veto, criterion, or both), pick an MCDM method from this page as arbitrator, state its belief and failure mode in your own words, and specify the stability check you would run before trusting its first decision. If your design never says &ldquo;incomparable,&rdquo; justify what it says instead.</li>
+</ol>
+</section>
+
+<section id="references">
+<h2><span class="era">Sources · Checked</span>References</h2>
+<div class="refs-note">Numbered sources are cited in the text as [n]. Every URL was fetched and checked on 2026-12-04 to confirm the page exists and supports the claim it is cited for; print-only sources are marked <span class="ptag">PRINT</span>. No URL carries tracking parameters. Where a publisher page blocks text fetching (paywall / bot wall), that is stated plainly and a live supporting source is given instead — the bibliographic details were still confirmed. The map&rsquo;s link to the Ishizaka &amp; Nemery book pointed at an unauthorized full-text PDF; it is replaced here by the ISBN citation + catalog record (ref. 12) and that URL is not published.</div>
+<h3>Methods — primaries</h3>
+<ol class="refs">
+  <li id="ref1"><strong>Saaty, T. L. (1977).</strong> A scaling method for priorities in hierarchical structures. <em>Journal of Mathematical Psychology</em>, 15, 234–281. DOI: 10.1016/0022-2496(77)90033-5. <span class="ptag">PRINT</span> — the AHP genesis paper: pairwise ratio matrices, principal eigenvector priorities, 1–9 scale, consistency measure. Publisher page blocks text fetch; bibliographic details and abstract confirmed via search extract of the paper itself. Live companion: Wedley, W. C. (2017). Saaty 1977: The building blocks. <em>International Journal of the Analytic Hierarchy Process</em>, 9(3). <a href="https://www.ijahp.org/index.php/IJAHP/article/download/532/473">ijahp.org</a> (fetched live; confirms the 1977 paper&rsquo;s contents: eigenvector solution, λmax = n for consistent matrices, hierarchies). Book form: Saaty, T. L. (1980). <em>The Analytic Hierarchy Process</em>. McGraw-Hill. <span class="ptag">PRINT</span></li>
+  <li id="ref2"><strong>Saaty, T. L. (1996).</strong> <em>Decision Making with Dependence and Feedback: The Analytic Network Process</em>. RWS Publications. <span class="ptag">PRINT</span> Journal statement: Saaty, T. L. (2004). Fundamentals of the analytic network process — dependence and feedback in decision-making with a single network. <em>Journal of Systems Science and Systems Engineering</em>, 13(2), 129–157. Live PDF: <a href="http://rafikulislam.com/uploads/resourses/4500414195909bd3e09593.pdf">rafikulislam.com</a> (fetched live; abstract confirms supermatrix of column priorities, dependence/feedback synthesis, AHP as special case, limit priorities). Note: hosted on a third-party site over http — cite the journal details as primary; link is a reading copy.</li>
+  <li id="ref3"><strong>Roy, B. (1968).</strong> Classement et choix en présence de points de vue multiples (la méthode ELECTRE). <em>Revue d&rsquo;Informatique et de Recherche Opérationnelle</em>, 8, 57–75. <span class="ptag">PRINT</span> (in French). Foundations: Roy, B. (1991). The outranking approach and the foundations of ELECTRE methods. <em>Theory and Decision</em>, 31, 49–73. <span class="ptag">PRINT</span> Live exposition: Bouyssou, D. Outranking Methods (LAMSADE, Université Paris-Dauphine). <a href="https://www.lamsade.dauphine.fr/~bouyssou/OutrankingEoO.pdf">lamsade.dauphine.fr</a> (fetched live; §3 gives ELECTRE I exactly as implemented here: concordant coalition, concordance index vs threshold, veto thresholds for &ldquo;large&rdquo; differences, kernel of the outranking graph).</li>
+  <li id="ref4"><strong>Brans, J.-P., &amp; Vincke, P. (1985).</strong> A preference ranking organisation method: The PROMETHEE method for MCDM. <em>Management Science</em>, 31(6), 647–656. <a href="https://doi.org/10.1287/mnsc.31.6.647">doi.org/10.1287/mnsc.31.6.647</a> (fetched live, free access; abstract confirms six criterion extensions, preference index, PROMETHEE I partial preorder, PROMETHEE II total preorder). Model details: <a href="https://en.wikipedia.org/wiki/Preference_ranking_organization_method_for_enrichment_evaluation">Wikipedia: PROMETHEE</a> (fetched live; gives the usual and linear (q/p) preference functions and φ+/φ−/net-flow definitions used here, including division by n−1). See also Brans, J.-P., Vincke, P., &amp; Mareschal, B. (1986). How to select and how to rank projects: The PROMETHEE method. <em>European Journal of Operational Research</em>, 24(2), 228–238. <span class="ptag">PRINT</span></li>
+  <li id="ref5"><strong>Hansen, P., &amp; Ombler, F. (2009).</strong> A new method for scoring additive multi-attribute value models using pairwise rankings of alternatives. <em>Journal of Multi-Criteria Decision Analysis</em>, 15(3–4), 87–107. DOI: 10.1002/mcda.428. <span class="ptag">PRINT</span> (Wiley page returns 403 to text fetch; citation + DOI confirmed via search extracts.) Live sources: 1000minds, &ldquo;What is the PAPRIKA method?&rdquo; <a href="https://www.1000minds.com/paprika">1000minds.com/paprika</a> (fetched live; confirms two-criteria trade-off questions, &ldquo;they are equal&rdquo; option, LP-derived part-worths, ~25 questions for a 4-attribute model — the basis for the miniature&rsquo;s design); and <a href="https://en.wikipedia.org/wiki/Potentially_all_pairwise_rankings_of_all_possible_alternatives">Wikipedia: PAPRIKA</a> (fetched live; confirms additive points models, two-criteria-at-a-time start, weights via linear programming, corollary elimination).</li>
+  <li id="ref6"><strong>Bana e Costa, C. A., &amp; Vansnick, J.-C. (1994).</strong> MACBETH — An interactive path towards the construction of cardinal value functions. <em>International Transactions in Operational Research</em>, 1(4), 489–500. <span class="ptag">PRINT</span> Live foundations paper: Bana e Costa, C. A., De Corte, J.-M., &amp; Vansnick, J.-C. (2004). On the mathematical foundations of MACBETH. LSE Working Paper LSEOR 04.61. <a href="http://eprints.lse.ac.uk/22759/1/03061.pdf">eprints.lse.ac.uk</a> (fetched live; confirms qualitative difference judgments in six semantic categories — very weak … extreme — converted to a value scale via linear programming, incl. the chain-of-LPs construction).</li>
+  <li id="ref7"><strong>McCaffrey, J. D., &amp; Koski, N. (2006).</strong> Competitive analysis using MAGIQ. <em>MSDN Magazine</em>, October 2006. <a href="https://learn.microsoft.com/en-us/archive/msdn-magazine/2006/october/test-run-competitive-analysis-using-magiq">learn.microsoft.com</a> (fetched live; gives the rank-order-centroid formula and worked values — for N=4: 0.5208, 0.2708, 0.1458, 0.0625 — verifying this page&rsquo;s w<sub>i</sub> = (1/n)·Σ<sub>k=i..n</sub> 1/k and its N=4 weights exactly). ROC origin: Barron, F. H., &amp; Barrett, B. E. (1996). Decision quality using ranked attribute weights. <em>Management Science</em>, 42(11), 1515–1523. <span class="ptag">PRINT</span> (named in McCaffrey&rsquo;s sidebar as coining &ldquo;rank order centroid&rdquo;).</li>
+  <li id="ref8"><strong>Hwang, C.-L., &amp; Yoon, K. (1981).</strong> <em>Multiple Attribute Decision Making: Methods and Applications</em>. Springer-Verlag. <span class="ptag">PRINT</span> Live model description: <a href="https://en.wikipedia.org/wiki/TOPSIS">Wikipedia: TOPSIS</a> (fetched live; confirms vector normalization, weighted matrix, ideal/anti-ideal, L2 distances, closeness ratio, and the 1981 Hwang &amp; Yoon origin).</li>
+  <li id="ref9"><strong>Opricovic, S., &amp; Tzeng, G.-H. (2004).</strong> Compromise solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS. <em>European Journal of Operational Research</em>, 156(2), 445–455. DOI: 10.1016/S0377-2217(03)00020-1. <span class="ptag">PRINT</span> (publisher page has no extractable text; abstract confirmed via search extract: VIKOR compromise ranking, maximum group utility / minimum individual regret, linear vs TOPSIS vector normalization). Neighbour method named on the page; no VIKOR numbers are published.</li>
+  <li id="ref10"><strong>Fishburn, P. C. (1967).</strong> Additive utilities with incomplete product set: Application to priorities and assignments. <em>Operations Research</em>, 15(3), 537–542. <span class="ptag">PRINT</span> — weighted-sum (SAW/WSM) lineage. The additive-model framing is also covered live in ref. 5&rsquo;s 1000minds page (&ldquo;additive / weighted-sum / linear / scoring models&rdquo;).</li>
+  <li id="ref11"><strong>AIRM.</strong> Krylov, A. N. (1908) aggregated-indices proposals; modern form: Hovanov, N. V., Yudaeva, M., &amp; Hovanov, K. (2007). Multicriteria estimation of probabilities on basis of expert non-numeric, non-exact and non-complete knowledge. <em>European Journal of Operational Research</em>, 195(3), 857–863. <span class="ptag">PRINT</span> Live overview: <a href="https://en.wikipedia.org/wiki/Aggregated_indices_randomization_method">Wikipedia: AIRM</a> (fetched live; confirms Bayesian randomization of the weight vector over the admissible set under ordinal/interval/incomplete information — the principle behind this page&rsquo;s ±20% weight-randomization strip, which is a simplified Monte Carlo in that spirit, stated as such).</li>
+</ol>
+<h3>Survey / textbook</h3>
+<ol class="refs" start="12">
+  <li id="ref12"><strong>Ishizaka, A., &amp; Nemery, P. (2013).</strong> <em>Multi-Criteria Decision Analysis: Methods and Software</em>. Wiley. ISBN 978-1-119-97407-9. <span class="ptag">PRINT</span> Live catalog record: <a href="https://openlibrary.org/books/OL30770194M/Multi-criteria_Decision_Analysis">openlibrary.org</a> (fetched live; confirms Wiley 2013, ISBN, LCCN 2013004490). Contents (AHP, ANP, MAUT, MACBETH; PROMETHEE, ELECTRE; TOPSIS…) confirmed via Library of Congress record in search extracts. <strong>Flag:</strong> the map&rsquo;s link to this book pointed at an unauthorized full-text PDF. It is replaced here by the ISBN citation + catalog record; that URL is not published.</li>
+</ol>
+<h3>Applied / map sources</h3>
+<ol class="refs" start="13">
+  <li id="ref13"><strong>Caltrans (2015).</strong> SHOPP Pilot Project, Phase 1: A Framework for Project Prioritization (June 17, 2015). <a href="https://dot.ca.gov/-/media/dot-media/programs/asset-management/documents/shopp-pilot-project-final-report-6-17-15-a11y.pdf">dot.ca.gov</a> (fetched live; MCDA methods table confirmed in-text, incl. &ldquo;Aggregated Indices Randomization Method (AIRM)&rdquo; and &ldquo;Multi-Attribute Global Inference of Quality (MAGIQ)&rdquo; expansions — the map&rsquo;s claim checks out).</li>
+  <li id="ref14"><strong>1000minds.</strong> What is the PAPRIKA method? <a href="https://www.1000minds.com/paprika">1000minds.com/paprika</a> — see ref. 5 (same fetch).</li>
+</ol>
+<h3>Preference learning / RLHF (closing section)</h3>
+<ol class="refs" start="15">
+  <li id="ref15"><strong>Christiano, P. F., Leike, J., Brown, T. B., Martic, M., Legg, S., &amp; Amodei, D. (2017).</strong> Deep reinforcement learning from human preferences. <em>Advances in Neural Information Processing Systems 30</em>. <a href="https://papers.neurips.cc/paper/7017-deep-reinforcement-learning-from-human-preferences.pdf">papers.neurips.cc</a> (fetched live; pairwise human preferences between trajectory segments → learned reward function → RL optimization — the preference-based RL origin the closing section cites). Also <a href="https://arxiv.org/abs/1706.03741">arXiv:1706.03741</a>.</li>
+  <li id="ref16"><strong>Ouyang, L., et al. (2022).</strong> Training language models to follow instructions with human feedback. <em>Advances in Neural Information Processing Systems 35</em>. <a href="https://arxiv.org/abs/2203.02155">arXiv:2203.02155</a> (fetched live; labeler rankings of model outputs → reward model → RLHF fine-tuning of GPT-3; 1.3B InstructGPT preferred to 175B GPT-3).</li>
+  <li id="ref17"><strong>Ramé, A., Couairon, G., Shukor, M., Dancette, C., Gaya, J.-B., Soulier, L., &amp; Cord, M. (2023).</strong> Rewarded soups: Towards Pareto-optimal alignment by interpolating weights fine-tuned on diverse rewards. <em>Advances in Neural Information Processing Systems 36</em>. <a href="https://arxiv.org/abs/2306.04488">arXiv:2306.04488</a> (fetched live; multi-objective / Pareto-front alignment across diverse rewards rather than a single scalar reward — the multi-objective source for the closing section, and the direct bridge back to MCDM trade-offs).</li>
+</ol>
+<p class="small">Verification log (2026-12-04): fetched live and content-checked — refs 1 (IJAHP companion), 2 (ANP PDF), 3 (Bouyssou LAMSADE PDF), 4 (INFORMS DOI page + Wikipedia), 5 (1000minds + Wikipedia), 6 (LSE PDF), 7 (Microsoft Learn — formula + N=4 values match), 8 (Wikipedia), 11 (Wikipedia), 12 (Open Library), 13 (Caltrans PDF, incl. in-text find for the AIRM/MAGIQ table), 15 (NeurIPS PDF), 16 (arXiv), 17 (arXiv). Publisher fetch blocked, bibliographic details confirmed by search extracts of the works themselves: ref. 1 primary (ScienceDirect, no extractable text), ref. 5 primary (Wiley, HTTP 403), ref. 9 (ScienceDirect, no extractable text) — cited as print with DOIs; live companions carry the checkable claims. Google Books fetch for ref. 12 hit HTTP 429 (rate limit) and was not retried; Open Library + LOC records verify the book instead. No tracking-parameter URLs are published; arXiv links use clean /abs/ forms.</p>
+<p class="small">Numerical verification: every figure on this page was recomputed by an independent script (<em>verify_mcdm.py</em>, Python/numpy/scipy; LPs via HiGHS) whose output the widgets reproduce live. Conventions are stated with each method; the two honest additions to the original map are the SAW normalization sensitivity (second place flips) and the ELECTRE discordance block on C→A.</p>
+</section>
+
+<footer>
+  <p>How AI Broke Through · MCDM Samples: One Problem, Many Judges. Companion to <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> and <a href="../chapter-5-scale-then-manners/">Chapter 5</a>; sibling of <a href="../decision-making-samples/">Decision-Making Samples</a>. <em>Knowledge is the map; the build is the territory.</em> All interactive arithmetic runs locally in your browser from the raw problem data; nothing is sent anywhere.</p>
+</footer>
+</div>
+<script>
+(function(){
+"use strict";
+var PROJECTS=[
+ {id:"A",name:"Fuzzy fan controller",vals:[7,6,20,1]},
+ {id:"B",name:"Decision-tree game",vals:[6,9,0,2]},
+ {id:"C",name:"ANFIS predictor",vals:[10,7,0,3]},
+ {id:"D",name:"Agent loop",vals:[8,8,10,2]}
+];
+var CRITERIA=[
+ {name:"Learning",type:"benefit"},
+ {name:"Fun",type:"benefit"},
+ {name:"Cost",type:"cost"},
+ {name:"Weeks",type:"cost"}
+];
+var DEFAULT_W=[0.40,0.30,0.15,0.15];
+var weights=DEFAULT_W.slice();
+var MINS=[6,6,0,1], MAXS=[10,9,20,3], RANGES=[4,3,20,2];
+var sawNorm="minmax";
+function $(id){return document.getElementById(id);}
+function fmt(x,d){return Number(x).toFixed(d===undefined?4:d);}
+function fmtSigned(x){var s=fmt(Math.abs(x),4);return (x>0?"+":(x<0?"−":""))+s;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function normalizeWeights(w){
+ var s=w.reduce(function(a,b){return a+b;},0);
+ if(!(s>0)) return [0.25,0.25,0.25,0.25];
+ return w.map(function(x){return x/s;});
+}
+function minmaxMatrix(){
+ return PROJECTS.map(function(p){
+  return p.vals.map(function(v,j){
+   return CRITERIA[j].type==="benefit" ? (v-MINS[j])/RANGES[j] : (MAXS[j]-v)/RANGES[j];
+  });
+ });
+}
+function divmaxMatrix(){
+ return PROJECTS.map(function(p){
+  return p.vals.map(function(v,j){
+   return CRITERIA[j].type==="benefit" ? v/MAXS[j] : 1-v/MAXS[j];
+  });
+ });
+}
+var MM=minmaxMatrix(), DM=divmaxMatrix();
+function sawScores(w,norm){
+ var M=norm==="divmax"?DM:MM;
+ return PROJECTS.map(function(p,i){
+  var s=0; for(var j=0;j<4;j++) s+=w[j]*M[i][j]; return s;
+ });
+}
+function rankingOf(scores){
+ return scores.map(function(s,i){return {i:i,s:s};}).sort(function(a,b){return b.s-a.s;});
+}
+function rankingText(scores,digits,signed){
+ return rankingOf(scores).map(function(r){
+  return PROJECTS[r.i].id+" "+(signed?fmtSigned(r.s):fmt(r.s,digits));
+ }).join(" > ");
+}
+function winnerName(scores){
+ var r=rankingOf(scores)[0]; return PROJECTS[r.i].id+" — "+PROJECTS[r.i].name;
+}
+function renderBars(elId,items,maxVal){
+ var el=$(elId); if(!el) return;
+ var winI=0; items.forEach(function(it,i){if(it.value>items[winI].value) winI=i;});
+ el.innerHTML=items.map(function(it,i){
+  var pct=maxVal>0?Math.max(0,Math.min(100,Math.abs(it.value)/maxVal*100)):0;
+  var cls="bar-fill"+(i===winI?" win":"")+(it.value<0?" neg":"");
+  return '<div class="bar-row"><span>'+esc(it.label)+'</span><div class="bar-track" role="img" aria-label="'+esc(it.label)+" "+esc(it.display)+'"><div class="'+cls+'" style="width:'+pct+'%"></div></div><span class="bar-val">'+esc(it.display)+'</span></div>';
+ }).join("");
+}
+/* ---------- LP solver (two-phase revised simplex) ---------- */
+function invertMatrix(M){
+ var n=M.length;
+ var A=M.map(function(r,i){var row=r.slice(); for(var j=0;j<n;j++) row.push(i===j?1:0); return row;});
+ for(var col=0;col<n;col++){
+  var piv=col,best=Math.abs(A[col][col]);
+  for(var r=col+1;r<n;r++){if(Math.abs(A[r][col])>best){best=Math.abs(A[r][col]); piv=r;}}
+  if(best<1e-12) return null;
+  if(piv!==col){var tmp=A[col]; A[col]=A[piv]; A[piv]=tmp;}
+  var d=A[col][col];
+  for(var j=0;j<2*n;j++) A[col][j]/=d;
+  for(var r2=0;r2<n;r2++){if(r2!==col&&Math.abs(A[r2][col])>1e-14){var f=A[r2][col]; for(var j2=0;j2<2*n;j2++) A[r2][j2]-=f*A[col][j2];}}
+ }
+ return A.map(function(r){return r.slice(n);});
+}
+function solveLP(c,Aub,bub,Aeq,beq,bounds){
+ var n=c.length, EPS=1e-9;
+ var lb=bounds.map(function(b){return b[0];});
+ var rows=[];
+ function adjB(a,b){var s=b; for(var i=0;i<n;i++) s-=a[i]*lb[i]; return s;}
+ (Aub||[]).forEach(function(a,i){rows.push({a:a.slice(),sense:"<=",b:adjB(a,bub[i])});});
+ (Aeq||[]).forEach(function(a,i){rows.push({a:a.slice(),sense:"=",b:adjB(a,beq[i])});});
+ bounds.forEach(function(bd,i){if(bd[1]!==null&&bd[1]!==undefined){var a=new Array(n).fill(0); a[i]=1; rows.push({a:a,sense:"<=",b:bd[1]-bd[0]});}});
+ rows.forEach(function(r){if(r.b<0){r.b=-r.b; r.a=r.a.map(function(x){return -x;}); r.sense=r.sense==="<="?">=":(r.sense===">="?"<=":"=");}});
+ var m=rows.length;
+ var N=n, basis=[], artificial={};
+ var A=rows.map(function(r){return r.a.slice();});
+ rows.forEach(function(r,i){
+  if(r.sense==="<="){A.forEach(function(row){row.push(0);}); A[i][N]=1; basis.push(N); N++;}
+  else if(r.sense===">="){A.forEach(function(row){row.push(0);}); A[i][N]=-1; N++; A.forEach(function(row){row.push(0);}); A[i][N]=1; basis.push(N); artificial[N]=true; N++;}
+  else {A.forEach(function(row){row.push(0);}); A[i][N]=1; basis.push(N); artificial[N]=true; N++;}
+ });
+ var bvec=rows.map(function(r){return r.b;});
+ function simplex(cvec,basisIn,forbidArt){
+  var basis=basisIn.slice();
+  for(var iter=0;iter<5000;iter++){
+   var Bmat=A.map(function(row){return basis.map(function(bi){return row[bi];});});
+   var inv=invertMatrix(Bmat);
+   if(!inv) return {status:"singular"};
+   var xB=inv.map(function(row){var s=0; for(var i=0;i<m;i++) s+=row[i]*bvec[i]; return s;});
+   var cB=basis.map(function(bi){return cvec[bi]||0;});
+   var y=[]; for(var i2=0;i2<m;i2++){var s2=0; for(var k=0;k<m;k++) s2+=cB[k]*inv[k][i2]; y.push(s2);}
+   var inBasis={}; basis.forEach(function(bi){inBasis[bi]=true;});
+   var enter=-1,bestR=EPS;
+   for(var j=0;j<N;j++){
+    if(inBasis[j]) continue;
+    if(forbidArt&&artificial[j]) continue;
+    var rj=(cvec[j]||0); for(var i3=0;i3<m;i3++) rj-=y[i3]*A[i3][j];
+    if(rj>bestR){bestR=rj; enter=j;}
+   }
+   if(enter===-1){
+    var obj=0; for(var i4=0;i4<m;i4++) obj+=cB[i4]*xB[i4];
+    return {status:"optimal",basis:basis,xB:xB,objective:obj};
+   }
+   var d=inv.map(function(row){var s3=0; for(var i5=0;i5<m;i5++) s3+=row[i5]*A[i5][enter]; return s3;});
+   var leave=-1,bestRatio=Infinity;
+   for(var i6=0;i6<m;i6++){
+    if(d[i6]>EPS){var ratio=xB[i6]/d[i6]; if(ratio<bestRatio-1e-12){bestRatio=ratio; leave=i6;}}
+   }
+   if(leave===-1) return {status:"unbounded"};
+   basis[leave]=enter;
+  }
+  return {status:"iteration-limit"};
+ }
+ var c1=new Array(N).fill(0);
+ Object.keys(artificial).forEach(function(k){c1[Number(k)]=-1;});
+ var ph1=simplex(c1,basis,false);
+ if(ph1.status!=="optimal"||ph1.objective<-1e-7) return {status:"infeasible",phase1:ph1};
+ basis=ph1.basis.slice();
+ for(var i=0;i<m;i++){
+  if(artificial[basis[i]]){
+   var Bmat=A.map(function(row){return basis.map(function(bi){return row[bi];});});
+   var inv=invertMatrix(Bmat);
+   var swapped=false;
+   for(var j=0;j<N&&!swapped;j++){
+    if(artificial[j]) continue;
+    if(basis.indexOf(j)>=0) continue;
+    var coef=0; for(var k=0;k<m;k++) coef+=inv[i][k]*A[k][j];
+    if(Math.abs(coef)>1e-9){basis[i]=j; swapped=true;}
+   }
+  }
+ }
+ var c2=new Array(N).fill(0);
+ for(var j2=0;j2<n;j2++) c2[j2]=c[j2];
+ var ph2=simplex(c2,basis,true);
+ if(ph2.status!=="optimal") return {status:ph2.status};
+ var yv=new Array(n).fill(0);
+ ph2.basis.forEach(function(bi,row){if(bi<n) yv[bi]=ph2.xB[row];});
+ var x=yv.map(function(v,i3){return v+lb[i3];});
+ var obj=0; for(var i7=0;i7<n;i7++) obj+=c[i7]*x[i7];
+ return {status:"optimal",x:x,objective:obj};
+}
+/* ---------- TOPSIS ---------- */
+function topsis(w){
+ var norms=[0,1,2,3].map(function(j){
+  var s=0; PROJECTS.forEach(function(p){s+=p.vals[j]*p.vals[j];}); return Math.sqrt(s);
+ });
+ var V=PROJECTS.map(function(p){return p.vals.map(function(v,j){return w[j]*v/norms[j];});});
+ var ideal=[0,1,2,3].map(function(j){
+  var vals=V.map(function(r){return r[j];});
+  return CRITERIA[j].type==="benefit"?Math.max.apply(null,vals):Math.min.apply(null,vals);
+ });
+ var anti=[0,1,2,3].map(function(j){
+  var vals=V.map(function(r){return r[j];});
+  return CRITERIA[j].type==="benefit"?Math.min.apply(null,vals):Math.max.apply(null,vals);
+ });
+ var dp=[],dm=[],cl=[];
+ V.forEach(function(r){
+  var a=0,b=0;
+  for(var j=0;j<4;j++){a+=(r[j]-ideal[j])*(r[j]-ideal[j]); b+=(r[j]-anti[j])*(r[j]-anti[j]);}
+  a=Math.sqrt(a); b=Math.sqrt(b); dp.push(a); dm.push(b); cl.push((a+b)>0?b/(a+b):0);
+ });
+ return {norms:norms,V:V,ideal:ideal,anti:anti,dp:dp,dm:dm,closeness:cl};
+}
+/* ---------- PROMETHEE ---------- */
+var PROM_Q=[0.5,0.5,2.0,0.5], PROM_P=[2.0,2.0,10.0,1.5];
+function promethee(w,mode){
+ var pi=[];
+ for(var a=0;a<4;a++){pi.push([]); for(var b=0;b<4;b++){
+  if(a===b){pi[a].push(null); continue;}
+  var s=0;
+  for(var j=0;j<4;j++){
+   var va=PROJECTS[a].vals[j], vb=PROJECTS[b].vals[j];
+   var d=CRITERIA[j].type==="benefit"?(va-vb):(vb-va);
+   var P;
+   if(mode==="linear"){ P=d<=PROM_Q[j]?0:(d>=PROM_P[j]?1:(d-PROM_Q[j])/(PROM_P[j]-PROM_Q[j])); }
+   else { P=d>0?1:0; }
+   s+=w[j]*P;
+  }
+  pi[a].push(s);
+ }}
+ var phiPlus=[],phiMinus=[],net=[];
+ for(var i=0;i<4;i++){
+  var sp=0,sm=0;
+  for(var k=0;k<4;k++){if(k!==i){sp+=pi[i][k]; sm+=pi[k][i];}}
+  phiPlus.push(sp/3); phiMinus.push(sm/3); net.push(sp/3-sm/3);
+ }
+ return {pi:pi,phiPlus:phiPlus,phiMinus:phiMinus,net:net};
+}
+function prometheeI(p){
+ var outranks=[],incomp=[],indiff=[];
+ for(var a=0;a<4;a++) for(var b=a+1;b<4;b++){
+  if(p.phiPlus[a]===p.phiPlus[b]&&p.phiMinus[a]===p.phiMinus[b]){indiff.push([a,b]); continue;}
+  var aOut=p.phiPlus[a]>=p.phiPlus[b]&&p.phiMinus[a]<=p.phiMinus[b];
+  var bOut=p.phiPlus[b]>=p.phiPlus[a]&&p.phiMinus[b]<=p.phiMinus[a];
+  if(aOut&&!bOut) outranks.push([a,b]);
+  else if(bOut&&!aOut) outranks.push([b,a]);
+  else incomp.push([a,b]);
+ }
+ return {outranks:outranks,incomparable:incomp,indifferent:indiff};
+}
+/* ---------- ELECTRE ---------- */
+function electreMatrices(w){
+ var C=[],D=[];
+ for(var a=0;a<4;a++){C.push([]); D.push([]); for(var b=0;b<4;b++){
+  if(a===b){C[a].push(null); D[a].push(null); continue;}
+  var s=0,dmax=0;
+  for(var j=0;j<4;j++){
+   var adv=CRITERIA[j].type==="benefit"?(PROJECTS[a].vals[j]-PROJECTS[b].vals[j]):(PROJECTS[b].vals[j]-PROJECTS[a].vals[j]);
+   if(adv>=0) s+=w[j]; else dmax=Math.max(dmax,(-adv)/RANGES[j]);
+  }
+  C[a].push(s); D[a].push(dmax);
+ }}
+ return {C:C,D:D};
+}
+function electreVerdict(w,cStar,dStar,veto){
+ var md=electreMatrices(w);
+ var S=[],blocked=[],edgesAll=[];
+ for(var a=0;a<4;a++){S.push([]); for(var b=0;b<4;b++){
+  if(a===b){S[a].push(false); continue;}
+  var concOK=md.C[a][b]>=cStar-1e-12, discOK=md.D[a][b]<=dStar+1e-12;
+  S[a].push(concOK&&discOK);
+  if(concOK&&!discOK) blocked.push([a,b]);
+  if(concOK&&discOK) edgesAll.push([a,b]);
+ }}
+ var excluded=PROJECTS.map(function(p){return p.vals[2]>veto;});
+ var included=[0,1,2,3].filter(function(i){return !excluded[i];});
+ var edges=edgesAll.filter(function(e){return !excluded[e[0]]&&!excluded[e[1]];});
+ var incomp=[],mutual=[];
+ for(var x=0;x<included.length;x++) for(var y=x+1;y<included.length;y++){
+  var p=included[x],q=included[y];
+  if(S[p][q]&&S[q][p]) mutual.push([p,q]);
+  else if(!S[p][q]&&!S[q][p]) incomp.push([p,q]);
+ }
+ var kernel=included.filter(function(k){
+  return !included.some(function(m){return m!==k&&S[m][k];});
+ });
+ return {C:md.C,D:md.D,S:S,blocked:blocked,edgesAll:edgesAll,edges:edges,excluded:excluded,included:included,incomparable:incomp,mutual:mutual,kernel:kernel};
+}
+/* ---------- AHP (generic n) ---------- */
+function ahpSolveN(M){
+ var n=M.length, v=new Array(n).fill(1/n);
+ for(var iter=0;iter<500;iter++){
+  var nv=new Array(n).fill(0);
+  for(var i=0;i<n;i++){for(var j=0;j<n;j++) nv[i]+=M[i][j]*v[j];}
+  var s=nv.reduce(function(a,b){return a+b;},0);
+  nv=nv.map(function(x){return x/s;});
+  var diff=Math.max.apply(null,nv.map(function(x,i){return Math.abs(x-v[i]);}));
+  v=nv; if(diff<1e-12) break;
+ }
+ var lam=0;
+ for(var r=0;r<n;r++){var t=0; for(var c=0;c<n;c++) t+=M[r][c]*v[c]; lam+=t/v[r];}
+ lam/=n;
+ var RI={3:0.58,4:0.90};
+ var CI=n>1?(lam-n)/(n-1):0, CR=RI[n]?CI/RI[n]:0;
+ return {weights:v,lambda:lam,CI:CI,CR:CR};
+}
+var AHP_PAIRS=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+var AHP_DEFAULT=[2,5,3,3,2,0.5];
+var ahpValues=AHP_DEFAULT.slice();
+function ahpMatrix(vals){
+ var M=[[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]];
+ AHP_PAIRS.forEach(function(pr,idx){
+  var a=pr[0],b=pr[1],v=vals[idx];
+  M[a][b]=v; M[b][a]=1/v;
+ });
+ for(var i=0;i<4;i++) M[i][i]=1;
+ return M;
+}
+function saatyLabel(v){
+ var map={"9":"9 — extreme","7":"7 — very strong","5":"5 — strong","3":"3 — moderate","2":"2 — weak-moderate","1":"1 — equal","0.5":"1/2","0.3333333333333333":"1/3 — moderate (reverse)","0.2":"1/5 — strong (reverse)","0.14285714285714285":"1/7 — very strong (reverse)","0.1111111111111111":"1/9 — extreme (reverse)"};
+ return map[String(v)]||String(v);
+}
+function fracLabel(v){
+ if(v>=1) return String(Math.round(v));
+ var inv=Math.round(1/v); return "1/"+inv;
+}
+/* ---------- PAPRIKA (LP part-worth model) ---------- */
+var PAP_PW={L:{6:[],7:[[4,1]],8:[[5,1]],10:[[0,1]]},F:{6:[],7:[[6,1]],8:[[7,1]],9:[[1,1]]},C:{20:[],10:[[8,1]],0:[[2,1]]},W:{3:[],2:[[9,1]],1:[[3,1]]}};
+var PAP_Q=[
+ {L:[["L",10],["F",6]],R:[["L",6],["F",9]],lt:"Learning 10 · Fun 6",rt:"Learning 6 · Fun 9"},
+ {L:[["L",8],["F",6]],R:[["L",6],["F",9]],lt:"Learning 8 · Fun 6",rt:"Learning 6 · Fun 9"},
+ {L:[["L",10],["C",20]],R:[["L",6],["C",0]],lt:"Learning 10 · Cost $20",rt:"Learning 6 · Cost $0"},
+ {L:[["F",9],["C",20]],R:[["F",6],["C",0]],lt:"Fun 9 · Cost $20",rt:"Fun 6 · Cost $0"},
+ {L:[["F",9],["W",3]],R:[["F",6],["W",1]],lt:"Fun 9 · 3 weeks",rt:"Fun 6 · 1 week"},
+ {L:[["C",0],["W",3]],R:[["C",20],["W",1]],lt:"Cost $0 · 3 weeks",rt:"Cost $20 · 1 week"},
+ {L:[["L",10],["W",3]],R:[["L",8],["W",1]],lt:"Learning 10 · 3 weeks",rt:"Learning 8 · 1 week"},
+ {L:[["F",8],["C",20]],R:[["F",6],["C",0]],lt:"Fun 8 · Cost $20",rt:"Fun 6 · Cost $0"}
+];
+var PAP_VERIF=[{q:0,choice:"left"},{q:1,choice:"right"},{q:2,choice:"left"},{q:3,choice:"left"},{q:4,choice:"left"},{q:5,choice:"equal"},{q:6,choice:"left"},{q:7,choice:"left"}];
+var papAnswers=[], papCurrent=0;
+function papVec(side){var v=new Array(11).fill(0); side.forEach(function(s){PAP_PW[s[0]][s[1]].forEach(function(t){v[t[0]]+=t[1];});}); return v;}
+function paprikaLPParts(answers,wFloor,tFloor){
+ var Aub=[],bub=[],Aeq=[[1,1,1,1,0,0,0,0,0,0,0]],beq=[1];
+ function ineq(terms){var r=new Array(11).fill(0); terms.forEach(function(t){r[t[0]]-=t[1];}); r[10]=1; Aub.push(r); bub.push(0);}
+ answers.forEach(function(a){
+  var d=papVec(PAP_Q[a.q].L).map(function(v,i){return v-papVec(PAP_Q[a.q].R)[i];});
+  if(a.choice==="equal"){Aeq.push(d); beq.push(0);}
+  else{
+   var terms=[]; d.forEach(function(v,i){if(v!==0) terms.push([i,a.choice==="left"?v:-v]);});
+   ineq(terms);
+  }
+ });
+ ineq([[4,1]]); ineq([[5,1],[4,-1]]); ineq([[0,1],[5,-1]]);
+ ineq([[6,1]]); ineq([[7,1],[6,-1]]); ineq([[1,1],[7,-1]]);
+ ineq([[8,1]]); ineq([[2,1],[8,-1]]);
+ ineq([[9,1]]); ineq([[3,1],[9,-1]]);
+ var bounds=[[wFloor,1],[wFloor,1],[wFloor,1],[wFloor,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[tFloor,1]];
+ return {Aub:Aub,bub:bub,Aeq:Aeq,beq:beq,bounds:bounds};
+}
+function paprikaSolve(answers){
+ var parts=paprikaLPParts(answers,0.05,0);
+ var c=new Array(11).fill(0); c[10]=1;
+ var res=solveLP(c,parts.Aub,parts.bub,parts.Aeq,parts.beq,parts.bounds);
+ var relaxed=false;
+ if(res.status!=="optimal"){
+  parts=paprikaLPParts(answers,0,0);
+  res=solveLP(c,parts.Aub,parts.bub,parts.Aeq,parts.beq,parts.bounds);
+  relaxed=true;
+ }
+ return {res:res,parts:parts,relaxed:relaxed};
+}
+function papValues(x){
+ return [x[4]+x[3], x[1]+x[2]+x[9], x[0]+x[6]+x[2], x[5]+x[7]+x[8]+x[9]];
+}
+function papValVec(i){
+ var v=new Array(11).fill(0);
+ if(i===0){v[4]=1; v[3]=1;}
+ if(i===1){v[1]=1; v[2]=1; v[9]=1;}
+ if(i===2){v[0]=1; v[6]=1; v[2]=1;}
+ if(i===3){v[5]=1; v[7]=1; v[8]=1; v[9]=1;}
+ return v;
+}
+function paprikaRanges(answers,relaxed){
+ var parts=paprikaLPParts(answers,relaxed?0:0.05,0.001);
+ var wranges=[];
+ for(var j=0;j<4;j++){
+  var cmin=new Array(11).fill(0); cmin[j]=-1;
+  var cmax=new Array(11).fill(0); cmax[j]=1;
+  var lo=solveLP(cmin,parts.Aub,parts.bub,parts.Aeq,parts.beq,parts.bounds);
+  var hi=solveLP(cmax,parts.Aub,parts.bub,parts.Aeq,parts.beq,parts.bounds);
+  wranges.push(lo.status==="optimal"&&hi.status==="optimal"?[-lo.objective,hi.objective]:null);
+ }
+ var pairs=[[2,1],[2,3],[1,3],[1,0],[3,0],[2,0]];
+ var diffs=pairs.map(function(pr){
+  var obj=papValVec(pr[0]).map(function(v,i){return v-papValVec(pr[1])[i];});
+  var lo=solveLP(obj.map(function(v){return -v;}),parts.Aub,parts.bub,parts.Aeq,parts.beq,parts.bounds);
+  var hi=solveLP(obj,parts.Aub,parts.bub,parts.Aeq,parts.beq,parts.bounds);
+  return {pair:pr,range:(lo.status==="optimal"&&hi.status==="optimal")?[-lo.objective,hi.objective]:null};
+ });
+ return {wranges:wranges,diffs:diffs};
+}
+/* ---------- AIRM ---------- */
+function mulberry32(seed){
+ var t=seed>>>0;
+ return function(){
+  t+=0x6D2B79F5; var r=Math.imul(t^t>>>15,1|t); r^=r+Math.imul(r^r>>>7,61|r); return ((r^r>>>14)>>>0)/4294967296;
+ };
+}
+function airmRun(w,N,seed){
+ var rand=mulberry32(seed);
+ var wins=[0,0,0,0],last=[0,0,0,0],dAboveB=0;
+ for(var t=0;t<N;t++){
+  var pw=normalizeWeights(w.map(function(x){return x*(0.8+0.4*rand());}));
+  var sc=sawScores(pw,"minmax");
+  var bi=0,li=0;
+  for(var i=1;i<4;i++){if(sc[i]>sc[bi]) bi=i; if(sc[i]<sc[li]) li=i;}
+  wins[bi]++; last[li]++;
+  if(sc[3]>sc[1]) dAboveB++;
+ }
+ return {wins:wins,last:last,pDaboveB:dAboveB/N,N:N};
+}
+/* ---------- ANP ---------- */
+function anpSupermatrix(){
+ var colL=ahpSolveN([[1,2,3],[1/2,1,2],[1/3,1/2,1]]).weights; // (L,F,W) on Learning
+ var colF=ahpSolveN([[1,1,3],[1,1,2],[1/3,1/2,1]]).weights;   // (L,F,C) on Fun
+ var colC=ahpSolveN([[1,1/2,1/2],[2,1,1],[2,1,1]]).weights;   // (F,C,W) on Cost
+ var colW=ahpSolveN([[1,1/2,1/2],[2,1,1],[2,1,1]]).weights;   // (L,C,W) on Weeks
+ var S=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+ S[0][0]=colL[0]; S[1][0]=colL[1]; S[3][0]=colL[2];
+ S[0][1]=colF[0]; S[1][1]=colF[1]; S[2][1]=colF[2];
+ S[1][2]=colC[0]; S[2][2]=colC[1]; S[3][2]=colC[2];
+ S[0][3]=colW[0]; S[2][3]=colW[1]; S[3][3]=colW[2];
+ return S;
+}
+function anpLimit(S,start){
+ var v=start.slice(),iters=0;
+ for(var iter=0;iter<10000;iter++){
+  iters=iter+1;
+  var nv=[0,0,0,0];
+  for(var i=0;i<4;i++){for(var j=0;j<4;j++) nv[i]+=S[i][j]*v[j];}
+  var diff=Math.max.apply(null,nv.map(function(x,i){return Math.abs(x-v[i]);}));
+  v=nv; if(diff<1e-12) break;
+ }
+ return {pi:v,iterations:iters};
+}
+/* ---------- MACBETH (basic-scale LP) ---------- */
+var MAC_PAIRS=[["C","D",3],["D","A",1],["A","B",2],["C","A",4],["D","B",3],["C","B",5]];
+var MAC_IDX={C:0,D:1,A:2,B:3};
+function macbethSolve(){
+ function drow(p){var r=[0,0,0,0]; r[MAC_IDX[p[0]]]=1; r[MAC_IDX[p[1]]]=-1; return r;}
+ var Aub=[],bub=[];
+ MAC_PAIRS.forEach(function(p){Aub.push(drow(p).map(function(v){return -v;})); bub.push(-p[2]);});
+ MAC_PAIRS.forEach(function(p1){MAC_PAIRS.forEach(function(p2){
+  if(p1[2]>p2[2]){var r=drow(p1).map(function(v,i){return -(v-drow(p2)[i]);}); Aub.push(r); bub.push(-1);}
+ });});
+ var res=solveLP([-1,0,0,0],Aub,bub,[],[],[[0,1000],[0,1000],[0,1000],[0,0]]);
+ if(res.status!=="optimal") return null;
+ var basic=res.x, top=basic[0];
+ var scale100=basic.map(function(v){return v/top*100;});
+ var byProject=[scale100[MAC_IDX.A],scale100[MAC_IDX.B],scale100[MAC_IDX.C],scale100[MAC_IDX.D]];
+ return {basic:basic,scale100:scale100,byProject:byProject};
+}
+/* ---------- MAGIQ ---------- */
+var magiqRanks=[1,2,3,3];
+function magiqWeights(ranks){
+ var N=4,base=[];
+ for(var r=1;r<=N;r++){var s=0; for(var k=r;k<=N;k++) s+=1/k; base.push(s/N);}
+ var w=[0,0,0,0],groups={};
+ ranks.forEach(function(r,i){if(!groups[r]) groups[r]=[]; groups[r].push(i);});
+ var sortedRanks=ranks.slice().sort(function(a,b){return a-b;});
+ Object.keys(groups).forEach(function(r){
+  var idxs=groups[r],firstPos=sortedRanks.indexOf(Number(r)),pos=[];
+  for(var t=0;t<idxs.length;t++) pos.push(firstPos+t);
+  var avg=pos.reduce(function(a,p){return a+base[p];},0)/pos.length;
+  idxs.forEach(function(i){w[i]=avg;});
+ });
+ return normalizeWeights(w);
+}
+/* ---------- Rendering ---------- */
+function weightsLine(w){
+ return CRITERIA.map(function(c,j){return c.name+" "+fmt(w[j],3);}).join(" · ");
+}
+function weightsLine4(w){
+ return CRITERIA.map(function(c,j){return c.name+" "+fmt(w[j],4);}).join(" · ");
+}
+function rankingTextTie(vals){
+ var order=vals.map(function(v,i){return {i:i,v:v};}).sort(function(a,b){return b.v-a.v;});
+ var out=PROJECTS[order[0].i].id+" "+fmt(order[0].v,4);
+ for(var k=1;k<order.length;k++){
+  out+=(Math.abs(order[k].v-order[k-1].v)<1e-9?" = ":" > ")+PROJECTS[order[k].i].id+" "+fmt(order[k].v,4);
+ }
+ return out;
+}
+function updateWeightsStrip(source){
+ $("weights-text").textContent=weightsLine(weights)+" ("+source+"). SAW sliders, AHP, PAPRIKA, and MAGIQ can change these; every judge below follows.";
+}
+function renderSAW(){
+ var sc=sawScores(weights,sawNorm);
+ var M=sawNorm==="divmax"?DM:MM;
+ var normName=sawNorm==="divmax"?"divide-by-max":"min-max";
+ renderBars("saw-bars",PROJECTS.map(function(p,i){return {label:p.id+" "+p.name,value:sc[i],display:fmt(sc[i],4)};}),1);
+ $("saw-ranking").textContent="SAW ranking ("+normName+", weights "+weightsLine(weights)+"): "+rankingText(sc,4,false)+" — winner "+winnerName(sc)+".";
+ var rows='<tr><th>Project</th><th class="num">Learning ×w</th><th class="num">Fun ×w</th><th class="num">Cost ×w</th><th class="num">Weeks ×w</th><th class="num">SAW score</th></tr>';
+ var win=rankingOf(sc)[0].i;
+ PROJECTS.forEach(function(p,i){
+  rows+='<tr'+(i===win?' class="winner"':"")+'><td>'+p.id+" "+esc(p.name)+'</td>'+M[i].map(function(n,j){return '<td class="num">'+fmt(n*weights[j],4)+'</td>';}).join("")+'<td class="num">'+fmt(sc[i],4)+'</td></tr>';
+ });
+ $("saw-table").innerHTML=rows;
+ for(var j=0;j<4;j++){
+  var sl=$("saw-w"+j),out=$("saw-o"+j);
+  if(sl&&out) out.textContent=sl.value+" → weight "+fmt(weights[j],3);
+ }
+ return sc;
+}
+function renderTOPSIS(){
+ var t=topsis(weights);
+ renderBars("topsis-bars",PROJECTS.map(function(p,i){return {label:p.id+" "+p.name,value:t.closeness[i],display:fmt(t.closeness[i],4)};}),1);
+ $("topsis-ranking").textContent="TOPSIS ranking (vector normalization, weights "+weightsLine(weights)+"): "+rankingText(t.closeness,4,false)+" — winner "+winnerName(t.closeness)+".";
+ var rows='<tr><th>Project</th><th class="num">D+ to ideal</th><th class="num">D− to anti-ideal</th><th class="num">Closeness</th></tr>';
+ var win=rankingOf(t.closeness)[0].i;
+ PROJECTS.forEach(function(p,i){
+  rows+='<tr'+(i===win?' class="winner"':"")+'><td>'+p.id+" "+esc(p.name)+'</td><td class="num">'+fmt(t.dp[i],4)+'</td><td class="num">'+fmt(t.dm[i],4)+'</td><td class="num">'+fmt(t.closeness[i],4)+'</td></tr>';
+ });
+ $("topsis-table").innerHTML=rows;
+ var sawR=rankingOf(sawScores(weights,sawNorm)),topR=rankingOf(t.closeness);
+ var normName=sawNorm==="divmax"?"divide-by-max":"min-max";
+ var note;
+ if(sawR[1].i!==topR[1].i){
+  note="Disagreement live: SAW ("+normName+") puts "+PROJECTS[sawR[1].i].id+" second, TOPSIS puts "+PROJECTS[topR[1].i].id+" second, under identical weights. The method is a philosophy before it is arithmetic.";
+ } else {
+  note="Under the weights and SAW normalization now in force ("+normName+"), SAW and TOPSIS agree on second place ("+PROJECTS[topR[1].i].id+"). At the defaults under min-max they disagree (SAW: D second; TOPSIS: B second) — reset the SAW sliders and normalization to see the exhibit.";
+ }
+ $("topsis-note").textContent=note;
+ return t;
+}
+function renderPROMETHEE(){
+ var mode=$("prom-linear").checked?"linear":"usual";
+ var p=promethee(weights,mode);
+ var head='<tr><th>π(a,b)</th><th class="num">vs A</th><th class="num">vs B</th><th class="num">vs C</th><th class="num">vs D</th></tr>';
+ var rows=head;
+ PROJECTS.forEach(function(pr,a){
+  rows+="<tr><td>"+pr.id+" "+esc(pr.name)+"</td>"+p.pi[a].map(function(v){return '<td class="num">'+(v===null?"—":fmt(v,4))+"</td>";}).join("")+"</tr>";
+ });
+ $("prom-pi").innerHTML=rows;
+ var frows='<tr><th>Project</th><th class="num">φ+ leaving</th><th class="num">φ− entering</th><th class="num">φ net</th></tr>';
+ var win=rankingOf(p.net)[0].i;
+ PROJECTS.forEach(function(pr,i){
+  frows+='<tr'+(i===win?' class="winner"':"")+'><td>'+pr.id+" "+esc(pr.name)+'</td><td class="num">'+fmt(p.phiPlus[i],4)+'</td><td class="num">'+fmt(p.phiMinus[i],4)+'</td><td class="num">'+fmtSigned(p.net[i])+"</td></tr>";
+ });
+ $("prom-flows").innerHTML=frows;
+ var maxAbs=Math.max.apply(null,p.net.map(function(x){return Math.abs(x);}));
+ renderBars("prom-bars",PROJECTS.map(function(pr,i){return {label:pr.id+" "+pr.name,value:p.net[i],display:fmtSigned(p.net[i])};}),maxAbs||1);
+ $("prom-ranking").textContent="PROMETHEE II ("+(mode==="linear"?"linear Type V, q/p thresholds":"usual criterion")+", weights "+weightsLine(weights)+"): "+rankingText(p.net,4,true)+".";
+ var pi1=prometheeI(p);
+ var lines=[];
+ lines.push("PROMETHEE I partial ranking ("+(mode==="linear"?"linear Type V":"usual criterion")+").");
+ if(pi1.outranks.length) lines.push("Outranks: "+pi1.outranks.map(function(e){return PROJECTS[e[0]].id+" ≻ "+PROJECTS[e[1]].id;}).join("; ")+".");
+ else lines.push("Outranks: none.");
+ if(pi1.incomparable.length) lines.push("INCOMPARABLE pairs (flows conflict): "+pi1.incomparable.map(function(e){return PROJECTS[e[0]].id+" ∥ "+PROJECTS[e[1]].id;}).join("; ")+". PROMETHEE II orders them anyway by net flow — compare the two verdicts.");
+ else lines.push("Incomparable pairs: none — PROMETHEE I is complete under the current weights and preference function (true at the defaults under both usual and linear criteria; the incomparability exhibit belongs to ELECTRE).");
+ if(pi1.indifferent.length) lines.push("Indifferent pairs (identical flows): "+pi1.indifferent.map(function(e){return PROJECTS[e[0]].id+" ~ "+PROJECTS[e[1]].id;}).join("; ")+".");
+ $("prom-partial").textContent=lines.join("\n");
+ return p;
+}
+function renderELECTRE(){
+ var th=parseFloat($("electre-threshold").value);
+ var ds=parseFloat($("electre-discordance").value);
+ var veto=parseFloat($("electre-veto").value);
+ $("electre-threshold-out").textContent=fmt(th,2);
+ $("electre-discordance-out").textContent=fmt(ds,2);
+ $("electre-veto-out").textContent="$"+veto;
+ var v=electreVerdict(weights,th,ds,veto);
+ var rows='<tr><th>c(a,b)</th><th class="num">vs A</th><th class="num">vs B</th><th class="num">vs C</th><th class="num">vs D</th></tr>';
+ PROJECTS.forEach(function(pr,a){
+  rows+="<tr><td>"+pr.id+" "+esc(pr.name)+" ($"+pr.vals[2]+")"+(v.excluded[a]?' <span class="badge fail">veto-excluded</span>':"")+"</td>"+v.C[a].map(function(c,b){
+   if(c===null) return '<td class="num">—</td>';
+   var cls="num";
+   if(v.S[a][b]) cls+=" hot";
+   else if(c>=th-1e-12) cls+=" blocked";
+   return '<td class="'+cls+'">'+fmt(c,2)+"</td>";
+  }).join("")+"</tr>";
+ });
+ $("electre-matrix").innerHTML=rows;
+ var drows='<tr><th>d(a,b)</th><th class="num">vs A</th><th class="num">vs B</th><th class="num">vs C</th><th class="num">vs D</th></tr>';
+ PROJECTS.forEach(function(pr,a){
+  drows+="<tr><td>"+pr.id+" "+esc(pr.name)+"</td>"+v.D[a].map(function(d,b){
+   if(d===null) return '<td class="num">—</td>';
+   var cls="num";
+   if(v.C[a][b]>=th-1e-12&&d>ds+1e-12) cls+=" blocked";
+   else if(v.S[a][b]) cls+=" hot";
+   return '<td class="'+cls+'">'+fmt(d,2)+"</td>";
+  }).join("")+"</tr>";
+ });
+ $("electre-discordance-matrix").innerHTML=drows;
+ var lines=[];
+ lines.push("Threshold outranking (c* = "+fmt(th,2)+", d* = "+fmt(ds,2)+", weights "+weightsLine(weights)+"):");
+ if(v.edgesAll.length) lines.push(v.edgesAll.map(function(e){return PROJECTS[e[0]].id+" outranks "+PROJECTS[e[1]].id+" (c = "+fmt(v.C[e[0]][e[1]],2)+", d = "+fmt(v.D[e[0]][e[1]],2)+")";}).join("; ")+".");
+ else lines.push("No outranking assertions survive the thresholds.");
+ if(v.blocked.length) lines.push("BLOCKED by discordance (concordance met, d > d*): "+v.blocked.map(function(e){return PROJECTS[e[0]].id+"→"+PROJECTS[e[1]].id+" (c = "+fmt(v.C[e[0]][e[1]],2)+", d = "+fmt(v.D[e[0]][e[1]],2)+")";}).join("; ")+".");
+ var excl=PROJECTS.filter(function(p,i){return v.excluded[i];}).map(function(p){return p.id+" ($"+p.vals[2]+")";});
+ if(excl.length) lines.push("Cost veto $"+veto+": "+excl.join(", ")+" excluded outright, whatever the scores.");
+ else lines.push("Cost veto $"+veto+": no project excluded.");
+ if(v.edges.length) lines.push("Outranking among included projects: "+v.edges.map(function(e){return PROJECTS[e[0]].id+" ≻ "+PROJECTS[e[1]].id;}).join("; ")+".");
+ else lines.push("Outranking among included projects: none.");
+ if(v.mutual.length) lines.push("Mutual outranking (both directions): "+v.mutual.map(function(e){return PROJECTS[e[0]].id+" ⇄ "+PROJECTS[e[1]].id;}).join("; ")+".");
+ if(v.incomparable.length) lines.push("INCOMPARABLE pairs among included projects (honest answer, not hidden): "+v.incomparable.map(function(e){return PROJECTS[e[0]].id+" ∥ "+PROJECTS[e[1]].id;}).join("; ")+".");
+ lines.push("Kernel — included projects outranked by nobody: {"+v.kernel.map(function(i){return PROJECTS[i].id;}).join(", ")+"}."+(v.kernel.length>1?" ELECTRE declines to pick a single winner from the kernel without a further judgment.":""));
+ $("electre-out").textContent=lines.join("\n");
+ return v;
+}
+function renderAHP(){
+ var M=ahpMatrix(ahpValues);
+ var sol=ahpSolveN(M);
+ var rows='<tr><th>vs</th><th class="num">Learning</th><th class="num">Fun</th><th class="num">Cost</th><th class="num">Weeks</th><th class="num">Weight</th></tr>';
+ PROJECTS.forEach(function(_,i){
+  rows+="<tr><td>"+CRITERIA[i].name+"</td>"+M[i].map(function(v){return '<td class="num">'+fracLabel(v)+"</td>";}).join("")+'<td class="num">'+fmt(sol.weights[i],4)+"</td></tr>";
+ });
+ $("ahp-matrix").innerHTML=rows;
+ renderBars("ahp-bars",CRITERIA.map(function(c,j){return {label:c.name,value:sol.weights[j],display:fmt(sol.weights[j],4)};}),0.6);
+ var pass=sol.CR<0.10;
+ var sawAhp=sawScores(sol.weights,"minmax");
+ $("ahp-out").innerHTML="λmax = "+fmt(sol.lambda,4)+" · CI = "+fmt(sol.CI,4)+" · CR = "+fmt(sol.CR,4)+" — "+(pass?'<span class="badge pass">PASS</span> (gate: CR &lt; 0.10)':'<span class="badge fail">FAIL</span> (gate: CR &lt; 0.10) — revise the judgments; do not adopt these weights')+". Weights: "+weightsLine(sol.weights)+". SAW (min-max) under these weights: "+rankingText(sawAhp,4,false)+".";
+ return sol;
+}
+function buildAHPControls(){
+ var opts=[9,7,5,3,2,1,0.5,1/3,0.2,1/7,1/9];
+ var html="";
+ AHP_PAIRS.forEach(function(pr,idx){
+  var a=CRITERIA[pr[0]].name,b=CRITERIA[pr[1]].name;
+  html+='<div class="pairrow"><label for="ahp-pair-'+idx+'">'+a+" vs "+b+' — how much more important is '+a+"?</label><select id=\"ahp-pair-"+idx+'\" data-ahp="'+idx+'">';
+  opts.forEach(function(v){
+   html+='<option value="'+v+'"'+(Math.abs(v-ahpValues[idx])<1e-9?" selected":"")+">"+saatyLabel(v)+"</option>";
+  });
+  html+="</select></div>";
+ });
+ $("ahp-controls").innerHTML=html;
+ AHP_PAIRS.forEach(function(_,idx){
+  $("ahp-pair-"+idx).addEventListener("change",function(ev){
+   ahpValues[idx]=parseFloat(ev.target.value); renderAHP();
+  });
+ });
+}
+function renderPAPRIKA(){
+ var solved=paprikaSolve(papAnswers);
+ var res=solved.res;
+ var qboxDone=papCurrent>=PAP_Q.length;
+ if(papAnswers.length===0){
+  renderBars("paprika-bars",CRITERIA.map(function(c,j){return {label:c.name,value:0.25,display:"—"};}),0.6);
+  $("paprika-out").textContent="No answers yet. The preset (verification answers) infers weights Learning 0.3846, Fun 0.3077, Cost 0.1538, Weeks 0.1538 with values C 0.6154 > B 0.5385 = D 0.5385 > A 0.2308. Answer the questions yourself — or load the preset — to solve the LP live.";
+  $("paprika-ranges").innerHTML="";
+ } else if(res.status!=="optimal"){
+  renderBars("paprika-bars",CRITERIA.map(function(c){return {label:c.name,value:0,display:"—"};}),0.6);
+  $("paprika-out").textContent="CONTRADICTION: no additive part-worth model satisfies all "+papAnswers.length+" answers (LP infeasible even with the 0.05 weight floor relaxed). Your answers are kept visible above; restart and answer more consistently, or accept that your preferences cycle — the model refuses to hide it.";
+  $("paprika-ranges").innerHTML="";
+ } else {
+  var x=res.x, w=x.slice(0,4), vals=papValues(x);
+  renderBars("paprika-bars",CRITERIA.map(function(c,j){return {label:c.name,value:w[j],display:fmt(w[j],4)};}),0.6);
+  var valText=rankingTextTie(vals);
+  var tieNote=Math.abs(vals[1]-vals[3])<1e-9?" B and D tie exactly at the point estimate.":"";
+  $("paprika-out").textContent=papAnswers.length+" answer(s) given. Inferred weights (maximin-slack LP, t = "+fmt(x[10],4)+(solved.relaxed?"; 0.05 floor relaxed to reach feasibility":"")+"): "+weightsLine4(w)+". Part-worths: Learning-7 "+fmt(x[4],4)+", Learning-8 "+fmt(x[5],4)+", Fun-7 "+fmt(x[6],4)+", Fun-8 "+fmt(x[7],4)+", Cost-$10 "+fmt(x[8],4)+", Weeks-2 "+fmt(x[9],4)+". Project values (part-worth sums): "+valText+"."+tieNote;
+  var rg=paprikaRanges(papAnswers,solved.relaxed);
+  var html='<div class="scroll"><table><tr><th>Criterion</th><th class="num">Feasible range (all consistent weightings)</th><th class="num">Point estimate</th></tr>';
+  CRITERIA.forEach(function(c,j){
+   html+="<tr><td>"+c.name+'</td><td class="num">'+(rg.wranges[j]?"["+fmt(rg.wranges[j][0],4)+", "+fmt(rg.wranges[j][1],4)+"]":"—")+'</td><td class="num">'+fmt(w[j],4)+"</td></tr>";
+  });
+  html+="</table></div>";
+  html+='<div class="scroll"><table><tr><th>Value difference</th><th class="num">Range over feasible region</th><th>Verdict</th></tr>';
+  rg.diffs.forEach(function(d){
+   var a=PROJECTS[d.pair[0]].id,b=PROJECTS[d.pair[1]].id;
+   var verdict=d.range?(d.range[0]>0?'<span class="badge pass">PROVEN</span> '+a+" above "+b:"not yet decided"):"—";
+   html+="<tr><td>"+a+" − "+b+'</td><td class="num">'+(d.range?"["+fmtSigned(d.range[0])+", "+fmtSigned(d.range[1])+"]":"—")+"</td><td>"+verdict+"</td></tr>";
+  });
+  html+="</table></div>";
+  $("paprika-ranges").innerHTML=html;
+ }
+ if(qboxDone){
+  $("paprika-prog").textContent="All 8 questions answered";
+  $("paprika-qtext").textContent="Questionnaire complete. Restart to answer differently, load the verification preset, or adopt the inferred weights.";
+  $("paprika-left").innerHTML="<b>Option L</b><br>—";
+  $("paprika-right").innerHTML="<b>Option R</b><br>—";
+ } else {
+  var q=PAP_Q[papCurrent];
+  $("paprika-prog").textContent="Question "+(papCurrent+1)+" of 8";
+  $("paprika-qtext").textContent="Which would you rather build? (The pair differs on two criteria; all else is equal.)";
+  $("paprika-left").innerHTML="<b>Option L</b><br>"+esc(q.lt)+" (all else equal)";
+  $("paprika-right").innerHTML="<b>Option R</b><br>"+esc(q.rt)+" (all else equal)";
+ }
+ ["paprika-choose-left","paprika-choose-equal","paprika-choose-right"].forEach(function(id){$(id).disabled=qboxDone;});
+ return solved;
+}
+function renderAIRMPlaceholder(){
+ renderBars("airm-bars",PROJECTS.map(function(p){return {label:p.id+" "+p.name,value:0,display:"—"};}),100);
+}
+function runAIRM(){
+ var N=10000,seed=20261203;
+ var r=airmRun(weights,N,seed);
+ renderBars("airm-bars",PROJECTS.map(function(p,i){return {label:p.id+" "+p.name,value:r.wins[i]/N*100,display:fmt(r.wins[i]/N*100,2)+"% ("+r.wins[i]+")"};}),100);
+ var order=r.wins.map(function(w,i){return {i:i,w:w};}).sort(function(a,b){return b.w-a.w;});
+ $("airm-out").textContent="Seeded Monte Carlo (N="+N+", seed "+seed+", weights × U[0.8, 1.2] renormalized, SAW min-max): "+order.map(function(x){return PROJECTS[x.i].id+" wins "+fmt(x.w/N*100,2)+"% ("+x.w+"/"+N+")";}).join(" · ")+". P(D scores above B) = "+fmt(r.pDaboveB,4)+". P(A last) = "+fmt(r.last[0]/N*100,2)+"%. Base weights: "+weightsLine(weights)+". (Browser RNG differs from the verification's numpy PCG64; verified base-weight frequencies: C 99.96%, B 0.04%, P(D > B) = 0.7972.) A ranking without a stability check is half an answer.";
+ return r;
+}
+function renderANP(){
+ var S=anpSupermatrix();
+ var ahpW=ahpSolveN(ahpMatrix(AHP_DEFAULT)).weights;
+ var lim=anpLimit(S,ahpW);
+ var pi=lim.pi;
+ var one=[0,0,0,0];
+ for(var i=0;i<4;i++){for(var j=0;j<4;j++) one[i]+=S[i][j]*ahpW[j];}
+ var rows='<tr><th>S (row ← column)</th><th class="num">← Learning</th><th class="num">← Fun</th><th class="num">← Cost</th><th class="num">← Weeks</th><th class="num">AHP weight</th><th class="num">ANP limit π</th></tr>';
+ CRITERIA.forEach(function(c,i){
+  rows+="<tr><td>"+c.name+"</td>"+S[i].map(function(v){return '<td class="num">'+fmt(v,4)+"</td>";}).join("")+'<td class="num">'+fmt(ahpW[i],4)+'</td><td class="num">'+fmt(pi[i],4)+"</td></tr>";
+ });
+ $("anp-table").innerHTML=rows;
+ renderBars("anp-bars",CRITERIA.map(function(c,j){return {label:c.name+" (ANP π)",value:pi[j],display:fmt(pi[j],4)};}),0.6);
+ var scA=sawScores(ahpW,"minmax"),scO=sawScores(one,"minmax"),scN=sawScores(pi,"minmax");
+ $("anp-out").textContent="Limit priorities π (π = Sπ, "+lim.iterations+" iterations): "+weightsLine4(pi)+". AHP weights: "+weightsLine4(ahpW)+". One pass S·w: "+weightsLine4(one)+". SAW under AHP: "+rankingText(scA,4,false)+". SAW one pass: "+rankingText(scO,4,false)+". SAW at limit: "+rankingText(scN,4,false)+". Judgments: AHP 6 vs ANP 18 (6 + 4×3). Feedback amplifies Cost and Weeks at equilibrium and flips second place — if you believe the arrows.";
+ return {S:S,pi:pi,one:one,ahpW:ahpW};
+}
+function renderMACBETH(){
+ var mac=macbethSolve();
+ if(!mac){$("macbeth-out").textContent="MACBETH LP failed to solve — this should not happen; the static scale in the prose stands."; return null;}
+ var levels=[{lv:6,proj:"B",v:mac.byProject[1]},{lv:7,proj:"A",v:mac.byProject[0]},{lv:8,proj:"D",v:mac.byProject[3]},{lv:10,proj:"C",v:mac.byProject[2]}];
+ renderBars("macbeth-bars",levels.map(function(x){return {label:"Learning "+x.lv+" ("+x.proj+")",value:x.v,display:fmt(x.v,2)+" / 100"};}),100);
+ var scMac=PROJECTS.map(function(p,i){
+  var s=weights[0]*(mac.byProject[i]/100);
+  for(var j=1;j<4;j++) s+=weights[j]*MM[i][j];
+  return s;
+ });
+ var scLin=sawScores(weights,"minmax");
+ $("macbeth-out").textContent="Basic scale: C = "+fmt(mac.basic[0],2)+", D = "+fmt(mac.basic[1],2)+", A = "+fmt(mac.basic[2],2)+", B = "+fmt(mac.basic[3],2)+". Rescaled: C = 100, D = "+fmt(mac.byProject[3],2)+", A = "+fmt(mac.byProject[0],2)+", B = 0 (raw spacing would give A = 25). SAW with MACBETH Learning substituted (shared weights "+weightsLine(weights)+"): "+rankingText(scMac,4,false)+". Linear SAW for comparison: "+rankingText(scLin,4,false)+". At the base weights the ranking is unchanged and A gains +0.0333 but stays last — an honest null effect.";
+ return mac;
+}
+function buildMAGIQControls(){
+ var html="";
+ CRITERIA.forEach(function(c,j){
+  html+='<div class="pairrow"><label for="magiq-rank-'+j+'">'+c.name+' — importance rank (1 = most important; ties allowed)</label><select id="magiq-rank-'+j+'" data-magiq="'+j+'">';
+  for(var r=1;r<=4;r++) html+='<option value="'+r+'"'+(magiqRanks[j]===r?" selected":"")+">Rank "+r+"</option>";
+  html+="</select></div>";
+ });
+ $("magiq-controls").innerHTML=html;
+ CRITERIA.forEach(function(_,j){
+  $("magiq-rank-"+j).addEventListener("change",function(ev){
+   magiqRanks[j]=parseInt(ev.target.value,10); renderMAGIQ();
+  });
+ });
+}
+function renderMAGIQ(){
+ var w=magiqWeights(magiqRanks);
+ renderBars("magiq-bars",CRITERIA.map(function(c,j){return {label:c.name+" (rank "+magiqRanks[j]+")",value:w[j],display:fmt(w[j],4)};}),0.6);
+ var sc=sawScores(w,"minmax");
+ $("magiq-out").textContent="MAGIQ weights from ranks ("+CRITERIA.map(function(c,j){return c.name+" "+magiqRanks[j];}).join(", ")+"): "+weightsLine4(w)+". SAW ranking (min-max) under MAGIQ weights: "+rankingText(sc,4,false)+" — winner "+winnerName(sc)+". Formula: w(r) = (1/4)·Σ 1/k for k = r..4, ties averaged.";
+ return w;
+}
+function renderScoreboard(){
+ var sc=sawScores(weights,sawNorm),t=topsis(weights),p=promethee(weights,$("prom-linear").checked?"linear":"usual");
+ var th=parseFloat($("electre-threshold").value),ds=parseFloat($("electre-discordance").value),veto=parseFloat($("electre-veto").value);
+ var v=electreVerdict(weights,th,ds,veto);
+ $("sb-saw-label").textContent="SAW ("+(sawNorm==="divmax"?"divide-by-max":"min-max")+")";
+ $("sb-saw").textContent=rankingText(sc,4,false);
+ $("sb-saw-w").textContent=winnerName(sc);
+ $("sb-topsis").textContent=rankingText(t.closeness,4,false);
+ $("sb-topsis-w").textContent=winnerName(t.closeness);
+ $("sb-prom").textContent=rankingText(p.net,4,true);
+ $("sb-prom-w").textContent=winnerName(p.net);
+ var exclTxt=v.excluded.some(function(x){return x;})?"; "+PROJECTS.filter(function(pp,i){return v.excluded[i];}).map(function(pp){return pp.id;}).join(",")+" veto-excluded":"";
+ $("sb-electre").textContent=(v.edges.length?v.edges.map(function(e){return PROJECTS[e[0]].id+"≻"+PROJECTS[e[1]].id;}).join(", "):"no outranking among included")+(v.blocked.length?"; blocked: "+v.blocked.map(function(e){return PROJECTS[e[0]].id+"→"+PROJECTS[e[1]].id;}).join(","):"")+exclTxt+" · kernel {"+v.kernel.map(function(i){return PROJECTS[i].id;}).join(", ")+"}";
+ $("sb-electre-w").textContent=v.kernel.length===1?("Kernel winner "+PROJECTS[v.kernel[0]].id+" — "+PROJECTS[v.kernel[0]].name):"No single winner — kernel {"+v.kernel.map(function(i){return PROJECTS[i].id;}).join(", ")+"}";
+}
+function renderAll(source){
+ updateWeightsStrip(source||"current");
+ renderSAW(); renderTOPSIS(); renderPROMETHEE(); renderELECTRE(); renderScoreboard(); renderMACBETH();
+}
+function setWeights(w,source,syncSliders){
+ weights=normalizeWeights(w.slice());
+ if(syncSliders){
+  for(var j=0;j<4;j++) $("saw-w"+j).value=Math.round(weights[j]*100);
+ }
+ renderAll(source);
+}
+/* ---------- Tabs ---------- */
+var TAB_IDS=["saw","topsis","promethee","electre","ahp","paprika","airm","anp","macbeth","magiq"];
+function activateTab(name,focus){
+ TAB_IDS.forEach(function(id){
+  var tab=$("tab-"+id),panel=$("panel-"+id);
+  var sel=id===name;
+  tab.setAttribute("aria-selected",sel?"true":"false");
+  tab.tabIndex=sel?0:-1;
+  panel.hidden=!sel;
+ });
+ if(focus) $("tab-"+name).focus();
+}
+TAB_IDS.forEach(function(id,idx){
+ $("tab-"+id).addEventListener("click",function(){activateTab(id,false);});
+ $("tab-"+id).addEventListener("keydown",function(ev){
+  var n=null;
+  if(ev.key==="ArrowRight") n=TAB_IDS[(idx+1)%TAB_IDS.length];
+  else if(ev.key==="ArrowLeft") n=TAB_IDS[(idx-1+TAB_IDS.length)%TAB_IDS.length];
+  else if(ev.key==="Home") n=TAB_IDS[0];
+  else if(ev.key==="End") n=TAB_IDS[TAB_IDS.length-1];
+  if(n){ev.preventDefault(); activateTab(n,true);}
+ });
+});
+/* ---------- Wiring ---------- */
+for(var sj=0;sj<4;sj++){
+ (function(j){
+  $("saw-w"+j).addEventListener("input",function(){
+   var raw=[0,1,2,3].map(function(k){return parseFloat($("saw-w"+k).value)||0;});
+   weights=normalizeWeights(raw);
+   renderAll("SAW sliders");
+  });
+ })(sj);
+}
+$("saw-norm-minmax").addEventListener("change",function(){sawNorm="minmax"; renderSAW(); renderTOPSIS(); renderScoreboard();});
+$("saw-norm-divmax").addEventListener("change",function(){sawNorm="divmax"; renderSAW(); renderTOPSIS(); renderScoreboard();});
+$("saw-reset").addEventListener("click",function(){sawNorm="minmax"; $("saw-norm-minmax").checked=true; setWeights(DEFAULT_W,"defaults",true);});
+$("prom-usual").addEventListener("change",function(){renderPROMETHEE(); renderScoreboard();});
+$("prom-linear").addEventListener("change",function(){renderPROMETHEE(); renderScoreboard();});
+$("electre-threshold").addEventListener("input",function(){renderELECTRE(); renderScoreboard();});
+$("electre-discordance").addEventListener("input",function(){renderELECTRE(); renderScoreboard();});
+$("electre-veto").addEventListener("input",function(){renderELECTRE(); renderScoreboard();});
+$("ahp-use").addEventListener("click",function(){
+ var sol=renderAHP();
+ setWeights(sol.weights,sol.CR<0.10?"AHP (CR "+fmt(sol.CR,4)+", passed)":"AHP (CR "+fmt(sol.CR,4)+", FAILED gate — adopted at your insistence)",true);
+ activateTab("saw",false);
+});
+$("ahp-reset").addEventListener("click",function(){ahpValues=AHP_DEFAULT.slice(); buildAHPControls(); renderAHP();});
+$("ahp-break").addEventListener("click",function(){
+ ahpValues=[9,1/9,3,9,2,0.5]; buildAHPControls(); renderAHP();
+});
+function papAnswer(choice){
+ if(papCurrent>=PAP_Q.length) return;
+ papAnswers.push({q:papCurrent,choice:choice});
+ papCurrent++; renderPAPRIKA();
+}
+$("paprika-choose-left").addEventListener("click",function(){papAnswer("left");});
+$("paprika-choose-equal").addEventListener("click",function(){papAnswer("equal");});
+$("paprika-choose-right").addEventListener("click",function(){papAnswer("right");});
+$("paprika-restart").addEventListener("click",function(){papAnswers=[]; papCurrent=0; renderPAPRIKA();});
+$("paprika-preset").addEventListener("click",function(){papAnswers=PAP_VERIF.map(function(a){return {q:a.q,choice:a.choice};}); papCurrent=PAP_Q.length; renderPAPRIKA();});
+$("paprika-use").addEventListener("click",function(){
+ var solved=paprikaSolve(papAnswers);
+ if(solved.res.status!=="optimal"){$("paprika-out").textContent="Cannot adopt weights: the LP is infeasible for the current answers. Restart and answer consistently first."; return;}
+ setWeights(solved.res.x.slice(0,4),"PAPRIKA inferred ("+papAnswers.length+" answers)",true);
+ activateTab("saw",false);
+});
+$("airm-run").addEventListener("click",function(){runAIRM();});
+$("anp-use").addEventListener("click",function(){
+ var S=anpSupermatrix();
+ var lim=anpLimit(S,ahpSolveN(ahpMatrix(AHP_DEFAULT)).weights);
+ setWeights(lim.pi,"ANP limit priorities",true);
+ activateTab("saw",false);
+});
+$("magiq-use").addEventListener("click",function(){
+ setWeights(magiqWeights(magiqRanks),"MAGIQ ranks",true);
+ activateTab("saw",false);
+});
+/* ---------- Init ---------- */
+buildAHPControls();
+buildMAGIQControls();
+renderAHP();
+renderPAPRIKA();
+renderAIRMPlaceholder();
+renderANP();
+renderMAGIQ();
+renderAll("defaults");
+activateTab("saw",false);
+window.__mcdm={
+ PROJECTS:PROJECTS,CRITERIA:CRITERIA,MM:MM,DM:DM,
+ sawScores:sawScores,topsis:topsis,promethee:promethee,prometheeI:prometheeI,PROM_Q:PROM_Q,PROM_P:PROM_P,
+ electreMatrices:electreMatrices,electreVerdict:electreVerdict,
+ ahpMatrix:ahpMatrix,ahpSolveN:ahpSolveN,AHP_DEFAULT:AHP_DEFAULT,
+ solveLP:solveLP,paprikaSolve:paprikaSolve,paprikaRanges:paprikaRanges,papValues:papValues,PAP_Q:PAP_Q,PAP_VERIF:PAP_VERIF,
+ airmRun:airmRun,anpSupermatrix:anpSupermatrix,anpLimit:anpLimit,macbethSolve:macbethSolve,
+ magiqWeights:magiqWeights,
+ getWeights:function(){return weights.slice();},
+ setWeights:setWeights,activateTab:activateTab
+};
+})();
+</script>
+</body>
+</html>
