@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>The Coin Cabinet: Take a Coin, Recognize It, Value It</title>
+<meta name="description" content="Companion exhibit to How AI Broke Through: photograph a coin, identify it, estimate its grade honestly, compute its melt value at a timestamped spot price, and read its market range from dated sources — demonstrated end to end on an 1881-S Morgan dollar.">
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --surface2:#f4efe4;
+    --ink:#1d1a15; --muted:#655d4f; --faint:#8a8172;
+    --line:#e2dac8; --line-strong:#cbbfa3;
+    --accent:#8a5410; --accent-ink:#6f420b; --accent-soft:#f3e8d2;
+    --good:#1e6b3a; --good-bg:#e6f2e9;
+    --bad:#9b2c2c; --bad-bg:#f9e8e8;
+    --warn:#7a5a00; --warn-bg:#f7eed3;
+    --code-bg:#211d18; --code-ink:#f2ead6;
+    --shadow:0 1px 3px rgba(30,25,15,.07),0 8px 28px rgba(30,25,15,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110; --surface:#1e1b18; --surface2:#26221d;
+      --ink:#ece6d8; --muted:#b3a996; --faint:#8d8474;
+      --line:#38322a; --line-strong:#524a3c;
+      --accent:#e3a44e; --accent-ink:#eec27e; --accent-soft:#2f2716;
+      --good:#6fce8d; --good-bg:#1c2f22;
+      --bad:#e88a8a; --bad-bg:#331e1e;
+      --warn:#e0c06a; --warn-bg:#2f2a16;
+      --code-bg:#0c0b09; --code-ink:#f2ead6;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  a:hover{text-decoration-thickness:2px}
+  sup a{text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700}
+  button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;cursor:pointer}
+  .wrap{max-width:800px;margin:0 auto;padding:28px 20px 72px}
+  /* header */
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  header.chapter{padding-bottom:20px;border-bottom:3px double var(--accent);margin-bottom:8px}
+  h1{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:18.5px;line-height:1.5;margin:0}
+  .chapter-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+  .chip strong{color:var(--ink)}
+  /* toc */
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0 8px;box-shadow:var(--shadow)}
+  .toc h2{border:0;margin:0 0 10px;padding:0;font-size:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{margin:0;padding-left:22px;font-size:15.5px;columns:2;column-gap:32px}
+  .toc li{margin-bottom:5px;break-inside:avoid}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:560px){.toc ol{columns:1}}
+  /* headings */
+  h2{font-size:26px;line-height:1.25;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+  h3{font-size:20.5px;margin:30px 0 8px;line-height:1.3}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 15px;padding-left:26px}
+  li{margin-bottom:6px}
+  strong{font-weight:700}
+  blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+  blockquote p{margin:0}
+  .small{font-size:14.5px;color:var(--muted)}
+  /* callouts */
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:15px 18px;margin:20px 0}
+  .callout .label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)} .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)} .callout.honest .label{color:var(--warn)}
+  .callout.good{border-left-color:var(--good)} .callout.good .label{color:var(--good)}
+  .callout.wall{border-left-color:var(--bad);background:var(--bad-bg)} .callout.wall .label{color:var(--bad)}
+  /* figures */
+  .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .figure-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .figure-card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.15}
+  .figure-card .cap{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+  /* math + code */
+  .math{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 16px;margin:15px 0;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:15px 17px;margin:15px 0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+  pre.code code{background:none;padding:0;font-size:inherit;color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.87em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  /* tables */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:15px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .scroll table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+  .scroll th,.scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .scroll th{background:var(--surface2);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll tr:last-child td{border-bottom:0}
+  /* diagrams — the SVGs carry fixed print colors, so in dark mode the plate stays paper-light */
+  figure.diagram{margin:22px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  figure.diagram svg{width:100%;height:auto;display:block}
+  figcaption{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.55}
+  @media (prefers-color-scheme: dark){
+    figure.diagram{background:#f6f1e6}
+    figure.diagram figcaption{color:#5b564d}
+  }
+  /* timeline */
+  .timeline{border-left:3px solid var(--accent);margin:20px 0 20px 6px;padding-left:22px}
+  .timeline p{margin:0 0 11px}
+  .timeline .yr{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.04em}
+  /* triad */
+  .triad{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+  .triad .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px}
+  .triad .box b{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  /* playground */
+  .play{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .play h3{margin-top:0}
+  .play .hint{font-size:15px;color:var(--muted)}
+  .ctl{margin:14px 0}
+  .ctl label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .ctl label output{font-variant-numeric:tabular-nums;color:var(--accent-ink);font-weight:700}
+  .ctl input[type="range"]{width:100%;min-height:36px;accent-color:var(--accent);cursor:pointer}
+  .play-out{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-top:14px}
+  .fan-result{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .fan-result .big{font-size:40px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+  .fan-result .cap{font-size:14.5px;color:var(--muted)}
+  .play svg{width:100%;height:auto;display:block;margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+  /* refs */
+  .refs-note{background:var(--accent-soft);border-radius:8px;padding:13px 17px;font-size:15px;margin:12px 0 18px;line-height:1.6}
+  ol.refs{font-size:14.5px;padding-left:24px}
+  ol.refs li{margin-bottom:9px;overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px;padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;white-space:nowrap}
+  .next-chapter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;margin-top:38px;box-shadow:var(--shadow)}
+  footer{margin-top:46px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+  @media(max-width:480px){
+    body{font-size:16.5px}
+    .wrap{padding:20px 15px 60px}
+    h1{font-size:29px} h2{font-size:23px}
+    .math{font-size:12px} pre.code{font-size:12px}
+    figure.diagram{padding:11px}
+    .play{padding:15px}
+    .fan-result .big{font-size:32px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  /* --- page-specific additions (Decision-Making Samples) --- */
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .btn{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;background:var(--surface2);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;min-height:44px}
+  .btn:hover{border-color:var(--accent)}
+  .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#1d1a15}}
+  .badge{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.05em;border-radius:4px;padding:2px 7px;white-space:nowrap}
+  .badge.pass{background:var(--good-bg);color:var(--good)}
+  .badge.fail{background:var(--bad-bg);color:var(--bad)}
+  .badge.warnb{background:var(--warn-bg);color:var(--warn)}
+  .dt-controls{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
+  .dt-controls table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+  .dt-controls th,.dt-controls td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .dt-controls th{background:var(--surface);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .dt-controls select,.dt-controls input[type="number"]{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;min-height:40px;padding:4px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)}
+  .dt-controls input[type="number"]{width:90px}
+  .dt-controls .rm{min-height:40px;padding:4px 10px}
+  .tree-list,.tree-list ul{list-style:none;padding-left:22px;margin:8px 0}
+  .tree-list{padding-left:0}
+  .tree-list li{margin:6px 0}
+  .tnode{display:inline-block;background:var(--surface2);border:1px solid var(--line-strong);border-radius:8px;padding:7px 11px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}
+  .tnode.leaf{background:var(--good-bg);border-color:var(--good)}
+  .tnode.impure{background:var(--warn-bg);border-color:var(--warn)}
+  .tnode .rows{color:var(--muted);font-size:12.5px;display:block}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;margin:8px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+  .bar-track{background:var(--surface2);border:1px solid var(--line);border-radius:6px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent);min-width:0}
+  .bar-fill.win{background:var(--good)}
+  .bar-val{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .mini{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+  .mini h4{margin:0 0 8px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .mini p:last-child{margin-bottom:0}
+  .matrix-block{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0;background:var(--surface2)}
+  .matrix-block h4{margin:0 0 4px;font-size:16px}
+  .matrix-block .mres{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.65;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+  .win-cell{background:var(--good-bg);font-weight:700}
+  .ctl label{flex-wrap:wrap}
+  .ctl label output{overflow-wrap:anywhere}
+  @media (prefers-color-scheme: dark){ .play svg{background:#f6f1e6} }
+  .exbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0}
+  .exbox h3{margin-top:0}
+
+  /* --- page-specific additions (The Coin Cabinet) --- */
+  .play select,.play input[type="number"]{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;min-height:44px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+  .play select{width:100%}
+  .play .ctl input[type="range"]{min-height:44px}
+  .ctl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.ctl-grid{grid-template-columns:1fr}}
+  .ctl-grid .ctl{margin:6px 0}
+  .ctl-grid input[type="number"]{width:100%}
+  .stepper{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+  .grade-bars{margin-top:12px}
+  .melt-line{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13.5px;color:var(--muted);border-top:2px dashed var(--warn);padding-top:6px;margin-top:10px}
+  .ledger-empty{text-align:center;color:var(--muted);padding:18px 12px}
+  .totals{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  figure.diagram svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .fn{font-size:14.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="chapter">
+  <p class="series">How AI Broke Through &middot; A learning project</p>
+  <h1>The Coin Cabinet: Take a Coin, Recognize It, Value It</h1>
+  <p class="subtitle">The project turned loose on a real task — perception, knowledge, judgment — with every figure sourced and dated. Send a coin&rsquo;s photograph; get back an identification, an honest grade estimate, a melt floor, and a market range you can check.</p>
+  <div class="chapter-meta">
+    <span class="chip">Companion to: <strong>Chapter 7&rsquo;s closing exhibit</strong></span>
+    <span class="chip">You&rsquo;ll run: <strong>a melt calculator &middot; a grade-value explorer</strong></span>
+    <span class="chip">Status: <strong>collection open, 0 coins entered</strong></span>
+  </div>
+</header>
+<nav class="toc" aria-label="Page contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#intro">What this is</a></li>
+    <li><a href="#method">How a coin gets valued here</a></li>
+    <li><a href="#demo">Demonstration: an 1881-S Morgan dollar</a></li>
+    <li><a href="#ledger">The collection ledger</a></li>
+    <li><a href="#standards">Valuation standards: the honesty contract</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<section id="intro">
+<h2><span class="era">Companion exhibit &middot; Start here</span>What this is</h2>
+<p>Stephane asked for this build in plain words:</p>
+<blockquote><p>&ldquo;take a coin &hellip; and recognize and give it a commercial value based of what it finds.&rdquo;</p></blockquote>
+<p><a href="../chapter-7-what-ai-has-built/">Chapter 7</a> catalogued what AI has built. This page is the project building something itself: a live exhibit where the techniques from the earlier chapters — perception that reads an image, knowledge that knows what a mint mark means, judgment that weighs evidence instead of guessing — are put to work on a coin in your hand.</p>
+<p>The project motto applies literally here. <strong>Knowledge is the map:</strong> identification plus market knowledge — what the coin is, what it is made of, what buyers have actually paid for its equals. <strong>The build is the territory:</strong> the cabinet itself, filled coin by coin, each entry carrying its photographs, its reasoning, and its dated numbers.</p>
+<p>What this page claims is narrow, and it says so up front. It identifies coins from photographs, estimates grade as a <em>range</em>, computes melt value from a timestamped silver price, and reports commercial value as a <em>dated range</em> from market evidence. It does not certify grade, authenticate rarities, or appraise. The full terms are in the <a href="#standards">honesty contract</a> below — read them before you trust any number here, including ours.</p>
+<div class="callout good">
+  <p class="label">How to use this page</p>
+  <p>Read the <a href="#method">five-step method</a>, watch it run end to end on a <a href="#demo">demonstration coin</a>, try the two calculators, then <a href="#ledger">send your first coin</a>. Every figure you will meet carries a source and a date; the superscript numbers lead to the <a href="#references">reference list</a>.</p>
+</div>
+</section>
+
+<section id="method">
+<h2><span class="era">Method &middot; Five steps, honest limits</span>How a coin gets valued here</h2>
+<p>Valuing a coin from photographs is a pipeline, and each stage has a different kind of uncertainty. Identification is usually solid. Grade is an estimate with edges. Melt value is arithmetic — exact once you fix the silver price, and stale the moment the price moves. Commercial value is evidence about other people&rsquo;s transactions, reported as a range. Keeping those four kinds of answer separate is the whole discipline of this page.</p>
+
+<h3>Step 1 — Identification from photos</h3>
+<p>The first job is naming the coin: denomination, country, year, mint mark, and variety where the photographs support it. The evidence is read off the coin itself — inscriptions, portrait or design, lettering style, edge treatment, and size cues from a scale reference. A mint mark, for example, is a small letter (or its deliberate absence) that says which mint struck the coin; on a Morgan dollar it sits on the reverse below the wreath bow, above ONE DOLLAR.<sup><a href="#ref13">[13]</a></sup> Identification also branches on date where the same design hides different metal: a Morgan dollar dated 1878&ndash;1921 contains 0.7734 troy ounces of silver, while the modern Morgan dollars dated 2021 and later contain 0.859 troy ounces — the identifier must check the date before it touches the arithmetic.<sup><a href="#ref11">[11]</a></sup><sup><a href="#ref48">[48]</a></sup></p>
+<div class="callout">
+  <p class="label">Photo requirements</p>
+  <p>Photograph <strong>both sides, straight-on, in even light, on a plain background</strong>. Add an <strong>edge photo</strong> when reeding or edge lettering matters, and a <strong>scale reference</strong> — a ruler, or a coin of known size beside it — when size helps separate look-alike denominations. Straight-on matters because tilt hides wear and invents shadows that look like damage; even light matters because glare erases the fine detail grading depends on.</p>
+</div>
+
+<h3>Step 2 — Grade estimate</h3>
+<p>Grade is a coin&rsquo;s condition, and condition is the multiplier on value. The trade grades on the <strong>Sheldon scale</strong>, a 1&ndash;70 scale running from Poor-1 (barely identifiable) through the circulated grades — Good, Very Good, Fine, Very Fine, Extremely Fine, About Uncirculated — to Mint State, MS-60 through MS-70, for coins with no wear from circulation. Coins that are cleaned, damaged, or otherwise impaired receive &ldquo;details&rdquo; grades instead of a clean number, and that word alone can cut value hard.</p>
+<p>From photographs, this cabinet reports a <strong>range</strong> — VF&ndash;XF, say — never a certified grade. Photographs cannot settle everything: hairline scratches that only appear at an angle, luster that must be seen moving in hand, edge damage outside the frame, and cleaning that shows only under magnification. When those questions matter, the honest next step is in-hand checks: weight to 0.01&nbsp;g, diameter, a magnet test (silver is not magnetic; many fakes are), and specific gravity for suspect pieces. The demonstration below shows exactly where the photographic evidence runs out.</p>
+
+<h3>Step 3 — Melt value</h3>
+<p><strong>Melt value</strong> is what the metal alone is worth if the coin were melted — a floor under the price, not the price. It needs two inputs. The first is <strong>ASW, Actual Silver Weight</strong>: the troy ounces of pure silver in the coin. The second is the <strong>spot price</strong>: the market price of one troy ounce of silver at a stated moment. Melt = ASW &times; spot. Because spot moves continuously, every melt figure on this page is anchored to one fetched moment: silver at <strong>$46.29 per troy ounce (Kitco bid, Dec 3 2026, 12:49 p.m. ET)</strong>.<sup><a href="#ref24">[24]</a></sup> On that same day silver traded between $44.02 and $46.89, so a melt figure without a timestamp is stale within the hour.<sup><a href="#ref24">[24]</a></sup> Intraday cross-checks agree on the picture: $46.30 at 11:33 a.m. ET from an institutional spot page,<sup><a href="#ref26">[26]</a></sup> $46.16 at 12:10 p.m. ET on the market strand&rsquo;s Kitco fetch,<sup><a href="#ref47">[47]</a></sup> and the morning&rsquo;s Kitco news snapshots in between.<sup><a href="#ref27">[27]</a></sup> The same 12:49 p.m. fetch recorded gold at $3,744.80 per troy ounce — context only; this cabinet&rsquo;s melt math is silver.<sup><a href="#ref25">[25]</a></sup></p>
+<p>Worked example — the 90% silver Washington quarter (1932&ndash;1964). Its standard weight is 6.25&nbsp;g at 90% silver, so it holds 5.625&nbsp;g of pure silver; divided by 31.1034768&nbsp;g per troy ounce, that is an ASW of 0.18084&nbsp;oz.<sup><a href="#ref3">[3]</a></sup><sup><a href="#ref6">[6]</a></sup> At the anchor spot:</p>
+<div class="math">6.25 g &times; 0.900        = 5.625 g pure silver
+5.625 g &divide; 31.1034768   = 0.18084 troy oz   (ASW)
+0.18084 oz &times; $46.29   = $8.37             (melt, Dec 3 2026, 12:49 p.m. ET)</div>
+<p>That $8.37 is 33.5&times; the quarter&rsquo;s 25-cent face value.<sup><a href="#ref9">[9]</a></sup> The sensitivity is worth memorizing: each $1 move in silver changes melt by about <strong>+$0.18 per quarter</strong> and <strong>+$0.77 per Morgan dollar</strong>, because the change is ASW &times; $1. Worn coins melt for slightly less than mint specification — the trade&rsquo;s worn-bag convention is about 0.715&nbsp;oz per $1 of face value, a wear allowance, not the as-minted spec of 0.18084&nbsp;oz per quarter.<sup><a href="#ref17">[17]</a></sup><sup><a href="#ref24">[24]</a></sup> When a coin can be weighed, the cabinet weighs it and computes ASW from the actual grams. The arithmetic was cross-checked against live melt calculators at aligned timestamps — for the Morgan dollar, $35.78 at a $46.26 spot that morning — and all agree once the timestamps line up.<sup><a href="#ref18">[18]</a></sup></p>
+<div class="callout honest">
+  <p class="label">A source inconsistency, disclosed</p>
+  <p>PCGS CoinFacts prints the 1932 quarter&rsquo;s weight as 6.30&nbsp;g, yet PCGS&rsquo;s own Washington Quarter guide gives its silver content as 0.18084&nbsp;oz — figures that cannot both be right, since 6.30&nbsp;g at 90% implies 0.18230&nbsp;oz.<sup><a href="#ref1">[1]</a></sup><sup><a href="#ref3">[3]</a></sup> The statutory standard weight is 6.25&nbsp;g, which pairs coherently with 0.18084&nbsp;oz, so this page uses <strong>6.25&nbsp;g / 0.18084&nbsp;oz</strong> and treats the 6.30&nbsp;g line as a rounded carryover in the source. At the anchor spot the choice is worth $0.07 per coin ($8.44 vs. the correct $8.37) — small, and exactly the kind of thing an audited page should show rather than smooth over.<sup><a href="#ref6">[6]</a></sup><sup><a href="#ref8">[8]</a></sup></p>
+</div>
+
+<div class="play" id="melt-play">
+  <h3>Run it: the melt calculator</h3>
+  <p class="hint">Pick a coin (or enter a custom weight and fineness), move the spot slider, and read the melt value. The default spot is the page anchor — <strong>$46.29, Kitco bid, Dec 3 2026, 12:49 p.m. ET</strong><sup><a href="#ref24">[24]</a></sup> — and spot moves, so treat any other setting as a what-if, not a quote.</p>
+  <div class="ctl">
+    <label for="melt-coin">Coin <output id="melt-coin-out" for="melt-coin">Washington silver quarter</output></label>
+    <select id="melt-coin">
+      <option value="quarter" selected>Washington silver quarter, 1932&ndash;1964 (ASW 0.18084 oz)</option>
+      <option value="morgan-historic">Morgan dollar, 1878&ndash;1921 (ASW 0.7734 oz)</option>
+      <option value="morgan-modern">Morgan dollar, 2021 and later (ASW 0.859 oz)</option>
+      <option value="custom">Custom: weight &times; fineness</option>
+    </select>
+  </div>
+  <div class="ctl-grid">
+    <div class="ctl">
+      <label for="melt-weight">Custom weight (grams)</label>
+      <input type="number" id="melt-weight" min="0" step="0.01" value="6.25" disabled>
+    </div>
+    <div class="ctl">
+      <label for="melt-fineness">Custom fineness (0&ndash;1, e.g. 0.900)</label>
+      <input type="number" id="melt-fineness" min="0" max="1" step="0.001" value="0.900" disabled>
+    </div>
+  </div>
+  <div class="ctl">
+    <label for="melt-spot">Silver spot price ($/troy oz) <output id="melt-spot-out" for="melt-spot">$46.29</output></label>
+    <input type="range" id="melt-spot" min="20" max="130" step="0.01" value="46.29" aria-describedby="melt-spot-note">
+  </div>
+  <div class="ctl">
+    <label for="melt-spot-num">Spot price, typed exactly ($/troy oz)</label>
+    <input type="number" id="melt-spot-num" min="20" max="130" step="0.01" value="46.29">
+  </div>
+  <p class="small" id="melt-spot-note">Default $46.29 = Kitco bid, Dec 3 2026, 12:49 p.m. ET. Silver traded $44.02&ndash;$46.89 that day; the slider runs $20&ndash;$130 so you can stress-test the floor. Spot moves — re-check it before acting on any melt figure.</p>
+  <div class="fan-result" aria-live="polite">
+    <span class="big" id="melt-value">$8.37</span>
+    <span class="cap" id="melt-cap">melt value at $46.29/oz</span>
+  </div>
+  <div class="play-out" id="melt-out" aria-live="polite">ASW 0.18084 oz &times; $46.29 = $8.37
+&times;face multiple: 33.5&times; ($8.37 &divide; $0.25 face)
+Sensitivity: +$1 spot &rarr; +$0.18 for this coin</div>
+</div>
+
+<h3>Step 4 — Commercial value</h3>
+<p>Commercial value is what a buyer would pay, and the cabinet reports it as a <strong>dated range from market evidence</strong>, in strict order of trust: <strong>sold prices first</strong> (money that actually changed hands), <strong>price guides second</strong> (publishers&rsquo; retail estimates — PCGS and NGC both publish them, and they disagree often enough that the range is the honest unit), and <strong>asking prices last, always labeled as asking</strong> (a seller&rsquo;s hope is not a value). Grade moves the number more than anything else for common coins; the explorer below runs the same 1881-S Morgan dollar up the Sheldon scale so you can watch the multiplier work.</p>
+<p>The headline, before you run it: an 1881-S guides at $45&ndash;$92 in Very Fine and $185&ndash;$215 in MS-65 (NGC and PCGS guides, late Nov&ndash;3 Dec 2026) — and the jump keeps steepening: $1,050&ndash;$1,250 in MS-67. Recent sales agree: MS-63s sold for $109 and an MS-65 for $171 on 25 Nov 2026, while ordinary MS-67s brought $702&ndash;$976 through 2026.<sup><a href="#ref28">[28]</a></sup><sup><a href="#ref30">[30]</a></sup><sup><a href="#ref37">[37]</a></sup><sup><a href="#ref42">[42]</a></sup><sup><a href="#ref38">[38]</a></sup></p>
+
+<div class="play" id="grade-play">
+  <h3>Run it: the grade-value explorer (1881-S Morgan dollar)</h3>
+  <p class="hint">Step through the grades. PCGS guide values were updated <strong>2026-12-03, 11:59 AM EST</strong>;<sup><a href="#ref28">[28]</a></sup><sup><a href="#ref30">[30]</a></sup> NGC guide values come from the search-index capture of its JS-rendered page, <strong>~2026-11-26, corroborated 2026-11-29</strong> (entry last updated 2026-11-28).<sup><a href="#ref37">[37]</a></sup><sup><a href="#ref49">[49]</a></sup> The dashed line is the melt floor: <strong>$35.80</strong> (0.7734&nbsp;oz &times; $46.29, Dec 3 2026, 12:49 p.m. ET). Everything above it is collector premium.</p>
+  <div class="ctl">
+    <label for="grade-slider">Grade (Sheldon scale) <output id="grade-out" for="grade-slider">VF-20</output></label>
+    <input type="range" id="grade-slider" min="0" max="11" step="1" value="2" aria-describedby="grade-note">
+  </div>
+  <div class="stepper">
+    <button type="button" class="btn" id="grade-prev">&larr; Lower grade</button>
+    <button type="button" class="btn" id="grade-next">Higher grade &rarr;</button>
+  </div>
+  <p class="small" id="grade-note">Stops: VG-8, F-12, VF-20, XF-40, AU-58, MS-60, MS-63, MS-64, MS-65, MS-66, MS-67, MS-68. Ratios are against VF-20 in the same guide. Bars use a log scale so the circulated grades stay visible next to MS-68.</p>
+  <div class="grade-bars" aria-hidden="true">
+    <div class="bar-row"><span>PCGS guide</span><span class="bar-track"><span class="bar-fill" id="bar-pcgs" style="display:block;width:30%"></span></span><span class="bar-val" id="bar-pcgs-val">$92</span></div>
+    <div class="bar-row"><span>NGC guide</span><span class="bar-track"><span class="bar-fill" id="bar-ngc" style="display:block;width:24%"></span></span><span class="bar-val" id="bar-ngc-val">$45</span></div>
+  </div>
+  <div class="melt-line">Melt floor $35.80 — 0.7734 oz &times; $46.29 (Kitco bid, Dec 3 2026, 12:49 p.m. ET). Guide values above the floor are collector premium, not metal.</div>
+  <div class="play-out" id="grade-result" aria-live="polite">Grade VF-20
+PCGS guide $92 (updated 2026-12-03) &middot; NGC guide $45 (capture ~2026-11-26/28)
+Guide range $45&ndash;$92
+Ratio vs VF-20: PCGS 1.0&times; &middot; NGC 1.0&times;
+Premium over $35.80 melt floor: PCGS +$56.20 &middot; NGC +$9.20</div>
+</div>
+<div class="scroll">
+<table>
+  <caption class="small">1881-S Morgan dollar guide values by grade. PCGS updated 2026-12-03 11:59 AM EST;<sup><a href="#ref28">[28]</a></sup><sup><a href="#ref29">[29]</a></sup><sup><a href="#ref30">[30]</a></sup> NGC from search-index capture ~2026-11-26, corroborated 2026-11-29.<sup><a href="#ref37">[37]</a></sup><sup><a href="#ref49">[49]</a></sup> Melt floor $35.80 at the Dec 3 anchor spot.<sup><a href="#ref24">[24]</a></sup></caption>
+  <thead><tr><th scope="col">Grade</th><th scope="col">PCGS guide</th><th scope="col">NGC guide</th><th scope="col">Guide range</th><th scope="col">Ratio vs VF-20 (PCGS / NGC)</th></tr></thead>
+  <tbody>
+    <tr><td>VG-8</td><td>$90</td><td>$42.50</td><td>$42.50&ndash;$90</td><td>1.0&times; / 0.9&times;</td></tr>
+    <tr><td>F-12</td><td>$92</td><td>$44</td><td>$44&ndash;$92</td><td>1.0&times; / 1.0&times;</td></tr>
+    <tr><td>VF-20</td><td>$92</td><td>$45</td><td>$45&ndash;$92</td><td>1.0&times; / 1.0&times;</td></tr>
+    <tr><td>XF-40</td><td>$92</td><td>$47.50</td><td>$47.50&ndash;$92</td><td>1.0&times; / 1.1&times;</td></tr>
+    <tr><td>AU-58</td><td>$90</td><td>$60</td><td>$60&ndash;$90</td><td>1.0&times; / 1.3&times;</td></tr>
+    <tr><td>MS-60</td><td>$95</td><td>$100</td><td>$95&ndash;$100</td><td>1.0&times; / 2.2&times;</td></tr>
+    <tr><td>MS-63</td><td>$110</td><td>$130</td><td>$110&ndash;$130</td><td>1.2&times; / 2.9&times;</td></tr>
+    <tr><td>MS-64</td><td>$125</td><td>$150</td><td>$125&ndash;$150</td><td>1.4&times; / 3.3&times;</td></tr>
+    <tr><td>MS-65</td><td>$185</td><td>$215</td><td>$185&ndash;$215</td><td>2.0&times; / 4.8&times;</td></tr>
+    <tr><td>MS-66</td><td>$400</td><td>$350</td><td>$350&ndash;$400</td><td>4.3&times; / 7.8&times;</td></tr>
+    <tr><td>MS-67</td><td>$1,050</td><td>$1,250</td><td>$1,050&ndash;$1,250</td><td>11.4&times; / 27.8&times;</td></tr>
+    <tr><td>MS-68</td><td>$5,500</td><td>$4,250</td><td>$4,250&ndash;$5,500</td><td>59.8&times; / 94.4&times;</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Read the disagreement honestly: the guides agree closely in Mint State and disagree most on circulated coins, where PCGS&rsquo;s roughly $90&ndash;$92 floor is about double NGC&rsquo;s $42.50&ndash;$47.50.<sup><a href="#ref28">[28]</a></sup><sup><a href="#ref37">[37]</a></sup> That is why the ratios differ — VF-20 to MS-65 is 2.0&times; in PCGS ($92 &rarr; $185) but 4.8&times; in NGC ($45 &rarr; $215) — and why this page reports the range instead of picking a winner. A third guide, USA Coin Book (numismatic portion Feb 2026), puts VF-20 at $77 and MS-65 at $289; its MS-65 is a high outlier against both guides and against sold prices, and it is labeled as such wherever it appears.<sup><a href="#ref41">[41]</a></sup></p>
+<div class="callout honest">
+  <p class="label">A guide-data quirk, disclosed</p>
+  <p>PCGS prints AU-53 at $60 and AU-55 at $70 — <em>below</em> its own XF-40 at $92.<sup><a href="#ref29">[29]</a></sup> The same dip appears for several common dates, so it reads as a quirk in the guide data, not a market claim that a better coin is worth less. The explorer therefore uses AU-58 ($90 PCGS / $60 NGC) as its About Uncirculated stop and leaves the dip visible here rather than silently smoothing it.<sup><a href="#ref29">[29]</a></sup><sup><a href="#ref37">[37]</a></sup></p>
+</div>
+
+<h3>Step 5 — What changes the value</h3>
+<p><strong>Certification.</strong> PCGS and NGC will examine a coin in hand, assign a grade, and seal it in a labeled holder. That opinion is worth money when the grade outcome is uncertain <em>and</em> valuable — and it costs money either way. PCGS Economy grading is $23 per coin on the official services page, with secondary 2026 schedules listing $24, so this page discloses the range <strong>$23&ndash;$24</strong>; Regular is $40&ndash;$42 on the same basis.<sup><a href="#ref36">[36]</a></sup><sup><a href="#ref51">[51]</a></sup><sup><a href="#ref50">[50]</a></sup> PCGS Economy turnaround is estimated at 50 business days.<sup><a href="#ref36">[36]</a></sup> NGC Economy is $25 per coin (maximum value $300) and Standard $45 (maximum $3,000), plus a $10 handling fee per invoice.<sup><a href="#ref39">[39]</a></sup><sup><a href="#ref40">[40]</a></sup> NGC turnaround figures of roughly 60 working days (Economy) and 30 (Standard) are secondary-reported estimates and are labeled as such.<sup><a href="#ref50">[50]</a></sup><sup><a href="#ref52">[52]</a></sup> Direct submission needs a paid membership — PCGS Silver $69/year, NGC Associate $39/year, both secondary-reported.<sup><a href="#ref50">[50]</a></sup></p>
+<p>Run the arithmetic on the demonstration coin and the rule of thumb appears by itself. The Economy fee alone is 25% of the PCGS VF-20 guide value ($23 of $92) and 56% of NGC&rsquo;s VF guide ($25 of $45), but only about 12% of MS-65 either way.<sup><a href="#ref36">[36]</a></sup><sup><a href="#ref39">[39]</a></sup> Certification rarely pays for a circulated common date; it starts to pay when MS-67 is plausibly in reach, because the MS-65-to-MS-67 guide gap is $865 in PCGS ($185 &rarr; $1,050) — a $23&ndash;$45 fee is a sensible bet against an $865 step, and a poor one against a $45 coin.<sup><a href="#ref30">[30]</a></sup> The fee is owed even if the coin comes back &ldquo;Genuine&rdquo; — authentic but not gradable — so the bet can lose.<sup><a href="#ref50">[50]</a></sup></p>
+<p><strong>Varieties and errors.</strong> Coins struck from different dies differ in small, collectible ways. Morgan dollar die varieties are catalogued as <strong>VAMs</strong> (after Van Allen and Mallis, who systematized them) — a doubled letter here, a die crack there — and the famous 1878 tail-feather change (8 tail feathers, then 7, with transitional 7-over-8 dies) shows how a variety can carry its own market.<sup><a href="#ref10">[10]</a></sup><sup><a href="#ref16">[16]</a></sup> Photographs can suggest a variety; settling one usually needs magnification and the coin in hand. The demonstration date is a good teacher here: PCGS CoinFacts carries the base 1881-S issue alongside its prooflike and deep-mirror prooflike variants, so &ldquo;same date, many dies&rdquo; is visible in one place.<sup><a href="#ref32">[32]</a></sup><sup><a href="#ref33">[33]</a></sup><sup><a href="#ref34">[34]</a></sup></p>
+<p><strong>Cleaning and damage</strong> are value killers: a cleaned coin may shine and still be worth a fraction of an original-surfaces equal, which is why &ldquo;details&rdquo; grades exist. <strong>Provenance</strong> — a documented chain of ownership — can add value, but only when documented, never when asserted. And <strong>counterfeits</strong> set the hard boundary of this whole page: the 1893-S Morgan dollar is among the most counterfeited U.S. coins, most commonly by adding an &ldquo;S&rdquo; to a Philadelphia 1893 that never had one.<sup><a href="#ref7">[7]</a></sup> Key dates are therefore <strong>never priced from photos</strong> here; they route to in-hand authentication and certification, full stop.</p>
+<div class="callout honest">
+  <p class="label">What a photo-grader cannot see: holders and stickers</p>
+  <p>Part of the market prices the <em>holder</em>, not just the coin. A vintage PCGS &ldquo;rattler&rdquo; holder (an early slab in which the coin rattles) carried an MS-62 1881-S to $139 on 2026-11-05 — beating MS-63s that sold for $109 three weeks later.<sup><a href="#ref42">[42]</a></sup> <strong>CAC</strong> stickers (from Certified Acceptance Corporation, which endorses coins it judges solid or better for the grade) add their own premium: a CAC-approved PCGS MS-67 brought $1,403 on 2026-04-20, above guide.<sup><a href="#ref38">[38]</a></sup> And the extreme case is the cautionary tale this page will keep telling: an MS-67 with a <em>Gold</em> CAC sticker in a vintage holder sold for <strong>$19,520</strong> at Heritage on 2026-06-15 — roughly 20&times; what ordinary MS-67s brought the same year.<sup><a href="#ref44">[44]</a></sup> That price is real, and it is not &ldquo;the value&rdquo; of an 1881-S in MS-67. One headline is not a valuation.</p>
+</div>
+</section>
+
+<section id="demo">
+<h2><span class="era">Demonstration &middot; End to end</span>Demonstration: an 1881-S Morgan dollar, end to end</h2>
+<div class="callout">
+  <p class="label">Demonstration coin — not Stephane&rsquo;s</p>
+  <p>The coin worked through below is a <strong>demonstration</strong>, chosen because it is common, sharp-struck, and deeply documented — the safest possible teaching example.<sup><a href="#ref2">[2]</a></sup><sup><a href="#ref23">[23]</a></sup> It is not in the collection ledger, and nothing about it is a claim about any coin Stephane owns. Your coins enter through the <a href="#ledger">ledger</a>.</p>
+</div>
+
+<h3>Identification reasoning</h3>
+<p>Describe the photographs and the identification falls out. Obverse (the heads side): a Liberty head facing left, wearing a cap inscribed LIBERTY, with the date <strong>1881</strong> below the truncation of the neck — the Morgan dollar obverse designed by George T. Morgan.<sup><a href="#ref2">[2]</a></sup> Reverse (the tails side): an eagle with outspread wings clutching arrows and an olive branch, UNITED STATES OF AMERICA above, ONE DOLLAR below, and a small <strong>S</strong> below the wreath bow, above ONE DOLLAR — the San Francisco mint mark.<sup><a href="#ref13">[13]</a></sup> The edge is reeded (grooved). Diameter 38.10&nbsp;mm and weight 26.73&nbsp;g confirm the denomination against smaller look-alikes.<sup><a href="#ref2">[2]</a></sup> Verdict: <strong>1881-S Morgan dollar, San Francisco Mint</strong>.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 430" role="img" aria-label="Schematic diagram of a Morgan dollar: obverse with Liberty head, date 1881, and designer initial; reverse with eagle, mint mark S below the wreath bow above ONE DOLLAR, and reeded edge.">
+  <title>Morgan dollar schematic — obverse and reverse</title>
+  <desc>Drawn schematic, not a photograph. Left circle: obverse with Liberty head facing left, LIBERTY on the cap, date 1881 below, designer initial M on the neck truncation. Right circle: reverse with eagle, S mint mark below the wreath bow above ONE DOLLAR. A strip below shows the reeded edge.</desc>
+  <defs>
+    <path id="arcTopL" d="M 80,205 A 110,110 0 0 1 300,205" fill="none"/>
+    <path id="arcTopR" d="M 460,205 A 110,110 0 0 1 680,205" fill="none"/>
+    <path id="arcBotR" d="M 470,235 A 102,102 0 0 0 670,235" fill="none"/>
+  </defs>
+  <circle cx="190" cy="205" r="132" fill="#e8dfc8" stroke="#6f420b" stroke-width="3"/>
+  <circle cx="190" cy="205" r="118" fill="none" stroke="#6f420b" stroke-width="1.5"/>
+  <circle cx="570" cy="205" r="132" fill="#e8dfc8" stroke="#6f420b" stroke-width="3"/>
+  <circle cx="570" cy="205" r="118" fill="none" stroke="#6f420b" stroke-width="1.5"/>
+  <text font-size="15" font-weight="700" fill="#6f420b"><textPath href="#arcTopL" startOffset="50%" text-anchor="middle">E PLURIBUS UNUM</textPath></text>
+  <path d="M205,130 C170,125 145,150 142,185 C140,205 148,220 140,238 C150,232 158,238 156,250 C170,245 185,252 190,265 L205,265 C200,240 215,225 218,200 C220,175 218,150 205,130 Z" fill="#cbbfa3" stroke="#6f420b" stroke-width="2"/>
+  <path d="M150,158 C170,145 200,142 215,152 L208,168 C190,158 168,160 154,170 Z" fill="#a98f5f" stroke="#6f420b" stroke-width="1.5"/>
+  <text x="183" y="162" font-size="11" font-weight="700" fill="#1d1a15" text-anchor="middle">LIBERTY</text>
+  <text x="190" y="305" font-size="20" font-weight="700" fill="#1d1a15" text-anchor="middle">1881</text>
+  <text x="190" y="42" font-size="14" font-weight="700" fill="#6f420b" text-anchor="middle">OBVERSE</text>
+  <text font-size="13.5" font-weight="700" fill="#6f420b"><textPath href="#arcTopR" startOffset="50%" text-anchor="middle">UNITED STATES OF AMERICA</textPath></text>
+  <text font-size="13.5" font-weight="700" fill="#6f420b"><textPath href="#arcBotR" startOffset="50%" text-anchor="middle">ONE DOLLAR</textPath></text>
+  <path d="M570,150 L600,185 L650,165 L625,205 L645,230 L600,225 L585,260 L570,235 L555,260 L540,225 L495,230 L515,205 L490,165 L540,185 Z" fill="#cbbfa3" stroke="#6f420b" stroke-width="2"/>
+  <circle cx="570" cy="200" r="17" fill="#a98f5f" stroke="#6f420b" stroke-width="1.5"/>
+  <text x="570" y="205" font-size="10" font-weight="700" fill="#1d1a15" text-anchor="middle">EAGLE</text>
+  <text x="570" y="138" font-size="11" fill="#1d1a15" text-anchor="middle">In God We Trust</text>
+  <text x="570" y="290" font-size="17" font-weight="700" fill="#9b2c2c" text-anchor="middle">S</text>
+  <text x="570" y="42" font-size="14" font-weight="700" fill="#6f420b" text-anchor="middle">REVERSE</text>
+  <rect x="300" y="362" width="160" height="18" fill="#e8dfc8" stroke="#6f420b" stroke-width="2"/>
+  <path d="M308,362 L308,380 M320,362 L320,380 M332,362 L332,380 M344,362 L344,380 M356,362 L356,380 M368,362 L368,380 M380,362 L380,380 M392,362 L392,380 M404,362 L404,380 M416,362 L416,380 M428,362 L428,380 M440,362 L440,380 M452,362 L452,380" stroke="#6f420b" stroke-width="1.5"/>
+  <text x="380" y="402" font-size="12.5" fill="#1d1a15" text-anchor="middle">Edge: reeded</text>
+  <path d="M190,318 L190,345" stroke="#9b2c2c" stroke-width="1.5"/>
+  <text x="190" y="362" font-size="12.5" fill="#9b2c2c" text-anchor="middle">Date position</text>
+  <path d="M205,262 L262,290" stroke="#9b2c2c" stroke-width="1.5"/>
+  <text x="268" y="298" font-size="12.5" fill="#9b2c2c">Designer initial M</text>
+  <path d="M578,288 L650,330" stroke="#9b2c2c" stroke-width="1.5"/>
+  <text x="656" y="338" font-size="12.5" fill="#9b2c2c">Mint mark S</text>
+  <path d="M120,180 L52,150" stroke="#9b2c2c" stroke-width="1.5"/>
+  <text x="48" y="142" font-size="12.5" fill="#9b2c2c" text-anchor="middle">Liberty head</text>
+  <path d="M640,180 L708,150" stroke="#9b2c2c" stroke-width="1.5"/>
+  <text x="712" y="142" font-size="12.5" fill="#9b2c2c" text-anchor="middle">Eagle</text>
+</svg>
+<figcaption>Schematic diagram (drawn, not a photograph) of the Morgan dollar&rsquo;s two faces. Obverse: Liberty head facing left, date below the neck truncation, designer George T. Morgan&rsquo;s initial M on the truncation.<sup><a href="#ref2">[2]</a></sup> Reverse: eagle, with the mint mark — S for San Francisco on the demonstration coin — below the wreath bow and above ONE DOLLAR.<sup><a href="#ref13">[13]</a></sup> The edge is reeded. Use the schematic to find features on your own photographs; never grade from the schematic.</figcaption>
+</figure>
+
+<p>Five mints struck original Morgans, and the mark (or its absence) plus the date must agree — that agreement is itself an authenticity check:</p>
+<div class="scroll">
+<table>
+  <caption class="small">Morgan dollar mint marks and years.<sup><a href="#ref13">[13]</a></sup><sup><a href="#ref10">[10]</a></sup><sup><a href="#ref16">[16]</a></sup></caption>
+  <thead><tr><th scope="col">Mark</th><th scope="col">Mint</th><th scope="col">Years striking Morgans</th><th scope="col">Trap to avoid</th></tr></thead>
+  <tbody>
+    <tr><td>(none)</td><td>Philadelphia</td><td>1878&ndash;1904, 1921</td><td>A blank space is normal, not an error</td></tr>
+    <tr><td>S</td><td>San Francisco</td><td>1878&ndash;1904, 1921</td><td>Generally well struck — the demonstration coin&rsquo;s mint</td></tr>
+    <tr><td>CC</td><td>Carson City</td><td>1878&ndash;1885, 1889&ndash;1893</td><td>A CC dated 1886&ndash;1888 is impossible; the mint was closed</td></tr>
+    <tr><td>O</td><td>New Orleans</td><td>1879&ndash;1904</td><td>None in 1878 or 1921</td></tr>
+    <tr><td>D</td><td>Denver</td><td>1921 only</td><td>A historic D-mint Morgan must be dated 1921</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Two modern traps complete the lesson. Morgan dollars dated 2021 and later carry &ldquo;CC&rdquo; and &ldquo;O&rdquo; <em>privy marks</em> honoring closed mints — they were struck at Philadelphia and are not mint marks.<sup><a href="#ref11">[11]</a></sup> And those modern issues are 99.9% silver at 0.859&nbsp;oz ASW, not 90% at 0.7734&nbsp;oz, so copying historic specs onto a modern coin (or the reverse) misstates its melt by about 11% — at the anchor spot, $39.76 for the modern coin against $35.80 historic.<sup><a href="#ref48">[48]</a></sup><sup><a href="#ref11">[11]</a></sup><sup><a href="#ref24">[24]</a></sup> Date-branching is mandatory — the melt calculator above does it for you.</p>
+
+<h3>The coin in figures</h3>
+<div class="figures">
+  <div class="figure-card"><div class="num">26.73 g</div><div class="cap">Gross weight (412.5 grains)<sup><a href="#ref2">[2]</a></sup></div></div>
+  <div class="figure-card"><div class="num">38.10 mm</div><div class="cap">Diameter (1.500 in)<sup><a href="#ref2">[2]</a></sup></div></div>
+  <div class="figure-card"><div class="num">0.7734 oz</div><div class="cap">ASW — pure silver per coin<sup><a href="#ref14">[14]</a></sup></div></div>
+  <div class="figure-card"><div class="num">12,760,000</div><div class="cap">1881-S mintage<sup><a href="#ref2">[2]</a></sup></div></div>
+  <div class="figure-card"><div class="num">$35.80</div><div class="cap">Melt at $46.29 (Dec 3 2026, 12:49 p.m. ET)<sup><a href="#ref24">[24]</a></sup></div></div>
+</div>
+<p>The ASW has two independent derivations, and they agree — a good sign in any audit. Dealer and grading-service listings corroborate the same 0.7734&nbsp;oz figure.<sup><a href="#ref15">[15]</a></sup> Statutory route: 412.5 grains &times; 0.900 = 371.25 grains of pure silver; 371.25 &divide; 480 grains per troy ounce = 0.7734375&nbsp;oz.<sup><a href="#ref12">[12]</a></sup> Metric route: 26.73&nbsp;g &times; 0.900 = 24.057&nbsp;g; 24.057 &divide; 31.1034768 = 0.7734&nbsp;oz.<sup><a href="#ref14">[14]</a></sup></p>
+<div class="math">371.25 grains &divide; 480        = 0.7734375 oz  &rarr;  0.7734 oz (ASW)
+0.7734 oz &times; $46.29        = $35.80        (melt, Dec 3 2026, 12:49 p.m. ET)
+Roll of 20: 15.468 oz &times; $46.29 = $716.01  (20 coins, unrounded)</div>
+<p>San Francisco struck 12,760,000 of these in 1881, and survival is high: PCGS estimates about 1.2 million survive in all grades, with as many as 225,000 at MS-65 or better.<sup><a href="#ref35">[35]</a></sup><sup><a href="#ref22">[22]</a></sup> That abundance is why the 1881-S is recommended as a first Morgan dollar — its price ladder is driven by condition, not scarcity, until the very top grades.<sup><a href="#ref23">[23]</a></sup></p>
+
+<h3>Grade reasoning from photographs</h3>
+<p>Grade a Morgan dollar by its high points — the places wear touches first. On the obverse: the hair strands above Liberty&rsquo;s ear and the cotton bolls in her cap. On the reverse: the eagle&rsquo;s breast feathers. San Francisco strikes of this period are famously sharp, so those details are usually present to be read; a soft strike and actual wear can look alike in a photograph, and telling them apart is judgment, not measurement.<sup><a href="#ref22">[22]</a></sup><sup><a href="#ref23">[23]</a></sup></p>
+<p>Worked honestly, typical photographs of a circulated 1881-S support a statement like: <em>&ldquo;hair over the ear lightly worn, cotton bolls mostly separated, breast feathers flat in the center, luster broken in the fields — photographs like these support XF&ndash;AU; Mint State would need in-hand luster.&rdquo;</em> Priced at the ends of that range with the guides above, XF-40 guides at $47.50&ndash;$92 and AU-58 at $60&ndash;$90 (NGC capture ~2026-11-26/28; PCGS 2026-12-03) — a range that sits above the $35.80 melt floor and honestly reflects what photographs can and cannot prove.<sup><a href="#ref28">[28]</a></sup><sup><a href="#ref29">[29]</a></sup><sup><a href="#ref37">[37]</a></sup> Hairlines, cleaning under magnification, and edge damage remain open questions until the coin is in hand; the range is wide because the evidence is photographic, and narrowing it without the coin would be false precision.</p>
+
+<h3>Value range, with receipts</h3>
+<p>Guides estimate; sales testify. Recent sold prices for the 1881-S, each labeled by venue and date:</p>
+<div class="scroll">
+<table>
+  <caption class="small">Sold prices (not asking prices). Stack&rsquo;s Bowers sales via Greysheet auction records, aggregator-reported;<sup><a href="#ref42">[42]</a></sup> Heritage sales via NGC Auction Central, prices include buyer&rsquo;s premium.<sup><a href="#ref38">[38]</a></sup></caption>
+  <thead><tr><th scope="col">Grade / service</th><th scope="col">Sold price</th><th scope="col">Date</th><th scope="col">Venue</th></tr></thead>
+  <tbody>
+    <tr><td>MS-63 PCGS</td><td>$109</td><td>2026-11-25</td><td>Stack&rsquo;s Bowers</td></tr>
+    <tr><td>MS-63 NGC</td><td>$109</td><td>2026-11-25</td><td>Stack&rsquo;s Bowers</td></tr>
+    <tr><td>MS-64 PCGS</td><td>$129</td><td>2026-11-25</td><td>Stack&rsquo;s Bowers</td></tr>
+    <tr><td>MS-64+ NGC</td><td>$195</td><td>2026-11-25</td><td>Stack&rsquo;s Bowers</td></tr>
+    <tr><td>MS-65 NGC</td><td>$171</td><td>2026-11-25</td><td>Stack&rsquo;s Bowers</td></tr>
+    <tr><td>MS-62 PCGS (rattler holder)</td><td>$139</td><td>2026-11-05</td><td>Stack&rsquo;s Bowers</td></tr>
+    <tr><td>MS-67 NGC (7 sales)</td><td>$701.50&ndash;$976</td><td>Feb&ndash;Oct 2026</td><td>Heritage</td></tr>
+    <tr><td>MS-67 PCGS CAC</td><td>$1,403</td><td>2026-04-20</td><td>Heritage</td></tr>
+    <tr><td>MS-68 PCGS</td><td>$4,514</td><td>2026-10-08</td><td>Heritage</td></tr>
+    <tr><td>MS-65+ PCGS, toned rim</td><td>$202.50 (+$5.99 shipping)</td><td>2026-06-07</td><td>eBay</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The PCGS MS-65 guide figure of $185 is independently corroborated on PCGS&rsquo;s own auction-price item pages.<sup><a href="#ref31">[31]</a></sup> The sales track the guides without copying them: MS-63s at $109 sit at 99% of the PCGS guide ($110), and the MS-65 at $171 is 92% of PCGS guide ($185) — and only 59% of USA Coin Book&rsquo;s $289, which is why that guide&rsquo;s MS-65 stays flagged as the outlier.<sup><a href="#ref42">[42]</a></sup><sup><a href="#ref30">[30]</a></sup><sup><a href="#ref41">[41]</a></sup> The toned-rim MS-65+ sale at $202.50 is 90% of its $225 guide — a toned coin selling <em>near</em> guide, which matters because of the contrast in the next box.<sup><a href="#ref43">[43]</a></sup><sup><a href="#ref30">[30]</a></sup></p>
+<div class="callout correction">
+  <p class="label">Asking is not value</p>
+  <p>An APMEX listing asks <strong>$7,219</strong> for a rainbow-toned MS-65 1881-S — roughly 39&times; the PCGS MS-65 guide of $185.<sup><a href="#ref45">[45]</a></sup> That is an <strong>asking price</strong>, labeled as such, shown only for contrast against the $202.50 toned-rim <em>sale</em> above.<sup><a href="#ref43">[43]</a></sup> A second APMEX toned MS-65 ask, $255.20 and marked out of stock, shows the same listing genre at a saner level — still an ask, still not a sale.<sup><a href="#ref46">[46]</a></sup> Toning can command premiums from the right buyer; an ask proves only that a seller hopes. This page never lets an asking price stand where a value should be.</p>
+</div>
+
+<h3>Same melt, different universe</h3>
+<p>The demonstration coin&rsquo;s melt floor, $35.80, is shared by every historic Morgan dollar — same weight, same silver. Collector value is where the series splits. The 1893-S, struck at San Francisco in the Panic year, had a mintage of just 100,000 — about 128&times; fewer than the 1881-S — and its finest known example, a PCGS MS-67, sold for <strong>$2,086,875 in 2021</strong>.<sup><a href="#ref7">[7]</a></sup><sup><a href="#ref10">[10]</a></sup> PCGS&rsquo;s own silver-dollar text states the &ldquo;lowest findable&rdquo; exception exactly this way,<sup><a href="#ref4">[4]</a></sup> and the Panic-year context is documented in the numismatic press.<sup><a href="#ref19">[19]</a></sup> Same melt. Different universe. That single contrast is the clearest proof on this page that melt is a floor, not a price.</p>
+<p>And the phantom that guards the boundary: Philadelphia&rsquo;s 1895 Morgan dollar exists only as <strong>880 proofs</strong>; Mint records report 12,000 circulation strikes, but <strong>none has ever been confirmed</strong> — the balance evidently went to the Pittman Act melt.<sup><a href="#ref5">[5]</a></sup><sup><a href="#ref20">[20]</a></sup> The proofs themselves are six-figure coins — a PR68 Cameo brought $234,000 at Heritage in 2021 — which is why the phantom matters.<sup><a href="#ref21">[21]</a></sup> An &ldquo;1895 business strike&rdquo; offered from a photograph is a circulated proof, an altered coin, or a fake until proven otherwise in hand. Key dates are never priced from photos. Ever.</p>
+<p>Series context, briefly: about <strong>657 million</strong> Morgan dollars were struck for circulation from 1878 to 1921 (656,967,299 in the fullest date-by-mint table), and the Pittman Act of 1918 melted <strong>270,232,722</strong> silver dollars, unevenly across dates.<sup><a href="#ref10">[10]</a></sup> Mintage is not survivors: Treasury bags preserved some dates in Mint State by the hundreds of thousands while scarcer-on-paper dates circulated and wore away. Every survival or price claim on this page therefore carries its dated source next to it.</p>
+</section>
+
+<section id="ledger">
+<h2><span class="era">The collection &middot; Data-backed</span>The collection ledger</h2>
+<p>This is where your coins will live. The ledger is data-backed — it mirrors <code>collection.json</code>, which today holds an empty coin list and zeroed totals — so what you see here is exactly what the data says: an open cabinet, honestly at zero.</p>
+<div class="totals" aria-label="Collection totals">
+  <span class="chip">Coins entered: <strong>0</strong></span>
+  <span class="chip">Melt total: <strong>$0.00</strong></span>
+  <span class="chip">Market-range total: <strong>—</strong></span>
+</div>
+<div class="scroll">
+<table>
+  <caption class="small">Collection ledger. Melt values use the spot price at each coin&rsquo;s valuation date; market ranges carry their evidence dates. Both are re-anchored when a coin is revalued.</caption>
+  <thead><tr><th scope="col">#</th><th scope="col">Coin (photo)</th><th scope="col">Identification</th><th scope="col">Grade estimate</th><th scope="col">Melt value (dated)</th><th scope="col">Market range (dated)</th><th scope="col">Date valued</th><th scope="col">Notes</th></tr></thead>
+  <tbody>
+    <tr><td colspan="8" class="ledger-empty">No coins entered yet. The cabinet starts honest at zero — send your first coin below.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Demonstration — not part of the collection</h3>
+<div class="scroll">
+<table>
+  <caption class="small">The worked example from the demonstration section, kept separate from the collection totals.</caption>
+  <thead><tr><th scope="col">Coin</th><th scope="col">Identification</th><th scope="col">Grade estimate (photo)</th><th scope="col">Melt value</th><th scope="col">Market range (guides)</th><th scope="col">Date valued</th></tr></thead>
+  <tbody>
+    <tr><td>Demonstration coin (schematic above)</td><td>1881-S Morgan dollar, San Francisco<sup><a href="#ref2">[2]</a></sup></td><td>XF&ndash;AU from typical photographs (illustrative)</td><td>$35.80 @ $46.29, Dec 3 2026, 12:49 p.m. ET<sup><a href="#ref24">[24]</a></sup></td><td>XF-40 $47.50&ndash;$92; AU-58 $60&ndash;$90<sup><a href="#ref29">[29]</a></sup><sup><a href="#ref37">[37]</a></sup></td><td>2026-12-03</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="callout good">
+  <p class="label">Send your first coin</p>
+  <p>Photograph <strong>both sides straight-on in even light on a plain background</strong>. Add an <strong>edge shot</strong> if you can, and put a <strong>ruler or a known coin beside it for scale</strong>. Tell us where it came from and anything you know about it — provenance you can document is part of the record.</p>
+  <p>What happens next: identification &rarr; grade range &rarr; melt value at a timestamped spot &rarr; market range from dated evidence, every figure sourced. The entry is added here with your photographs, and the totals above stop being zero. If the coin looks like a key date or a possible counterfeit, you will be told plainly and routed to in-hand authentication instead of a photo price.</p>
+</div>
+</section>
+
+<section id="standards">
+<h2><span class="era">Standards &middot; Read before trusting</span>Valuation standards: the honesty contract</h2>
+<div class="callout honest">
+  <p class="label">The honesty contract</p>
+  <p><strong>Photo grades are estimates, not certification.</strong> A range from photographs is a reasoned opinion with stated uncertainty; only in-hand examination by a grading service certifies.</p>
+  <p><strong>Values are dated ranges, not appraisals.</strong> Sold prices outrank guides, guides outrank asks, and asks are always labeled. A range with dates can be checked; a single confident number cannot.</p>
+  <p><strong>Melt is a floor.</strong> It prices the metal, not the coin. Every melt figure carries its spot timestamp — on Dec 3 2026 alone, silver traded $44.02&ndash;$46.89, moving a Morgan dollar&rsquo;s melt between $34.05 and $36.26 within the day.<sup><a href="#ref24">[24]</a></sup></p>
+  <p><strong>Spot prices move.</strong> Recompute before you act. The calculators on this page make that a slider-drag, not a research project.</p>
+  <p><strong>Certification is the route when value justifies it.</strong> When the grade step at stake dwarfs the $23&ndash;$45 fee range, certify; when it does not, keep the fee.<sup><a href="#ref36">[36]</a></sup><sup><a href="#ref39">[39]</a></sup></p>
+  <p><strong>Counterfeits exist.</strong> Weight, diameter, magnet, and specific-gravity checks are named whenever a coin warrants them, and added-mint-mark fakes like the 1893-S are the standing warning.<sup><a href="#ref7">[7]</a></sup></p>
+  <p><strong>Key dates are never priced from photos alone.</strong> The 1893-S (100,000 struck) and the 1895-P (880 proofs, zero confirmed business strikes) go to authentication, not to a calculator.<sup><a href="#ref7">[7]</a></sup><sup><a href="#ref5">[5]</a></sup></p>
+</div>
+<p>Two disclosures belong with the contract itself. First, the NGC guide values on this page come from a search-index capture (~2026-11-26, corroborated 2026-11-29) because NGC&rsquo;s Coin Explorer page is JavaScript-rendered and returned only template placeholders to a text fetch; the capture dates travel with the figures so you can judge their freshness.<sup><a href="#ref37">[37]</a></sup><sup><a href="#ref49">[49]</a></sup> NGC&rsquo;s own disclaimer says its guide prices are averages from third-party sources that do not reflect short-term trends — quoted here in spirit because it is exactly right.<sup><a href="#ref37">[37]</a></sup> Second, where sources disagreed — the PCGS 6.30&nbsp;g quarter weight, the PCGS AU-53/55 dip, the PCGS $23-vs-$24 Economy fee — this page shows the disagreement instead of picking a winner in silence.<sup><a href="#ref1">[1]</a></sup><sup><a href="#ref29">[29]</a></sup><sup><a href="#ref51">[51]</a></sup></p>
+</section>
+
+<section id="references">
+<h2><span class="era">Sources &middot; Verified 2026-12-03</span>References</h2>
+<div class="refs-note">Every figure on this page traces to the sources below, accessed <strong>2026-12-03</strong> unless a different date is stated next to the figure. Melt arithmetic was recomputed from ASW &times; spot and cross-checked against live calculators at aligned timestamps. Spot is anchored to Kitco, Dec 3 2026, 12:49 p.m. ET. NGC guide values come from the search-index capture of NGC&rsquo;s JS-rendered Coin Explorer page (~2026-11-26, corroborated 2026-11-29; entry last updated 2026-11-28) — disclosed because the live page does not expose its tables to a text fetch. URLs are reproduced verbatim from the research strands.</div>
+<ol class="refs">
+  <li id="ref1">PCGS CoinFacts — 1932 25C Washington Quarter (Regular Strike). <a href="https://www.pcgs.com/coinfacts/coin/1932-25c/5790/66">https://www.pcgs.com/coinfacts/coin/1932-25c/5790/66</a></li>
+  <li id="ref2">PCGS CoinFacts — 1881-S $1 PL Morgan Dollar (designer, 38.10 mm, 26.73 g, mintage 12,760,000). <a href="https://www.pcgs.com/coinfacts/coin/1881-s-1-pl/7131">https://www.pcgs.com/coinfacts/coin/1881-s-1-pl/7131</a></li>
+  <li id="ref3">PCGS — Washington Quarters guide (PDF; &ldquo;.18084 oz Pure Silver&rdquo;). <a href="https://www.pcgs.com/resources/guides/Washington_Quarter-web.pdf">https://www.pcgs.com/resources/guides/Washington_Quarter-web.pdf</a></li>
+  <li id="ref4">PCGS — Silver Dollars, ch. 15 listings (1893-S low-mintage note). <a href="https://www.pcgs.com/books/silver-dollars/Chapter15Listings/158">https://www.pcgs.com/books/silver-dollars/Chapter15Listings/158</a></li>
+  <li id="ref5">PCGS Asia / Stack&rsquo;s Bowers — 1895 Proof Morgan (880 proofs; Burdette research; Pittman destruction). <a href="https://www.pcgsasia.com/valueview/auctiondetail/itemid/-3354310336951593583">https://www.pcgsasia.com/valueview/auctiondetail/itemid/-3354310336951593583</a></li>
+  <li id="ref6">Wikipedia — Quarter (United States coin) (6.25 g standard weight, citing U.S. Mint specifications). <a href="https://en.wikipedia.org/wiki/Quarter_(United_States_coin)">https://en.wikipedia.org/wiki/Quarter_(United_States_coin)</a></li>
+  <li id="ref7">Wikipedia — 1893-S Morgan dollar (100,000 mintage; Panic/Pittman history; $2,086,875 record; counterfeit diagnostics). <a href="https://en.wikipedia.org/wiki/1893-S_Morgan_dollar">https://en.wikipedia.org/wiki/1893-S_Morgan_dollar</a></li>
+  <li id="ref8">Greysheet — Washington Quarter 1932&ndash;1964 silver type (6.25 g, 0.1808 oz). <a href="https://www.greysheet.com/prices/item/washington-quarter-dollar-silver-business-strike-type-coin/gsid/72443">https://www.greysheet.com/prices/item/washington-quarter-dollar-silver-business-strike-type-coin/gsid/72443</a></li>
+  <li id="ref9">MeltValue — Washington Quarter Value (fetched 2026-12-03; silver $46.36 at 12:50 PM EST). <a href="https://meltvalue.com/washington-quarter-value">https://meltvalue.com/washington-quarter-value</a></li>
+  <li id="ref10">MeltValue — Morgan Silver Dollar Melt Value (full mintage table, 656,967,299 total; Pittman 270,232,722). <a href="https://meltvalue.com/morgan-dollar-melt-value">https://meltvalue.com/morgan-dollar-melt-value</a></li>
+  <li id="ref11">BullionStandard — What Is a Morgan Silver Dollar? (NGC specs; modern 0.859 oz contrast; privy marks). <a href="https://www.bullionstandard.com/blog/what-is-a-morgan-silver-dollar">https://www.bullionstandard.com/blog/what-is-a-morgan-silver-dollar</a></li>
+  <li id="ref12">BullionStandard — Morgan dollar silver content (371.25-grain statutory derivation). <a href="https://www.bullionstandard.com/blog/morgan-dollar-silver-content">https://www.bullionstandard.com/blog/morgan-dollar-silver-content</a></li>
+  <li id="ref13">BullionStandard — Morgan dollar mint-mark location (five-mint years table). <a href="https://www.bullionstandard.com/blog/morgan-dollar-mint-mark-location">https://www.bullionstandard.com/blog/morgan-dollar-mint-mark-location</a></li>
+  <li id="ref14">The Spruce Crafts — Morgan Silver Dollar Specifications (ASW 0.7734; 26.730 g; 38.10 mm). <a href="https://www.thesprucecrafts.com/morgan-silver-dollar-specifications-4074187">https://www.thesprucecrafts.com/morgan-silver-dollar-specifications-4074187</a></li>
+  <li id="ref15">APMEX — 1878&ndash;1904 Morgan Dollars MS-62 NGC (0.7734 troy oz). <a href="https://www.apmex.com/product/59964/1878-1904-morgan-dollars-ms-62-ngc">https://www.apmex.com/product/59964/1878-1904-morgan-dollars-ms-62-ngc</a></li>
+  <li id="ref16">SD Bullion — Morgan Dollar Mintage (date&times;mint table, cross-check). <a href="https://sdbullion.com/blog/morgan-dollar-mintage-silver-coin">https://sdbullion.com/blog/morgan-dollar-mintage-silver-coin</a></li>
+  <li id="ref17">FindBullionPrices — Washington Quarter melt (0.18084 oz in text; worn-bag factor flagged). <a href="https://findbullionprices.com/silver-coin-melt-values/1932-1964-Washington-Quarter">https://findbullionprices.com/silver-coin-melt-values/1932-1964-Washington-Quarter</a></li>
+  <li id="ref18">FindBullionPrices — Morgan Dollar melt ($35.78 at $46.26). <a href="https://findbullionprices.com/silver-coin-melt-values/1878-1904-1921-Morgan-Dollar">https://findbullionprices.com/silver-coin-melt-values/1878-1904-1921-Morgan-Dollar</a></li>
+  <li id="ref19">Numismatic News — &ldquo;Dollar became scarce old-fashioned way&rdquo; (1893-S, 100,000 mintage). <a href="https://www.numismaticnews.net/archive/dollar-became-scarce-old-fashioned-way">https://www.numismaticnews.net/archive/dollar-became-scarce-old-fashioned-way</a></li>
+  <li id="ref20">CoinWeek — &ldquo;The Phantom 1895 Morgan Dollar&rdquo; (12,000 reported; none confirmed). <a href="https://coinweek.com/coin-profiles-the-phantom-silver-dollars-of-1895/">https://coinweek.com/coin-profiles-the-phantom-silver-dollars-of-1895/</a></li>
+  <li id="ref21">Heritage Auctions — 1895 PR68 Cameo ($234,000; 880 proofs). <a href="https://coins.ha.com/itm/proof-morgan-dollars/1895-1-pr68-cameo-pcgs-cac/a/1326-3031.s">https://coins.ha.com/itm/proof-morgan-dollars/1895-1-pr68-cameo-pcgs-cac/a/1326-3031.s</a></li>
+  <li id="ref22">Park Avenue Numismatics — 1881 Morgan dollar value by mint (PCGS mintages and survival estimates). <a href="https://www.parkavenumis.com/1881-morgan-silver-dollar-value">https://www.parkavenumis.com/1881-morgan-silver-dollar-value</a></li>
+  <li id="ref23">GreatCollections — 1881-S Morgan Dollar PCGS MS-65 (&ldquo;most abundant high-grade Morgan&rdquo;; first-Morgan recommendation). <a href="https://www.greatcollections.com/Coin/931403/1881-S-Morgan-Silver-Dollar-PCGS-MS-65">https://www.greatcollections.com/Coin/931403/1881-S-Morgan-Silver-Dollar-PCGS-MS-65</a></li>
+  <li id="ref24">Kitco — Silver Price Today ($46.29 bid, Dec 3 2026, 12:49 p.m. ET; day range $44.02&ndash;$46.89; 0.715 oz/$1 worn-bag note). <a href="https://www.kitco.com/charts/silver">https://www.kitco.com/charts/silver</a></li>
+  <li id="ref25">Kitco — Gold Price Today ($3,744.80, Dec 3 2026, 12:49 p.m. ET; context for the spot fetch). <a href="https://www.kitco.com/charts/gold?Symbol=USD">https://www.kitco.com/charts/gold?Symbol=USD</a></li>
+  <li id="ref26">Alex Lexington — Silver Spot ($46.30 at 11:33 AM ET, Dec 3 2026; intraday cross-check). <a href="https://invest.alexlexington.com/spot-prices/silver">https://invest.alexlexington.com/spot-prices/silver</a></li>
+  <li id="ref27">Kitco News — Dec 3 AM metals report (intraday spot snapshots). <a href="https://www.kitco.com/news/article/2026-12-03/gold-surges-above-3750-silver-rallies-us-jobless-claims-fall-kitco-am">https://www.kitco.com/news/article/2026-12-03/gold-surges-above-3750-silver-rallies-us-jobless-claims-fall-kitco-am</a></li>
+  <li id="ref28">PCGS Price Guide — Morgan dollars, grades 1&ndash;20 (updated 2026-12-03 11:59 AM EST). <a href="https://www.pcgs.com/prices/completesetdetail/morgan-dollar-1878-1921/88/grades-1-20/0">https://www.pcgs.com/prices/completesetdetail/morgan-dollar-1878-1921/88/grades-1-20/0</a></li>
+  <li id="ref29">PCGS Price Guide — Morgan dollars, grades 25&ndash;60 (served in JPY; converted at the printed rate; AU-53/55 dip). <a href="https://www.pcgs.com/prices/completesetdetail/morgan-dollar-1878-1921/88/grades-25-60/0?currency=JPY">https://www.pcgs.com/prices/completesetdetail/morgan-dollar-1878-1921/88/grades-25-60/0?currency=JPY</a></li>
+  <li id="ref30">PCGS Price Guide — Morgan dollars, grades 61&ndash;70 (updated 2026-12-03 11:59 AM EST). <a href="https://www.pcgs.com/prices/completesetdetail/morgan-dollar-1878-1921/88/grades-61-70/0">https://www.pcgs.com/prices/completesetdetail/morgan-dollar-1878-1921/88/grades-61-70/0</a></li>
+  <li id="ref31">PCGS Auction Prices — 1881-S MS-65 item page (prints &ldquo;PCGS Price Guide Value $185.00&rdquo;). <a href="https://www.pcgs.com/auctionprices/item/1881-s-1/7130/-9059162578630984834">https://www.pcgs.com/auctionprices/item/1881-s-1/7130/-9059162578630984834</a></li>
+  <li id="ref32">PCGS CoinFacts — 1881-S $1 (Regular Strike), canonical page. <a href="https://www.pcgs.com/coinfacts/coin/1881-s-1/7130">https://www.pcgs.com/coinfacts/coin/1881-s-1/7130</a></li>
+  <li id="ref33">PCGS CoinFacts — 1881-S $1 DMPL. <a href="https://www.pcgs.com/coinfacts/coin/1881-s-1-dmpl/97131">https://www.pcgs.com/coinfacts/coin/1881-s-1-dmpl/97131</a></li>
+  <li id="ref34">PCGS Set Registry — CoinFacts Details, 1881-S $1 (specs and mintage). <a href="https://www.pcgs.com/setregistry/mycoinfacts/1881-s-1/4074146">https://www.pcgs.com/setregistry/mycoinfacts/1881-s-1/4074146</a></li>
+  <li id="ref35">PCGS — &ldquo;Tips on using PCGS CoinFacts&rdquo; (1881-S survival estimates: ~1.2 million all grades; ~225,000 at MS-65+). <a href="https://www.pcgs.com/news/tips-on-using-pcgs-coinfacts-8">https://www.pcgs.com/news/tips-on-using-pcgs-coinfacts-8</a></li>
+  <li id="ref36">PCGS — Services / grading fees and turnaround (Economy $23; 50 business days). <a href="https://www.pcgs.com/services/coin-grading-standards">https://www.pcgs.com/services/coin-grading-standards</a></li>
+  <li id="ref37">NGC Coin Explorer — 1881-S Morgan dollar (guide values from search-index capture ~2026-11-26; JS-rendered page). <a href="https://www.ngccoin.com/coin-explorer/united-states/dollars/morgan-dollars-1878-1921/17130/1881-s-1-ms/">https://www.ngccoin.com/coin-explorer/united-states/dollars/morgan-dollars-1878-1921/17130/1881-s-1-ms/</a></li>
+  <li id="ref38">NGC Auction Central — 1881-S MS-67 (Heritage sold prices incl. buyer&rsquo;s premium). <a href="https://www.ngccoin.com/auction-central/us/morgan-dollars-1878-1921-pscid-49/auctions/1881-s-1-ms-fgrade-67-tgrade-67-coinid-17130">https://www.ngccoin.com/auction-central/us/morgan-dollars-1878-1921-pscid-49/auctions/1881-s-1-ms-fgrade-67-tgrade-67-coinid-17130</a></li>
+  <li id="ref39">NGC — Grading Tiers &amp; Services fee sheet, March 17, 2026 (Economy $25; Standard $45; $10 handling). <a href="https://s3.amazonaws.com/ccg-corporate-production/pdfs/services-and-fees/ngc-us-ngc-en-us.pdf?cb=20250612121824">https://s3.amazonaws.com/ccg-corporate-production/pdfs/services-and-fees/ngc-us-ngc-en-us.pdf?cb=20250612121824</a></li>
+  <li id="ref40">NGC — Revised services and fees notice, 2026 (Standard tier $45). <a href="https://www.ngccoin.com/news/article/14769/ngc-revised-services-fees-2026/">https://www.ngccoin.com/news/article/14769/ngc-revised-services-fees-2026/</a></li>
+  <li id="ref41">USA Coin Book — 1881-S Morgan dollar (retail guide; numismatic portion Feb 2026; MS-65 $289 high outlier). <a href="https://www.usacoinbook.com/coins/3214/dollars/morgan/1881-S/?displaytype=own&amp;sort=recent">https://www.usacoinbook.com/coins/3214/dollars/morgan/1881-S/?displaytype=own&amp;sort=recent</a></li>
+  <li id="ref42">Greysheet — 1881-S Morgan dollar (auction records: Stack&rsquo;s Bowers sales 2026-11-25 and rattler sale 2026-11-05; aggregator-reported). <a href="https://livetest.greysheet.com/prices/item/1881-s-morgan-silver-dollar-coin-values/gsid/7486">https://livetest.greysheet.com/prices/item/1881-s-morgan-silver-dollar-coin-values/gsid/7486</a></li>
+  <li id="ref43">eBay — 1881-S MS-65+ PCGS toned rim, sold $202.50 on 2026-06-07. <a href="https://www.ebay.com/itm/137365843482">https://www.ebay.com/itm/137365843482</a></li>
+  <li id="ref44">CoinNews — Heritage Early Holders Showcase report (Gold CAC MS-67, $19,520, 2026-06-15). <a href="https://www.coinnews.net/2026/06/18/619k-heritage-auction/">https://www.coinnews.net/2026/06/18/619k-heritage-auction/</a></li>
+  <li id="ref45">APMEX — 1881-S MS-65 PCGS rainbow toned, $7,219 asking (labeled asking; contrast only). <a href="https://www.apmex.com/product/50613/1881-s-morgan-dollar-ms-65-pcgs-very-nice-obv-rainbow-toned">https://www.apmex.com/product/50613/1881-s-morgan-dollar-ms-65-pcgs-very-nice-obv-rainbow-toned</a></li>
+  <li id="ref46">APMEX — 1881-S MS-65 PCGS auburn sunset toning, asking (contrast only). <a href="https://www.apmex.com/product/87191/1881-s-morgan-dollar-ms-65-pcgs-auburn-sunset-toning">https://www.apmex.com/product/87191/1881-s-morgan-dollar-ms-65-pcgs-auburn-sunset-toning</a></li>
+  <li id="ref47">Kitco — Silver spot, market-strand fetch ($46.16 at 2026-12-03 12:10 p.m. ET; intraday cross-check). <a href="https://www.kitco.com/charts/silver?Symbol=USD/">https://www.kitco.com/charts/silver?Symbol=USD/</a></li>
+  <li id="ref48">U.S. Mint — Morgan Silver Dollar 2023 Proof product page (modern specs: 99.9% silver, 0.859 troy oz). <a href="https://www.usmint.gov/morgan-silver-dollar-2023-proof-coin-23XF.html?cgid=shop-all-precious-metal-coins">https://www.usmint.gov/morgan-silver-dollar-2023-proof-coin-23XF.html?cgid=shop-all-precious-metal-coins</a></li>
+  <li id="ref49">MintLens — Morgan dollar value guide (secondary; NGC 1881-S check dated 2026-11-29, entry updated 2026-11-28). <a href="https://www.mintlensapp.com/blog/morgan-dollar-value">https://www.mintlensapp.com/blog/morgan-dollar-value</a></li>
+  <li id="ref50">Bullion Standard — Coin grading cost summary (secondary; schedules as posted 2026-10-09; memberships, turnaround, &ldquo;Genuine&rdquo; fee). <a href="https://www.bullionstandard.com/knowledge-center/coin-guide/coin-grading-cost">https://www.bullionstandard.com/knowledge-center/coin-guide/coin-grading-cost</a></li>
+  <li id="ref51">MV Coin Shop — How much does it cost to grade a coin? (secondary; PCGS 2026 schedule, Economy $24). <a href="https://mvcoinshop.com/how-much-does-it-cost-to-grade-a-coin/">https://mvcoinshop.com/how-much-does-it-cost-to-grade-a-coin/</a></li>
+  <li id="ref52">SellersFees — NGC fees summary (secondary; checked 2026-11-23; turnaround estimates). <a href="https://sellersfees.com/ngc-fees/">https://sellersfees.com/ngc-fees/</a></li>
+</ol>
+<h3>Print sources</h3>
+<ul class="printrefs">
+  <li id="pref1"><span class="ptag">PRINT</span> Yeoman, R. S. <em>A Guide Book of United States Coins</em> (the Red Book) — the standard print reference for U.S. coin specifications, mintages, and retail guide values. Print source; no URL.</li>
+</ul>
+</section>
+
+<div class="next-chapter">
+  <p><strong>Keep exploring.</strong> Return to the <a href="../how-ai-broke-through/">series home</a>, or revisit <a href="../chapter-7-what-ai-has-built/">Chapter 7: What AI Has Built</a> — the catalogue this page joins as a live exhibit, and the closing argument the cabinet now tests coin by coin.</p>
+</div>
+<footer>
+  <p>The Coin Cabinet is a companion exhibit to <em>How AI Broke Through</em>. Sources verified 2026-12-03; every figure traces to the research strands cited above. Photo grades are estimates, values are dated ranges, and melt is a floor — see the <a href="#standards">honesty contract</a>. Knowledge is the map; the build is the territory.</p>
+</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var TROY_G = 31.1034768;
+  function money(v){ return "$" + v.toFixed(2); }
+  function money0(v){ return "$" + v.toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2}); }
+
+  /* ---- Melt calculator ---- */
+  var MELT_COINS = {
+    "quarter":        {label:"Washington silver quarter", asw:0.18084, face:0.25},
+    "morgan-historic":{label:"Morgan dollar 1878–1921", asw:0.7734, face:1},
+    "morgan-modern":  {label:"Morgan dollar 2021+", asw:0.859, face:1}
+  };
+  function meltCalc(coinKey, spot, weightG, fineness){
+    var asw, face = null, label;
+    if(coinKey === "custom"){
+      asw = (weightG * fineness) / TROY_G;
+      label = "Custom coin";
+    } else {
+      asw = MELT_COINS[coinKey].asw;
+      face = MELT_COINS[coinKey].face;
+      label = MELT_COINS[coinKey].label;
+    }
+    var melt = asw * spot;
+    return {label:label, asw:asw, face:face, melt:melt,
+            faceMultiple: (face ? melt/face : null),
+            sensitivity: asw};
+  }
+  var meltCoin = document.getElementById("melt-coin");
+  var meltCoinOut = document.getElementById("melt-coin-out");
+  var meltWeight = document.getElementById("melt-weight");
+  var meltFineness = document.getElementById("melt-fineness");
+  var meltSpot = document.getElementById("melt-spot");
+  var meltSpotNum = document.getElementById("melt-spot-num");
+  var meltSpotOut = document.getElementById("melt-spot-out");
+  var meltValue = document.getElementById("melt-value");
+  var meltCap = document.getElementById("melt-cap");
+  var meltOut = document.getElementById("melt-out");
+  function renderMelt(){
+    var spot = parseFloat(meltSpot.value);
+    if(!isFinite(spot)) spot = 46.29;
+    var w = parseFloat(meltWeight.value); if(!isFinite(w)) w = 0;
+    var f = parseFloat(meltFineness.value); if(!isFinite(f)) f = 0;
+    var r = meltCalc(meltCoin.value, spot, w, f);
+    meltCoinOut.textContent = r.label;
+    meltSpotOut.textContent = money(spot);
+    if(document.activeElement !== meltSpotNum) meltSpotNum.value = spot.toFixed(2);
+    meltValue.textContent = money(r.melt);
+    meltCap.textContent = "melt value at " + money(spot) + "/oz";
+    var lines = [];
+    lines.push("ASW " + r.asw.toFixed(5) + " oz × " + money(spot) + " = " + money(r.melt));
+    if(r.faceMultiple !== null){
+      lines.push("×face multiple: " + r.faceMultiple.toFixed(1) + "× (" + money(r.melt) + " ÷ " + money(r.face) + " face)");
+    } else {
+      lines.push("×face multiple: — (custom coin; face value not specified)");
+    }
+    lines.push("Sensitivity: +$1 spot → +" + money(r.sensitivity) + " for this coin");
+    if(meltCoin.value === "custom"){
+      lines.push("Custom ASW: " + w.toFixed(2) + " g × " + f.toFixed(3) + " ÷ 31.1034768 = " + r.asw.toFixed(5) + " oz");
+    }
+    meltOut.textContent = lines.join("\n");
+  }
+  function syncCustom(){
+    var custom = meltCoin.value === "custom";
+    meltWeight.disabled = !custom;
+    meltFineness.disabled = !custom;
+  }
+  meltCoin.addEventListener("change", function(){ syncCustom(); renderMelt(); });
+  meltWeight.addEventListener("input", renderMelt);
+  meltFineness.addEventListener("input", renderMelt);
+  meltSpot.addEventListener("input", renderMelt);
+  meltSpotNum.addEventListener("input", function(){
+    var v = parseFloat(meltSpotNum.value);
+    if(isFinite(v)){ meltSpot.value = Math.min(130, Math.max(20, v)); renderMelt(); }
+  });
+  syncCustom(); renderMelt();
+
+  /* ---- Grade-value explorer ---- */
+  var GRADES = [
+    {g:"VG-8",  pcgs:90,   ngc:42.50},
+    {g:"F-12",  pcgs:92,   ngc:44},
+    {g:"VF-20", pcgs:92,   ngc:45},
+    {g:"XF-40", pcgs:92,   ngc:47.50},
+    {g:"AU-58", pcgs:90,   ngc:60},
+    {g:"MS-60", pcgs:95,   ngc:100},
+    {g:"MS-63", pcgs:110,  ngc:130},
+    {g:"MS-64", pcgs:125,  ngc:150},
+    {g:"MS-65", pcgs:185,  ngc:215},
+    {g:"MS-66", pcgs:400,  ngc:350},
+    {g:"MS-67", pcgs:1050, ngc:1250},
+    {g:"MS-68", pcgs:5500, ngc:4250}
+  ];
+  var VF = GRADES[2];
+  var MELT_FLOOR = 35.80;
+  function gradeCalc(i){
+    var d = GRADES[i];
+    return {grade:d.g, pcgs:d.pcgs, ngc:d.ngc,
+            lo:Math.min(d.pcgs,d.ngc), hi:Math.max(d.pcgs,d.ngc),
+            ratioPcgs:d.pcgs/VF.pcgs, ratioNgc:d.ngc/VF.ngc,
+            premPcgs:d.pcgs-MELT_FLOOR, premNgc:d.ngc-MELT_FLOOR};
+  }
+  function fmtGuide(v){ return "$" + v.toLocaleString("en-US",{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2}); }
+  function barPct(v){
+    var lo = Math.log(35), hi = Math.log(5500);
+    var p = (Math.log(v)-lo)/(hi-lo)*100;
+    return Math.max(2, Math.min(100, p));
+  }
+  var gradeSlider = document.getElementById("grade-slider");
+  var gradeOut = document.getElementById("grade-out");
+  var gradeResult = document.getElementById("grade-result");
+  var barPcgs = document.getElementById("bar-pcgs");
+  var barNgc = document.getElementById("bar-ngc");
+  var barPcgsVal = document.getElementById("bar-pcgs-val");
+  var barNgcVal = document.getElementById("bar-ngc-val");
+  var gradePrev = document.getElementById("grade-prev");
+  var gradeNext = document.getElementById("grade-next");
+  function renderGrade(){
+    var i = parseInt(gradeSlider.value, 10);
+    var r = gradeCalc(i);
+    gradeOut.textContent = r.grade;
+    barPcgs.style.width = barPct(r.pcgs) + "%";
+    barNgc.style.width = barPct(r.ngc) + "%";
+    barPcgsVal.textContent = fmtGuide(r.pcgs);
+    barNgcVal.textContent = fmtGuide(r.ngc);
+    gradePrev.disabled = i <= 0;
+    gradeNext.disabled = i >= GRADES.length-1;
+    var lines = [];
+    lines.push("Grade " + r.grade);
+    lines.push("PCGS guide " + fmtGuide(r.pcgs) + " (updated 2026-12-03) · NGC guide " + fmtGuide(r.ngc) + " (capture ~2026-11-26/28)");
+    lines.push("Guide range " + fmtGuide(r.lo) + "–" + fmtGuide(r.hi));
+    lines.push("Ratio vs VF-20: PCGS " + r.ratioPcgs.toFixed(1) + "× · NGC " + r.ratioNgc.toFixed(1) + "×");
+    lines.push("Premium over $35.80 melt floor: PCGS +" + money(r.premPcgs) + " · NGC +" + money(r.premNgc));
+    gradeResult.textContent = lines.join("\n");
+  }
+  gradeSlider.addEventListener("input", renderGrade);
+  gradePrev.addEventListener("click", function(){ gradeSlider.value = Math.max(0, parseInt(gradeSlider.value,10)-1); renderGrade(); });
+  gradeNext.addEventListener("click", function(){ gradeSlider.value = Math.min(GRADES.length-1, parseInt(gradeSlider.value,10)+1); renderGrade(); });
+  renderGrade();
+
+  /* Exposed for audit harnesses (Node extraction reads the same literals above). */
+  window.__coinCabinet = {meltCalc:meltCalc, gradeCalc:gradeCalc, GRADES:GRADES, MELT_COINS:MELT_COINS};
+})();
+</script>
+</body>
+</html>
