@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Decision-Making Samples: The Old Techniques, Run by Hand</title>
+<meta name="description" content="Companion to Chapter 1 of How AI Broke Through: run a decision table checker, an ID3 tree builder, an expected-value rollback, MYCIN certainty-factor rules, and an AHP ranking — the old decision-making techniques, by hand, with exact numbers.">
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --surface2:#f4efe4;
+    --ink:#1d1a15; --muted:#655d4f; --faint:#8a8172;
+    --line:#e2dac8; --line-strong:#cbbfa3;
+    --accent:#8a5410; --accent-ink:#6f420b; --accent-soft:#f3e8d2;
+    --good:#1e6b3a; --good-bg:#e6f2e9;
+    --bad:#9b2c2c; --bad-bg:#f9e8e8;
+    --warn:#7a5a00; --warn-bg:#f7eed3;
+    --code-bg:#211d18; --code-ink:#f2ead6;
+    --shadow:0 1px 3px rgba(30,25,15,.07),0 8px 28px rgba(30,25,15,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110; --surface:#1e1b18; --surface2:#26221d;
+      --ink:#ece6d8; --muted:#b3a996; --faint:#8d8474;
+      --line:#38322a; --line-strong:#524a3c;
+      --accent:#e3a44e; --accent-ink:#eec27e; --accent-soft:#2f2716;
+      --good:#6fce8d; --good-bg:#1c2f22;
+      --bad:#e88a8a; --bad-bg:#331e1e;
+      --warn:#e0c06a; --warn-bg:#2f2a16;
+      --code-bg:#0c0b09; --code-ink:#f2ead6;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  a:hover{text-decoration-thickness:2px}
+  sup a{text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700}
+  button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;cursor:pointer}
+  .wrap{max-width:800px;margin:0 auto;padding:28px 20px 72px}
+  /* header */
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  header.chapter{padding-bottom:20px;border-bottom:3px double var(--accent);margin-bottom:8px}
+  h1{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:18.5px;line-height:1.5;margin:0}
+  .chapter-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+  .chip strong{color:var(--ink)}
+  /* toc */
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0 8px;box-shadow:var(--shadow)}
+  .toc h2{border:0;margin:0 0 10px;padding:0;font-size:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{margin:0;padding-left:22px;font-size:15.5px;columns:2;column-gap:32px}
+  .toc li{margin-bottom:5px;break-inside:avoid}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:560px){.toc ol{columns:1}}
+  /* headings */
+  h2{font-size:26px;line-height:1.25;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+  h3{font-size:20.5px;margin:30px 0 8px;line-height:1.3}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 15px;padding-left:26px}
+  li{margin-bottom:6px}
+  strong{font-weight:700}
+  blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+  blockquote p{margin:0}
+  .small{font-size:14.5px;color:var(--muted)}
+  /* callouts */
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:15px 18px;margin:20px 0}
+  .callout .label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)} .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)} .callout.honest .label{color:var(--warn)}
+  .callout.good{border-left-color:var(--good)} .callout.good .label{color:var(--good)}
+  .callout.wall{border-left-color:var(--bad);background:var(--bad-bg)} .callout.wall .label{color:var(--bad)}
+  /* figures */
+  .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .figure-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .figure-card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.15}
+  .figure-card .cap{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+  /* math + code */
+  .math{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 16px;margin:15px 0;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:15px 17px;margin:15px 0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+  pre.code code{background:none;padding:0;font-size:inherit;color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.87em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  /* tables */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:15px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .scroll table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+  .scroll th,.scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .scroll th{background:var(--surface2);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll tr:last-child td{border-bottom:0}
+  /* diagrams — the SVGs carry fixed print colors, so in dark mode the plate stays paper-light */
+  figure.diagram{margin:22px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  figure.diagram svg{width:100%;height:auto;display:block}
+  figcaption{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.55}
+  @media (prefers-color-scheme: dark){
+    figure.diagram{background:#f6f1e6}
+    figure.diagram figcaption{color:#5b564d}
+  }
+  /* timeline */
+  .timeline{border-left:3px solid var(--accent);margin:20px 0 20px 6px;padding-left:22px}
+  .timeline p{margin:0 0 11px}
+  .timeline .yr{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.04em}
+  /* triad */
+  .triad{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+  .triad .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px}
+  .triad .box b{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  /* playground */
+  .play{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .play h3{margin-top:0}
+  .play .hint{font-size:15px;color:var(--muted)}
+  .ctl{margin:14px 0}
+  .ctl label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .ctl label output{font-variant-numeric:tabular-nums;color:var(--accent-ink);font-weight:700}
+  .ctl input[type="range"]{width:100%;min-height:36px;accent-color:var(--accent);cursor:pointer}
+  .play-out{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-top:14px}
+  .fan-result{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .fan-result .big{font-size:40px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+  .fan-result .cap{font-size:14.5px;color:var(--muted)}
+  .play svg{width:100%;height:auto;display:block;margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+  /* refs */
+  .refs-note{background:var(--accent-soft);border-radius:8px;padding:13px 17px;font-size:15px;margin:12px 0 18px;line-height:1.6}
+  ol.refs{font-size:14.5px;padding-left:24px}
+  ol.refs li{margin-bottom:9px;overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px;padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;white-space:nowrap}
+  .next-chapter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;margin-top:38px;box-shadow:var(--shadow)}
+  footer{margin-top:46px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+  @media(max-width:480px){
+    body{font-size:16.5px}
+    .wrap{padding:20px 15px 60px}
+    h1{font-size:29px} h2{font-size:23px}
+    .math{font-size:12px} pre.code{font-size:12px}
+    figure.diagram{padding:11px}
+    .play{padding:15px}
+    .fan-result .big{font-size:32px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  /* --- page-specific additions (Decision-Making Samples) --- */
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .btn{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;background:var(--surface2);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;min-height:44px}
+  .btn:hover{border-color:var(--accent)}
+  .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#1d1a15}}
+  .badge{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.05em;border-radius:4px;padding:2px 7px;white-space:nowrap}
+  .badge.pass{background:var(--good-bg);color:var(--good)}
+  .badge.fail{background:var(--bad-bg);color:var(--bad)}
+  .badge.warnb{background:var(--warn-bg);color:var(--warn)}
+  .dt-controls{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
+  .dt-controls table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+  .dt-controls th,.dt-controls td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .dt-controls th{background:var(--surface);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .dt-controls select,.dt-controls input[type="number"]{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;min-height:40px;padding:4px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)}
+  .dt-controls input[type="number"]{width:90px}
+  .dt-controls .rm{min-height:40px;padding:4px 10px}
+  .tree-list,.tree-list ul{list-style:none;padding-left:22px;margin:8px 0}
+  .tree-list{padding-left:0}
+  .tree-list li{margin:6px 0}
+  .tnode{display:inline-block;background:var(--surface2);border:1px solid var(--line-strong);border-radius:8px;padding:7px 11px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}
+  .tnode.leaf{background:var(--good-bg);border-color:var(--good)}
+  .tnode.impure{background:var(--warn-bg);border-color:var(--warn)}
+  .tnode .rows{color:var(--muted);font-size:12.5px;display:block}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;margin:8px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+  .bar-track{background:var(--surface2);border:1px solid var(--line);border-radius:6px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent);min-width:0}
+  .bar-fill.win{background:var(--good)}
+  .bar-val{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .mini{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+  .mini h4{margin:0 0 8px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .mini p:last-child{margin-bottom:0}
+  .matrix-block{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0;background:var(--surface2)}
+  .matrix-block h4{margin:0 0 4px;font-size:16px}
+  .matrix-block .mres{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.65;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+  .win-cell{background:var(--good-bg);font-weight:700}
+  .ctl label{flex-wrap:wrap}
+  .ctl label output{overflow-wrap:anywhere}
+  @media (prefers-color-scheme: dark){ .play svg{background:#f6f1e6} }
+  .exbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0}
+  .exbox h3{margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="chapter">
+  <p class="series">How AI Broke Through · A learning project</p>
+  <h1>Decision-Making Samples: The Old Techniques, Run by Hand</h1>
+  <p class="subtitle">Chapter 1 told the story of decision trees and decision support. This companion page hands you the machinery: check a decision table for gaps, grow an ID3 tree split by split, roll back an expected-value tree, fire MYCIN rules at a loan, and rank laptops with AHP — every number exact, every widget live.</p>
+  <div class="chapter-meta">
+    <span class="chip">Companion to: <strong>Chapter 1 (§2 MYCIN · §5 trees &amp; DSS)</strong></span>
+    <span class="chip">You&rsquo;ll run: <strong>a decision table · an ID3 tree · an EV rollback · MYCIN rules · an AHP ranking</strong></span>
+    <span class="chip">Prerequisite: <strong>Chapter 1 §2/§5 helpful, not required</strong></span>
+  </div>
+</header>
+<nav class="toc" aria-label="Page contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#intro">Introduction: from story to machinery</a></li>
+    <li><a href="#s1">§1 Decision tables: rules you can check</a></li>
+    <li><a href="#s2">§2 Decision trees that learn: ID3 by hand</a></li>
+    <li><a href="#s3">§3 Decision trees that decide: expected value</a></li>
+    <li><a href="#s4">§4 Rule-based decision support: MYCIN certainty factors</a></li>
+    <li><a href="#s5">§5 AHP: pairwise judgments into weights</a></li>
+    <li><a href="#s6">§6 Where they live now</a></li>
+    <li><a href="#exercises">Exercises</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<section id="intro">
+<h2><span class="era">Companion · Start here</span>Introduction: from story to machinery</h2>
+<p><a href="../chapter-1-the-ai-you-learned-and-the-wall/#s5">Chapter 1 §5</a> told you what decision-making software was: trees that induced rules from examples instead of interviewing experts, and decision support systems that put data, models, and a screen in front of a manager. <a href="../chapter-1-the-ai-you-learned-and-the-wall/#s2">Chapter 1 §2</a> gave you MYCIN&rsquo;s certainty-factor arithmetic. This page is the other half of the project motto — <em>Knowledge is the map; the build is the territory</em>. Here you run the techniques themselves, at developer depth, with the checking discipline each one invented still attached: completeness and consistency for tables, information gain for trees, rollback for expected value, the 0.2 cliff for MYCIN rules, the consistency ratio for AHP.</p>
+<p>Five widgets, five techniques. Each starts from a small worked sample whose arithmetic is printed in full before you touch a slider, so the widget is a check on the page as much as the page is a check on you. Break things on purpose: delete a rule and watch the checker name the uncovered case; split the fishing tree on the wrong attribute first and count the extra leaves; drag the rain probability across the flip point; sit a loan fact exactly on MYCIN&rsquo;s cliff; make AHP judgments chase their own tail and watch the consistency ratio fail them. The exercises at the end turn three of those moves into homework.</p>
+<div class="callout">
+  <p class="label">Two different things are both called &ldquo;decision tree&rdquo;</p>
+  <p>This page uses the phrase in both of its historical senses, and keeps them apart on purpose. In §2 a <strong>learning tree</strong> is induced from data: an algorithm chooses each split to maximise information gain (Hunt, Quinlan, CART). In §3 a <strong>management decision tree</strong> is drawn by an analyst: squares are choices, circles are chance events, and the tree is solved by folding expected values back from the leaves (Raiffa, Magee, Howard). The two lineages share a diagram shape and, in mirror image, some entropy mathematics — §1 shows where they touch — but they answer different questions: <em>what pattern is in these examples?</em> versus <em>what should I do under this uncertainty?</em> §3 opens with the full disambiguation.</p>
+</div>
+<p class="small">How to read the numbers: entropies and gains are in bits, shown to four decimals; money is exact to the cent where cents matter; certainty factors and AHP weights to four decimals. Historical claims carry bracketed references; print sources are marked. Where the record is lore rather than audit, the page says so in place.</p>
+</section>
+
+<section id="s1">
+<h2><span class="era">1957 – today · Tabular rules</span>§1 Decision tables: rules you can check</h2>
+<p>A decision table is business logic written as a grid. Conditions go down the side, rules run across (or, in the transposed layout this page uses, each rule is a row), and every rule says: <em>when these condition entries hold, take these actions</em>. A rule&rsquo;s condition entries are <code>Y</code> (test true), <code>N</code> (test false), or a dash — &ldquo;don&rsquo;t care&rdquo; — meaning the rule covers every value of that condition.<sup><a href="#ref4">[4]</a></sup><sup><a href="#ref7">[7]</a></sup> A rule with <em>k</em> dashes over Boolean conditions therefore covers 2<sup><em>k</em></sup> concrete cases at once. Tables whose entries are only Y/N/dash are <strong>limited-entry</strong>; tables that put values — ranges, value sets — in the condition entries are <strong>extended-entry</strong>; a table mixing both is <strong>mixed-entry</strong>.<sup><a href="#ref1">[1]</a></sup><sup><a href="#ref8">[8]</a></sup> The 1965 DETAB/65 preprocessor accepted all three forms and internally transformed extended- and mixed-entry tables into limited-entry tables before conversion — an early, concrete instance of desugaring a richer notation into a Boolean core.<sup><a href="#ref4">[4]</a></sup></p>
+<p>Why a table, in period terms? Because nested conditionals in flowcharts and prose hide their own gaps. Vanthienen&rsquo;s history puts it plainly: the table was &ldquo;introduced as a structured alternative to classical flowcharting&rdquo; to solve &ldquo;the spaghetti structure of complex conditionals by grouping related conditions in a table, where each column (or row) corresponds to a different situation, thereby allowing easy checking for the three C&rsquo;s: completeness, consistency, and correctness.&rdquo;<sup><a href="#ref1">[1]</a></sup> That checking discipline is the whole point of this section — and of the widget below.</p>
+
+<h3>Origins and standardisation, honestly labelled</h3>
+<p>Decision tables were first reported in 1957, in data-processing and programming practice.<sup><a href="#ref1">[1]</a></sup> The standard origin story credits General Electric, the Sutherland Corporation, and the USAF with defining in four weeks (1958) a complex file-maintenance problem that had resisted more than six man-years of flowchart and narrative effort.<sup><a href="#ref1">[1]</a></sup><sup><a href="#ref2">[2]</a></sup> Treat that as lore, not audit: the history itself frames it as &ldquo;the story goes,&rdquo; and the figures descend through a single lineage.<sup><a href="#ref1">[1]</a></sup> A second GE thread is documented archivally: starting in late 1957, Burt Grad&rsquo;s Integrated Systems Project at GE&rsquo;s Ft. Wayne 39 Frame Motor plant developed decision tables as a method of documenting cause/effect logic, and the Computer Usage Company wrote TABSOL to interpret and run them.<sup><a href="#ref3">[3]</a></sup> Whether Grad&rsquo;s project and the Sutherland file-maintenance episode are the same event or two parallel GE efforts is not established by the sources read for this page, so they are presented as two threads in the same 1957–58 window. (Detroit Edison is sometimes credited in secondary retellings; no source read for this page supports that credit, so it is not given here.)</p>
+<p>Standardisation came in layers, and the layers must not be merged. CODASYL&rsquo;s Systems Group issued <em>DETAB-X, Preliminary Specifications for a Decision Table Structured Language</em> in September 1962.<sup><a href="#ref4">[4]</a></sup> Its runnable descendant, DETAB/65 (1965), was a COBOL preprocessor — itself written in COBOL-61 — that converted tables into COBOL, accepted limited-, extended-, and mixed-entry tables, and required every table to contain an ELSE-RULE.<sup><a href="#ref4">[4]</a></sup><sup><a href="#ref5">[5]</a></sup> The first formal national standard was Canada&rsquo;s CSA Z243.1-1970, obtainable in the United States through ANSI — ANSI was a distribution channel, not the issuing body.<sup><a href="#ref1">[1]</a></sup><sup><a href="#ref2">[2]</a></sup> Germany&rsquo;s DIN 66241 followed, edition 1979-01 in DIN&rsquo;s own catalogue.<sup><a href="#ref6">[6]</a></sup> The comprehensive appraisal came last: CODASYL&rsquo;s <em>A Modern Appraisal of Decision Tables</em> (1982), which defined syntax, semantics, and pragmatics — including single-hit, first-hit, and multiple-hit tables — with an annotated bibliography of 545 publications.<sup><a href="#ref1">[1]</a></sup> The standard book-length treatment remains Pollack, Hicks &amp; Harrison (1971).<sup><a href="#pref1">[P1]</a></sup><sup><a href="#ref11">[11]</a></sup></p>
+
+<h3>The three checks</h3>
+<p>Expand every rule first: each dash doubles (for Boolean conditions) the combinations that rule covers. Then three properties decide whether the table is safe to compile:</p>
+<ul>
+  <li><strong>Completeness</strong> — every feasible combination of condition values is covered at least once. Zero matches means the table has nothing to say about a real case.<sup><a href="#ref7">[7]</a></sup></li>
+  <li><strong>Consistency</strong> — no combination is matched by two rules prescribing different actions. Overlap with different actions is a contradiction.<sup><a href="#ref7">[7]</a></sup></li>
+  <li><strong>Redundancy</strong> — no combination is matched by two rules prescribing the same actions. Overlap with identical actions is logically harmless and a maintenance hazard: edit one copy later and you have manufactured a contradiction.<sup><a href="#ref7">[7]</a></sup></li>
+</ul>
+<p>Period sources phrase the triad as completeness, consistency, and <em>correctness</em>, with redundancy and contradiction as the two failure modes of overlap.<sup><a href="#ref1">[1]</a></sup> The modern taught form above and the 1965 primary definitions are the same checks sixty years apart. DETAB/65 defined redundancy as two or more rules with no Y,N pair separating them in any row and identical actions; contradiction as the same overlap with non-identical actions; and incompleteness as fewer than 2<sup><em>n</em></sup> non-redundant rules for <em>n</em> conditions — with the ELSE-RULE silently catching whatever was unspecified.<sup><a href="#ref4">[4]</a></sup> A strict <strong>single-hit</strong> table satisfies all three checks by construction (exactly one match per case). A <strong>first-hit</strong> table deliberately allows overlap and lets rule order decide; the checks then apply to the effective, post-ordering rules.<sup><a href="#ref1">[1]</a></sup><sup><a href="#ref8">[8]</a></sup> The widget below implements single-hit semantics and names every offending combination.</p>
+
+<h3>Compilation: the table is a specification, the code chooses an order</h3>
+<p>Converting a table to a program means generating an efficient execution tree: pick a condition to test first, split the table into the subtable where it holds and the subtable where it fails, and recurse until each leaf is a rule (or the ELSE-RULE).<sup><a href="#ref9">[9]</a></sup> S. L. Pollack&rsquo;s algorithm (RAND RM-4020-PR, 1964; <em>Communications of the ACM</em>, 1965) is the canonical procedure, with selection rules aimed at minimising storage or expected execution time — heuristics Pollack himself offered without an optimality proof, and for which counterexamples were later produced.<sup><a href="#ref9">[9]</a></sup><sup><a href="#ref10">[10]</a></sup> The rival strategy was rule-mask matching: evaluate the conditions into a mask and match it against rule masks, the ancestor of pattern-matching interpreters.<sup><a href="#ref9">[9]</a></sup> DETAB/65&rsquo;s generator emitted simple COBOL conditional statements of the form <code>IF Cn GO TO DXN ELSE GO TO EL001</code> — IF…GO TO test cascades with generated labels, one COBOL Section per table, fed to the ordinary COBOL compiler.<sup><a href="#ref4">[4]</a></sup><sup><a href="#ref5">[5]</a></sup> &ldquo;Decision tables compiled to nested IFs&rdquo; is correct in substance for the era, with the period nuance that COBOL-61 output used label cascades rather than modern block-structured nesting.</p>
+<p>The developer point survives every notation change: the table is order-free and declarative; only the generated code has a test order, and the compiler may optimise that order using test costs and case frequencies.<sup><a href="#ref1">[1]</a></sup> One intellectual bridge is worth naming as interpretation, not lineage: Shwayder&rsquo;s 1971 modification of Pollack&rsquo;s algorithm chose tests by an entropy criterion — maximise information per comparison — which is the same mathematics ID3 (§2) later used in the opposite direction. Pollack and Shwayder asked, <em>given the rules, what is the cheapest order to test them?</em> Quinlan asked, <em>given the examples, which test is most informative?</em><sup><a href="#ref9">[9]</a></sup></p>
+
+<h3>The sample: a postage table with two holes in it</h3>
+<p>Three Boolean conditions price a parcel: <strong>W</strong> — weight ≤ 2 kg; <strong>M</strong> — member; <strong>E</strong> — express. As first written, the table has four rules:</p>
+<div class="scroll"><table>
+<tr><th>Rule</th><th>W (≤2 kg)</th><th>M (member)</th><th>E (express)</th><th>Charge</th></tr>
+<tr><td>R1</td><td>Y</td><td>Y</td><td>–</td><td>$0</td></tr>
+<tr><td>R2</td><td>Y</td><td>N</td><td>–</td><td>$4</td></tr>
+<tr><td>R3</td><td>N</td><td>Y</td><td>Y</td><td>$9</td></tr>
+<tr><td>R4</td><td>N</td><td>N</td><td>N</td><td>$12</td></tr>
+</table></div>
+<p>Three conditions give 2<sup>3</sup> = 8 combinations. Expand the dashes: R1 covers (Y,Y,Y) and (Y,Y,N); R2 covers (Y,N,Y) and (Y,N,N); R3 covers (N,Y,Y); R4 covers (N,N,N). That is 6 of 8. Two combinations match no rule: <strong>(N,Y,N)</strong> — heavy, member, standard — and <strong>(N,N,Y)</strong> — heavy, non-member, express. In DETAB/65 those two cases would have fallen silently into the ELSE-RULE, &ldquo;generally considered the error exit.&rdquo;<sup><a href="#ref4">[4]</a></sup> A modern checker should refuse the silence and name them. The completed table used by the presets adds (N,Y,N) → $7 and (N,N,Y) → $15: heavy costs more than light, express adds, membership discounts, and light parcels keep ignoring express exactly as the original dashes said. Exercise 1 asks you to defend a different completion.</p>
+
+<div class="play" id="play-dt">
+  <h3>Try it: the decision-table checker</h3>
+  <p class="hint">Edit any condition (Y / N / –) or charge, add or remove rules, and watch the three checks and the compiled nested IFs update live. Start from a preset: the table as first written has two gaps; the completed table passes; the broken table contradicts itself on (Y,Y,Y); the redundant table covers (Y,Y,Y) twice at $0. The compiler below tests W, then M, then E, and prunes any branch whose outcome is already uniform — a simple Pollack-style recursion. Gaps compile to <code>UNDEFINED</code>; contradictions compile to <code>CONFLICT</code>. Neither is shippable.</p>
+  <div class="btnrow" role="group" aria-label="Decision table presets">
+    <button type="button" class="btn" id="dt-p-first">The table as first written (4 rules)</button>
+    <button type="button" class="btn" id="dt-p-complete">Completed table (6 rules)</button>
+    <button type="button" class="btn" id="dt-p-broken">Broken table (+ contradiction)</button>
+    <button type="button" class="btn" id="dt-p-redundant">Redundant table (+ duplicate cover)</button>
+    <button type="button" class="btn" id="dt-add">Add a rule</button>
+  </div>
+  <div class="dt-controls" id="dt-rows" aria-label="Editable decision table rules"></div>
+  <div class="play-out" id="dt-checks" aria-live="polite"></div>
+  <p class="small" style="margin-top:14px">Compiled form for the current table (nested IFs; test order W → M → E):</p>
+  <pre class="code"><code id="dt-compiled"></code></pre>
+</div>
+<script>
+(function(){
+  var CONDS = ['W','M','E'];
+  var COND_LABEL = {W:'weight <= 2kg', M:'member', E:'express'};
+  var COMBOS = [];
+  ['Y','N'].forEach(function(w){ ['Y','N'].forEach(function(m){ ['Y','N'].forEach(function(e){ COMBOS.push([w,m,e]); }); }); });
+  function comboName(c){ return '(' + c.join(',') + ')'; }
+  function comboWords(c){
+    return (c[0]==='Y'?'light (≤2 kg)':'heavy (>2 kg)') + ', ' + (c[1]==='Y'?'member':'non-member') + ', ' + (c[2]==='Y'?'express':'standard');
+  }
+  function matches(rule, combo){
+    for(var i=0;i<3;i++){ if(rule.conds[i] !== '-' && rule.conds[i] !== combo[i]) return false; }
+    return true;
+  }
+  function fmtMoney(x){
+    if(Math.round(x) === x) return '$' + x;
+    return '$' + x.toFixed(2);
+  }
+  function check(rules){
+    var coverage = COMBOS.map(function(combo){
+      var hits = [];
+      rules.forEach(function(r, idx){ if(matches(r, combo)) hits.push(idx); });
+      return {combo: combo, hits: hits};
+    });
+    var uncovered = [], conflicts = [], multiply = [];
+    coverage.forEach(function(cv){
+      if(cv.hits.length === 0) uncovered.push(cv.combo);
+      var charges = [];
+      cv.hits.forEach(function(idx){ if(charges.indexOf(rules[idx].charge) === -1) charges.push(rules[idx].charge); });
+      if(charges.length > 1) conflicts.push({combo: cv.combo, hits: cv.hits.slice(), charges: charges});
+      else if(cv.hits.length > 1) multiply.push({combo: cv.combo, hits: cv.hits.slice(), charge: charges[0]});
+    });
+    var redundantRules = [];
+    rules.forEach(function(r, idx){
+      var covered = COMBOS.filter(function(c){ return matches(r, c); });
+      if(covered.length === 0) return;
+      var subsumed = covered.every(function(c){
+        return rules.some(function(r2, j){ return j !== idx && r2.charge === r.charge && matches(r2, c); });
+      });
+      if(subsumed) redundantRules.push(idx);
+    });
+    return {coverage: coverage, uncovered: uncovered, conflicts: conflicts, multiply: multiply, redundantRules: redundantRules,
+            complete: uncovered.length === 0, consistent: conflicts.length === 0, nonRedundant: redundantRules.length === 0 && multiply.length === 0};
+  }
+  function outcomeOf(rules, combo){
+    var hits = [];
+    rules.forEach(function(r, idx){ if(matches(r, combo)) hits.push(idx); });
+    if(hits.length === 0) return {kind:'gap'};
+    var charges = [];
+    hits.forEach(function(idx){ if(charges.indexOf(rules[idx].charge) === -1) charges.push(rules[idx].charge); });
+    if(charges.length > 1) return {kind:'conflict', charges: charges, hits: hits};
+    return {kind:'charge', charge: charges[0], hits: hits};
+  }
+  function compile(rules){
+    function leafLine(o){
+      if(o.kind === 'gap') return 'charge = UNDEFINED  // no rule matches — gap';
+      if(o.kind === 'conflict') return 'charge = CONFLICT (' + o.charges.map(fmtMoney).join(' vs ') + ' — rules ' + o.hits.map(function(h){return 'R'+(h+1);}).join(', ') + ')';
+      return 'charge = ' + fmtMoney(o.charge);
+    }
+    function gen(combos, depth, indent){
+      var outs = combos.map(function(c){ return outcomeOf(rules, c); });
+      var first = outs[0];
+      var uniform = outs.every(function(o){
+        if(o.kind !== first.kind) return false;
+        if(o.kind === 'charge') return o.charge === first.charge;
+        if(o.kind === 'gap') return true;
+        return o.charges.join('/') === first.charges.join('/');
+      });
+      if(uniform || depth >= 3){
+        if(uniform) return indent + leafLine(first);
+        return combos.map(function(c){ return indent + '// ' + comboName(c) + '\n' + indent + leafLine(outcomeOf(rules, c)); }).join('\n');
+      }
+      var cond = CONDS[depth];
+      var yes = combos.filter(function(c){ return c[depth] === 'Y'; });
+      var no = combos.filter(function(c){ return c[depth] === 'N'; });
+      var s = indent + 'IF ' + COND_LABEL[cond] + ' THEN\n';
+      s += gen(yes, depth+1, indent + '  ') + '\n';
+      s += indent + 'ELSE\n';
+      s += gen(no, depth+1, indent + '  ') + '\n';
+      s += indent + 'END IF';
+      return s;
+    }
+    return gen(COMBOS, 0, '');
+  }
+  var PRESETS = {
+    first: [
+      {conds:['Y','Y','-'], charge:0}, {conds:['Y','N','-'], charge:4},
+      {conds:['N','Y','Y'], charge:9}, {conds:['N','N','N'], charge:12}
+    ],
+    complete: [
+      {conds:['Y','Y','-'], charge:0}, {conds:['Y','N','-'], charge:4},
+      {conds:['N','Y','Y'], charge:9}, {conds:['N','N','N'], charge:12},
+      {conds:['N','Y','N'], charge:7}, {conds:['N','N','Y'], charge:15}
+    ],
+    broken: [
+      {conds:['Y','Y','-'], charge:0}, {conds:['Y','N','-'], charge:4},
+      {conds:['N','Y','Y'], charge:9}, {conds:['N','N','N'], charge:12},
+      {conds:['N','Y','N'], charge:7}, {conds:['N','N','Y'], charge:15},
+      {conds:['Y','Y','Y'], charge:3}
+    ],
+    redundant: [
+      {conds:['Y','Y','-'], charge:0}, {conds:['Y','N','-'], charge:4},
+      {conds:['N','Y','Y'], charge:9}, {conds:['N','N','N'], charge:12},
+      {conds:['N','Y','N'], charge:7}, {conds:['N','N','Y'], charge:15},
+      {conds:['Y','Y','Y'], charge:0}
+    ]
+  };
+  var state = {rules: JSON.parse(JSON.stringify(PRESETS.first))};
+  var rowsEl = document.getElementById('dt-rows');
+  var checksEl = document.getElementById('dt-checks');
+  var compiledEl = document.getElementById('dt-compiled');
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function sel(idx, ci, val){
+    var opts = ['Y','N','-'].map(function(o){
+      return '<option value="' + o + '"' + (o === val ? ' selected' : '') + '>' + (o === '-' ? '– (don’t care)' : o) + '</option>';
+    }).join('');
+    return '<select data-rule="' + idx + '" data-cond="' + ci + '" aria-label="Rule ' + (idx+1) + ' condition ' + CONDS[ci] + '">' + opts + '</select>';
+  }
+  function renderRows(){
+    var h = '<table><tr><th>Rule</th><th>W ≤2 kg</th><th>M member</th><th>E express</th><th>Charge ($)</th><th></th></tr>';
+    state.rules.forEach(function(r, idx){
+      h += '<tr><td><strong>R' + (idx+1) + '</strong></td>';
+      for(var ci=0; ci<3; ci++) h += '<td>' + sel(idx, ci, r.conds[ci]) + '</td>';
+      h += '<td><input type="number" data-charge="' + idx + '" value="' + r.charge + '" step="1" aria-label="Rule ' + (idx+1) + ' charge in dollars"></td>';
+      h += '<td><button type="button" class="btn rm" data-remove="' + idx + '" aria-label="Remove rule ' + (idx+1) + '">Remove</button></td></tr>';
+    });
+    h += '</table>';
+    rowsEl.innerHTML = h;
+  }
+  function renderChecks(){
+    var res = check(state.rules);
+    var lines = [];
+    lines.push('Coverage: ' + (8 - res.uncovered.length) + ' of 8 combinations covered by ' + state.rules.length + ' rule(s).');
+    if(res.complete) lines.push('COMPLETENESS  PASS — every combination matches at least one rule.');
+    else lines.push('COMPLETENESS  FAIL — uncovered: ' + res.uncovered.map(function(c){ return comboName(c) + ' [' + comboWords(c) + ']'; }).join('; ') + '.');
+    if(res.consistent) lines.push('CONSISTENCY   PASS — no combination gets two different charges.');
+    else lines.push('CONSISTENCY   FAIL — ' + res.conflicts.map(function(cf){
+      return comboName(cf.combo) + ' [' + comboWords(cf.combo) + '] matched by ' + cf.hits.map(function(h){ return 'R'+(h+1)+' ('+fmtMoney(state.rules[h].charge)+')'; }).join(', ');
+    }).join('; ') + '.');
+    if(res.nonRedundant) lines.push('REDUNDANCY    PASS — every combination is covered exactly once.');
+    else {
+      var parts = [];
+      if(res.multiply.length) parts.push('multiply covered at one charge: ' + res.multiply.map(function(m){ return comboName(m.combo) + ' by ' + m.hits.map(function(h){return 'R'+(h+1);}).join(', ') + ' at ' + fmtMoney(m.charge); }).join('; '));
+      if(res.redundantRules.length) parts.push('subsumed rule(s): ' + res.redundantRules.map(function(i){ return 'R'+(i+1); }).join(', ') + ' (every case it covers is already covered at the same charge)');
+      lines.push('REDUNDANCY    FAIL — ' + parts.join('; ') + '.');
+    }
+    lines.push(res.complete && res.consistent && res.nonRedundant
+      ? 'Verdict: single-hit clean. Safe to compile.'
+      : 'Verdict: do not ship. Fix the failures above first.');
+    checksEl.textContent = lines.join('\n');
+    compiledEl.textContent = compile(state.rules);
+    return res;
+  }
+  function render(){ renderRows(); renderChecks(); }
+  function applyPreset(name){
+    state.rules = JSON.parse(JSON.stringify(PRESETS[name]));
+    render();
+  }
+  rowsEl.addEventListener('change', function(ev){
+    var t = ev.target;
+    if(t.getAttribute('data-cond') !== null){
+      state.rules[+t.getAttribute('data-rule')].conds[+t.getAttribute('data-cond')] = t.value;
+    } else if(t.getAttribute('data-charge') !== null){
+      var v = parseFloat(t.value); state.rules[+t.getAttribute('data-charge')].charge = isNaN(v) ? 0 : v;
+    } else { return; }
+    renderChecks();
+  });
+  rowsEl.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(t.getAttribute && t.getAttribute('data-remove') !== null){
+      state.rules.splice(+t.getAttribute('data-remove'), 1);
+      render();
+    }
+  });
+  document.getElementById('dt-p-first').addEventListener('click', function(){ applyPreset('first'); });
+  document.getElementById('dt-p-complete').addEventListener('click', function(){ applyPreset('complete'); });
+  document.getElementById('dt-p-broken').addEventListener('click', function(){ applyPreset('broken'); });
+  document.getElementById('dt-p-redundant').addEventListener('click', function(){ applyPreset('redundant'); });
+  document.getElementById('dt-add').addEventListener('click', function(){
+    state.rules.push({conds:['-','-','-'], charge:0}); render();
+  });
+  render();
+  window.__samples = window.__samples || {};
+  window.__samples.dt = {check: check, compile: compile, presets: PRESETS, applyPreset: applyPreset, state: state, combos: COMBOS, comboName: comboName};
+})();
+</script>
+<p>Read the compiled output the way a 1965 COBOL programmer would have: the table never said &ldquo;test weight first.&rdquo; The compiler chose W → M → E and pruned uniform branches (light parcels never reach the express test, because R1 and R2 already settle them). A different compiler — Pollack&rsquo;s with frequency weights, say — could choose a different order and still be correct, because correctness lives in the table, not in the order. That separation, specification generated into implementation, is the decision table&rsquo;s durable idea; §6 shows where it lives now (Drools spreadsheets compiling to DRL, DMN tables with hit policies). First-hit tables are the deliberate exception: there, order <em>is</em> semantics, which is exactly why DMN makes the hit policy explicit.<sup><a href="#ref49">[49]</a></sup></p>
+</section>
+
+<section id="s2">
+<h2><span class="era">1966 – today · Induction from examples</span>§2 Decision trees that learn: ID3 by hand</h2>
+<p>The learning lineage starts with Hunt, Marin &amp; Stone&rsquo;s <em>Experiments in Induction</em> (1966) and its Concept Learning Systems (CLS), which Quinlan calls &ldquo;the patriarch of this family&rdquo; — top-down induction of decision trees.<sup><a href="#pref2">[P2]</a></sup><sup><a href="#ref12">[12]</a></sup><sup><a href="#ref66">[66]</a></sup> The skeleton never changed: if every case in a set shares one class, the tree is a leaf naming that class; otherwise choose a test on a single attribute, partition the set by the test outcomes, and recurse on each subset.<sup><a href="#ref14">[14]</a></sup> Every later system — ID3, C4.5, CART — is that skeleton with a different test-choice rule and different stopping and pruning rules.<sup><a href="#ref14">[14]</a></sup></p>
+<p>J. R. Quinlan&rsquo;s &ldquo;Induction of Decision Trees&rdquo; (<em>Machine Learning</em> 1, 1986) describes ID3 in detail and frames tree induction explicitly as knowledge acquisition from examples — the data-driven answer to the expert-interview bottleneck.<sup><a href="#ref12">[12]</a></sup><sup><a href="#ref13">[13]</a></sup> ID3&rsquo;s test-choice rule is information gain. For a set <em>S</em> with class proportions <em>p<sub>c</sub></em>, entropy in bits is <em>H</em>(<em>S</em>) = −Σ <em>p<sub>c</sub></em> log<sub>2</sub>(<em>p<sub>c</sub></em>), with 0·log<sub>2</sub>(0) = 0: zero when the set is pure, one bit for a 50/50 two-class split. The gain of attribute <em>A</em>, partitioning <em>S</em> into subsets <em>S<sub>v</sub></em>, is <em>Gain</em>(<em>S</em>,<em>A</em>) = <em>H</em>(<em>S</em>) − Σ (| <em>S<sub>v</sub></em>|/|<em>S</em>|)·<em>H</em>(<em>S<sub>v</sub></em>) — entropy before the split minus the size-weighted average entropy after it.<sup><a href="#ref12">[12]</a></sup><sup><a href="#ref68">[68]</a></sup> Quinlan&rsquo;s rule of thumb: &ldquo;choose that attribute to branch on which gains the most information.&rdquo;<sup><a href="#ref12">[12]</a></sup> The search is greedy and never backtracks; Quinlan is explicit that better trees may have been overlooked, and finding the smallest consistent tree is NP-complete.<sup><a href="#ref12">[12]</a></sup><sup><a href="#ref14">[14]</a></sup> Basic ID3 stops when a subset is empty or pure. Chapter 1 worked Quinlan&rsquo;s 14-row Play Tennis table (Outlook gain 0.246 bits) in <a href="../chapter-1-the-ai-you-learned-and-the-wall/#s5">§5</a>; here is a six-row table small enough to hold in your head.</p>
+
+<h3>The fishing table</h3>
+<p>Should you go fishing? Six past days, two attributes, one decision:</p>
+<div class="scroll"><table>
+<tr><th>#</th><th>Outlook</th><th>Wind</th><th>Fish?</th></tr>
+<tr><td>1</td><td>Sunny</td><td>Calm</td><td>Y</td></tr>
+<tr><td>2</td><td>Sunny</td><td>Windy</td><td>N</td></tr>
+<tr><td>3</td><td>Rain</td><td>Calm</td><td>N</td></tr>
+<tr><td>4</td><td>Rain</td><td>Windy</td><td>N</td></tr>
+<tr><td>5</td><td>Cloudy</td><td>Calm</td><td>Y</td></tr>
+<tr><td>6</td><td>Cloudy</td><td>Windy</td><td>Y</td></tr>
+</table></div>
+<p>Three Y, three N. Root entropy is therefore maximal for two classes. Both candidate splits, in full:</p>
+<div class="math">Root: 3Y, 3N
+H(S) = −(3/6)·log2(3/6) − (3/6)·log2(3/6) = 1.0000 bits
+
+Split on Outlook (three-way, one branch per value):
+  Sunny  (1Y, 1N): H = 1.0000
+  Rain   (0Y, 2N): H = 0.0000   (pure)
+  Cloudy (2Y, 0N): H = 0.0000   (pure)
+  weighted H after = (2/6)(1.0000) + (2/6)(0) + (2/6)(0) = 0.3333
+  Gain(Outlook) = 1.0000 − 0.3333 = 0.6667 bits
+
+Split on Wind:
+  Calm  (2Y, 1N): H = −(2/3)log2(2/3) − (1/3)log2(1/3) = 0.9183
+  Windy (1Y, 2N): H = 0.9183
+  weighted H after = (3/6)(0.9183) + (3/6)(0.9183) = 0.9183
+  Gain(Wind) = 1.0000 − 0.9183 = 0.0817 bits</div>
+<p>Outlook wins by a wide margin, and the reason is visible: it isolates two pure branches immediately. Only the Sunny branch (1Y, 1N) remains impure, and there Wind separates perfectly — Calm → Fish, Windy → Don&rsquo;t fish, gain 1.0000. ID3&rsquo;s tree has four leaves and classifies all six rows correctly:</p>
+<div class="math">Outlook?
+├─ Cloudy → Fish
+├─ Rain → Don’t fish
+└─ Sunny → Wind?  Calm → Fish | Windy → Don’t fish</div>
+<p>Now run it yourself. Pick the root — including the &ldquo;wrong&rdquo; one — and finish the tree. Wind-first also reaches purity, but needs six leaves (one per Outlook×Wind cell) to do what Outlook-first does in four. Same data, same stopping rule, different first question: that difference is all that information gain measures, and all that greedy choice costs.</p>
+
+<div class="play" id="play-id3">
+  <h3>Try it: grow the fishing tree</h3>
+  <p class="hint">Choose a root attribute, then keep splitting impure nodes until every leaf is pure. Gains are recomputed live at each node and must match the printed arithmetic (Outlook 0.6667, Wind 0.0817 at the root). &ldquo;ID3&rsquo;s choice&rdquo; applies the maximum-gain split automatically. Reset to try the other root.</p>
+  <div class="btnrow" role="group" aria-label="ID3 builder controls">
+    <button type="button" class="btn" id="id3-root-outlook">Split root on Outlook</button>
+    <button type="button" class="btn" id="id3-root-wind">Split root on Wind</button>
+    <button type="button" class="btn primary" id="id3-auto">ID3&rsquo;s choice (max gain)</button>
+    <button type="button" class="btn" id="id3-reset">Reset</button>
+  </div>
+  <div id="id3-tree" aria-label="Current decision tree"></div>
+  <div class="btnrow" id="id3-next" aria-label="Available next splits"></div>
+  <div class="play-out" id="id3-trace" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var ROWS = [
+    {Outlook:'Sunny', Wind:'Calm', y:'Y'},
+    {Outlook:'Sunny', Wind:'Windy', y:'N'},
+    {Outlook:'Rain', Wind:'Calm', y:'N'},
+    {Outlook:'Rain', Wind:'Windy', y:'N'},
+    {Outlook:'Cloudy', Wind:'Calm', y:'Y'},
+    {Outlook:'Cloudy', Wind:'Windy', y:'Y'}
+  ];
+  var ATTRS = ['Outlook','Wind'];
+  function entropy(idxs){
+    if(idxs.length === 0) return 0;
+    var counts = {};
+    idxs.forEach(function(i){ counts[ROWS[i].y] = (counts[ROWS[i].y]||0)+1; });
+    var h = 0;
+    Object.keys(counts).forEach(function(k){ var p = counts[k]/idxs.length; h -= p * (Math.log(p)/Math.log(2)); });
+    return h;
+  }
+  function gain(idxs, attr){
+    var base = entropy(idxs);
+    var vals = [];
+    idxs.forEach(function(i){ if(vals.indexOf(ROWS[i][attr]) === -1) vals.push(ROWS[i][attr]); });
+    var w = 0, parts = [];
+    vals.forEach(function(v){
+      var sub = idxs.filter(function(i){ return ROWS[i][attr] === v; });
+      w += (sub.length/idxs.length) * entropy(sub);
+      parts.push({value:v, idxs:sub, h:entropy(sub)});
+    });
+    return {gain: base - w, base: base, weighted: w, parts: parts};
+  }
+  function counts(idxs){
+    var y = idxs.filter(function(i){ return ROWS[i].y === 'Y'; }).length;
+    return {y:y, n:idxs.length - y};
+  }
+  function isPure(idxs){ var c = counts(idxs); return c.y === 0 || c.n === 0; }
+  function label(idxs){ return counts(idxs).y > 0 ? 'Fish' : 'Don’t fish'; }
+  function fmt4(x){ return x.toFixed(4); }
+  var root = null;
+  var traceLines = [];
+  function newNode(idxs, used){ return {idxs: idxs, used: used.slice(), split: null, children: {}}; }
+  function splitNode(node, attr){
+    node.split = attr;
+    var g = gain(node.idxs, attr);
+    g.parts.forEach(function(p){
+      node.children[p.value] = newNode(p.idxs, node.used.concat([attr]));
+    });
+    return g;
+  }
+  function leaves(node){
+    if(!node.split) return [node];
+    var out = [];
+    Object.keys(node.children).forEach(function(v){ out = out.concat(leaves(node.children[v])); });
+    return out;
+  }
+  function allPure(){ return root && leaves(root).every(function(n){ return isPure(n.idxs); }); }
+  function nodeDesc(node, path){
+    var c = counts(node.idxs);
+    return path + ' [' + c.y + 'Y ' + c.n + 'N, H=' + fmt4(entropy(node.idxs)) + ']';
+  }
+  function renderTree(){
+    var el = document.getElementById('id3-tree');
+    if(!root){ el.innerHTML = '<p class="small">No splits yet. The root holds all 6 rows (3Y, 3N, H = 1.0000 bits).</p>'; return; }
+    function renderNode(node, path){
+      var c = counts(node.idxs);
+      var cls = node.split ? 'tnode' : (isPure(node.idxs) ? 'tnode leaf' : 'tnode impure');
+      var title = node.split ? ('Split on ' + node.split + '?') : (isPure(node.idxs) ? label(node.idxs) : 'Impure — needs a split');
+      var rowsTxt = node.idxs.map(function(i){ return '#' + (i+1) + ' ' + ROWS[i].Outlook + '/' + ROWS[i].Wind + '→' + ROWS[i].y; }).join(' · ');
+      var h = '<li><span class="' + cls + '"><strong>' + path + '</strong> — ' + title + '<span class="rows">' + c.y + 'Y, ' + c.n + 'N · H=' + fmt4(entropy(node.idxs)) + ' · ' + rowsTxt + '</span></span>';
+      if(node.split){
+        h += '<ul>';
+        Object.keys(node.children).forEach(function(v){ h += renderNode(node.children[v], node.split + '=' + v); });
+        h += '</ul>';
+      }
+      return h + '</li>';
+    }
+    el.innerHTML = '<ul class="tree-list">' + renderNode(root, 'Root (all 6 rows)') + '</ul>';
+  }
+  function renderNext(){
+    var el = document.getElementById('id3-next');
+    el.innerHTML = '';
+    if(!root || allPure()) return;
+    leaves(root).forEach(function(node, li){
+      if(isPure(node.idxs)) return;
+      ATTRS.filter(function(a){ return node.used.indexOf(a) === -1; }).forEach(function(attr){
+        var g = gain(node.idxs, attr);
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn';
+        b.textContent = 'Split impure leaf ' + (li+1) + ' (' + counts(node.idxs).y + 'Y ' + counts(node.idxs).n + 'N) on ' + attr + ' — gain ' + fmt4(g.gain);
+        b.addEventListener('click', function(){ doSplit(node, attr); });
+        el.appendChild(b);
+      });
+    });
+  }
+  function renderTrace(){
+    var el = document.getElementById('id3-trace');
+    var lines = traceLines.slice();
+    if(root){
+      var lv = leaves(root);
+      var correct = lv.reduce(function(s, n){ var c = counts(n.idxs); return s + Math.max(c.y, c.n); }, 0);
+      lines.push('Leaves: ' + lv.length + ' · training rows correctly classified by majority leaf label: ' + correct + '/6' + (allPure() ? ' · ALL LEAVES PURE — tree complete.' : ' · impure leaves remain.'));
+      if(allPure()){
+        lines.push(root.split === 'Outlook'
+          ? 'Outlook-first: 4 leaves. This is ID3’s tree.'
+          : 'Wind-first: 6 leaves — pure, but larger. ID3’s Outlook-first tree needs only 4. Reset and compare.');
+      }
+    }
+    el.textContent = lines.join('\n');
+  }
+  function render(){ renderTree(); renderNext(); renderTrace(); }
+  function doSplit(node, attr){
+    var g = splitNode(node, attr);
+    traceLines.push('Split ' + nodeDesc(node, 'node') + ' on ' + attr + ': gain ' + fmt4(g.gain) + ' (H ' + fmt4(g.base) + ' → weighted ' + fmt4(g.weighted) + '). Children: ' + g.parts.map(function(p){ var c = counts(p.idxs); return p.value + ' [' + c.y + 'Y ' + c.n + 'N, H=' + fmt4(p.h) + ']'; }).join('; ') + '.');
+    render();
+  }
+  function startRoot(attr){
+    root = newNode([0,1,2,3,4,5], []);
+    traceLines = [];
+    var gO = gain(root.idxs, 'Outlook'), gW = gain(root.idxs, 'Wind');
+    traceLines.push('Root H = ' + fmt4(gO.base) + ' bits (3Y, 3N). Gain(Outlook) = ' + fmt4(gO.gain) + '; Gain(Wind) = ' + fmt4(gW.gain) + '.');
+    doSplit(root, attr);
+  }
+  function autoStep(){
+    if(!root){ startRoot('Outlook'); return; }
+    var target = null, bestAttr = null, bestGain = -1;
+    leaves(root).forEach(function(node){
+      if(isPure(node.idxs)) return;
+      ATTRS.filter(function(a){ return node.used.indexOf(a) === -1; }).forEach(function(attr){
+        var g = gain(node.idxs, attr).gain;
+        if(g > bestGain){ bestGain = g; target = node; bestAttr = attr; }
+      });
+    });
+    if(target) doSplit(target, bestAttr);
+  }
+  function autoAll(){
+    if(!root) startRoot(gain([0,1,2,3,4,5],'Outlook').gain >= gain([0,1,2,3,4,5],'Wind').gain ? 'Outlook' : 'Wind');
+    var guard = 0;
+    while(!allPure() && guard++ < 10) autoStep();
+  }
+  document.getElementById('id3-root-outlook').addEventListener('click', function(){ startRoot('Outlook'); });
+  document.getElementById('id3-root-wind').addEventListener('click', function(){ startRoot('Wind'); });
+  document.getElementById('id3-auto').addEventListener('click', function(){ autoAll(); });
+  document.getElementById('id3-reset').addEventListener('click', function(){ root = null; traceLines = []; render(); });
+  render();
+  window.__samples = window.__samples || {};
+  window.__samples.id3 = {gain: gain, entropy: entropy, startRoot: startRoot, autoAll: autoAll, allPure: allPure,
+    leafCount: function(){ return root ? leaves(root).length : 0; }, getRoot: function(){ return root; }, rows: ROWS};
+})();
+</script>
+
+<h3>Run it in scikit-learn — and notice it is not ID3</h3>
+<p>Encode Outlook as 0=Sunny, 1=Rain, 2=Cloudy and Wind as 0=Calm, 1=Windy. In current scikit-learn (1.9.1), <code>DecisionTreeClassifier(criterion="entropy")</code> grows a tree by Shannon information gain — <code>criterion</code> accepts <code>"gini"</code> (the default), <code>"entropy"</code>, and <code>"log_loss"</code>, the last two documented as the same Shannon criterion under two names — and <code>export_text</code> prints the fitted tree as indented text rules.<sup><a href="#ref15">[15]</a></sup><sup><a href="#ref16">[16]</a></sup><sup><a href="#ref17">[17]</a></sup> Run this:</p>
+<pre class="code"><code>from sklearn.tree import DecisionTreeClassifier, export_text
+X = [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]  # Outlook 0=Sunny 1=Rain 2=Cloudy; Wind 0=Calm 1=Windy
+y = [1,0,0,0,1,1]
+tree = DecisionTreeClassifier(criterion="entropy", random_state=0).fit(X, y)
+print(export_text(tree, feature_names=["Outlook","Wind"]))</code></pre>
+<p>Verified output (scikit-learn 1.9.1, re-run for this page; <code>export_text</code> warns that backwards compatibility of the text format may not be supported, so treat the layout as a report, not an interchange format<sup><a href="#ref17">[17]</a></sup>):</p>
+<pre class="code"><code>|--- Outlook &lt;= 1.50
+|   |--- Outlook &lt;= 0.50
+|   |   |--- Wind &lt;= 0.50
+|   |   |   |--- class: 1
+|   |   |--- Wind &gt;  0.50
+|   |   |   |--- class: 0
+|   |--- Outlook &gt;  0.50
+|   |   |--- class: 0
+|--- Outlook &gt;  1.50
+|   |--- class: 1</code></pre>
+<p>Different tree, same six correct classifications. The library is explicit about why: &ldquo;scikit-learn uses an optimized version of the CART algorithm; however, the scikit-learn implementation does not support categorical variables for now.&rdquo;<sup><a href="#ref15">[15]</a></sup> CART (Breiman, Friedman, Olshen &amp; Stone, 1984) constructs <em>binary</em> trees — one feature, one threshold, two children — where ID3 branches once per attribute value.<sup><a href="#pref4">[P4]</a></sup><sup><a href="#ref67">[67]</a></sup> <code>criterion="entropy"</code> chooses the split score; CART supplies the binary-split search. ID3&rsquo;s three-way Outlook split (gain 0.6667) is simply not in CART&rsquo;s split family. CART&rsquo;s candidates on this data, with the same entropy criterion:</p>
+<div class="math">Binary candidates at the root (H = 1.0000):
+  Outlook &lt;= 0.50  (Sunny vs rest):  left 1Y1N H=1.0000, right 2Y2N H=1.0000 → gain 0.0000
+  Outlook &lt;= 1.50  (Cloudy vs rest): left 1Y3N H=0.8113, right 2Y0N H=0      → weighted 0.5409 → gain 0.4591
+  Wind    &lt;= 0.50:                   left 2Y1N H=0.9183, right 1Y2N H=0.9183 → gain 0.0817
+CART picks Outlook &lt;= 1.50 (gain 0.4591).
+Second node (Outlook &lt;= 1.50 subset, 1Y3N, H = 0.8113):
+  Outlook &lt;= 0.50 → gain 0.3113;  Wind &lt;= 0.50 → gain 0.3113  (exact tie)</div>
+<p>That tie is why the snippet sets <code>random_state=0</code>: with two splits scoring identically (0.3113), which one appears depends on the random state, and a teaching page must be reproducible. With <code>random_state=0</code> the second split is Outlook ≤ 0.50, as printed above; other seeds print the Wind-first variant of the same subtree. Both classify all six rows correctly. Categorical features must be encoded (one-hot, ordinal as here) and are then split binarily like any numeric threshold — the honest developer detail the docs&rsquo; second half is warning you about.<sup><a href="#ref15">[15]</a></sup> Run the same code from the Toolbox&rsquo;s <a href="../the-toolbox-learn-it-run-it/#c1">scikit-learn entry</a>.</p>
+<p>Quinlan&rsquo;s own successor, C4.5 (1993), kept multi-way discrete splits and fixed ID3&rsquo;s known defects: gain ratio (gain divided by the split&rsquo;s own entropy) to correct raw gain&rsquo;s bias toward many-valued tests; binary threshold search for continuous attributes; fractional handling of missing values; and pessimistic pruning, which estimates error from training counts via a confidence bound and replaces subtrees that do not earn their leaves.<sup><a href="#pref3">[P3]</a></sup><sup><a href="#ref14">[14]</a></sup> On Play Tennis, Outlook&rsquo;s gain ratio is 0.246 / 1.577 = 0.156 — still the winner, now honestly discounted for splitting three ways.<sup><a href="#ref14">[14]</a></sup> Single trees remain unstable, greedy, axis-aligned, and unable to extrapolate; §6 follows the ensemble answer (bagging, random forests, boosting) that turned those defects into a strength.<sup><a href="#pref16">[P16]</a></sup><sup><a href="#pref17">[P17]</a></sup><sup><a href="#pref18">[P18]</a></sup></p>
+</section>
+
+<section id="s3">
+<h2><span class="era">1944 – today · Choices under uncertainty</span>§3 Decision trees that decide: expected value</h2>
+<div class="callout correction">
+  <p class="label">Same words, different machine — read this first</p>
+  <p>§2&rsquo;s trees <em>learn</em>: an algorithm induces splits from labelled examples (Hunt 1966; Quinlan 1986; CART 1984). This section&rsquo;s trees <em>decide</em>: an analyst draws the choices (squares) and chance events (circles), attaches probabilities and payoffs, and solves the tree by folding values back from the leaves (Raiffa &amp; Schlaifer 1961; Magee 1964; Howard 1966).<sup><a href="#pref7">[P7]</a></sup><sup><a href="#ref25">[25]</a></sup><sup><a href="#pref8">[P8]</a></sup> No data is learned from here; the probabilities are judgments or forecasts, and the output is a recommended act with a price attached. If a sentence in this section says &ldquo;decision tree&rdquo; without qualification, it means the analyst&rsquo;s tree.</p>
+</div>
+<h3>The theorem underneath: expected utility</h3>
+<p>Von Neumann &amp; Morgenstern&rsquo;s <em>Theory of Games and Economic Behavior</em> (1944) proved, in modern statement: if a decision-maker&rsquo;s preferences over lotteries satisfy completeness, transitivity, continuity, and independence, then there exists a utility function <em>u</em> over outcomes such that one lottery is preferred to another exactly when its expected utility Σ <em>p<sub>i</sub></em>·<em>u</em>(<em>x<sub>i</sub></em>) is higher — and <em>u</em> is unique up to positive affine transformations (<em>v</em> = <em>a·u</em> + <em>b</em>, <em>a</em> &gt; 0).<sup><a href="#pref5">[P5]</a></sup><sup><a href="#ref18">[18]</a></sup><sup><a href="#ref19">[19]</a></sup><sup><a href="#ref20">[20]</a></sup> Two precisions matter. First, the four-axiom list is the modern standard restatement, not the verbatim 1944 list — von Neumann &amp; Morgenstern did not state an explicit independence axiom in the modern form.<sup><a href="#ref21">[21]</a></sup> Second, expected <em>value</em> (Σ <em>p<sub>i</sub>x<sub>i</sub></em>, money averaged) is the special case <em>u</em>(<em>x</em>) = <em>x</em>: risk neutrality. Expected utility averages the utilities, not the dollars; bend <em>u</em> downward and the decision-maker is risk-averse.<sup><a href="#ref18">[18]</a></sup> The independence axiom is the contested one — Allais&rsquo;s 1953 choices violate it descriptively — but the theory&rsquo;s normative use (how a consistent agent ought to choose, which is how software agents are built) survives the descriptive failure.<sup><a href="#ref18">[18]</a></sup></p>
+<p>Von Neumann &amp; Morgenstern take probabilities as given. Savage&rsquo;s <em>The Foundations of Statistics</em> (1954) derives both a subjective probability and a utility from preferences over acts (functions from states of the world to consequences), licensing the judgmental probabilities that decision analysis uses for one-off business and engineering uncertainties.<sup><a href="#pref6">[P6]</a></sup><sup><a href="#ref22">[22]</a></sup><sup><a href="#ref23">[23]</a></sup> Raiffa &amp; Schlaifer&rsquo;s <em>Applied Statistical Decision Theory</em> (1961) formulated the decision-tree representation itself, on von Neumann &amp; Morgenstern&rsquo;s extensive form; Magee popularised trees for practising managers in <em>Harvard Business Review</em> (July 1964), with squares for decision forks and circles for chance forks and the Stygian Chemical plant-size example.<sup><a href="#pref7">[P7]</a></sup><sup><a href="#ref24">[24]</a></sup><sup><a href="#ref25">[25]</a></sup> The discipline dates its crystallisation to 1964 — Raiffa&rsquo;s first Harvard decision-analysis course and Howard&rsquo;s first professional application, independently.<sup><a href="#ref26">[26]</a></sup></p>
+<div class="callout correction">
+  <p class="label">Correction: Howard 1966 was not an IEEE paper</p>
+  <p>Ronald A. Howard&rsquo;s &ldquo;Decision Analysis: Applied Decision Theory&rdquo; — the first published paper referring to decision analysis and outlining its applicability — appeared in the <em>Proceedings of the Fourth International Conference on Operational Research</em> (Wiley, 1966, pp. 97–113), not in <em>IEEE Transactions on Systems Science and Cybernetics</em>.<sup><a href="#pref8">[P8]</a></sup><sup><a href="#ref27">[27]</a></sup> The IEEE connection is separate and later (a 1968 special issue, secondary-sourced); do not attach the 1966 paper to IEEE. Howard is credited with coining the term &ldquo;decision analysis&rdquo; in that paper.<sup><a href="#ref69">[69]</a></sup> Raiffa&rsquo;s <em>Decision Analysis: Introductory Lectures on Choices under Uncertainty</em> (Addison-Wesley, 1968) became the canonical textbook.<sup><a href="#pref9">[P9]</a></sup><sup><a href="#ref28">[28]</a></sup></p>
+</div>
+<h3>Rollback: post-order evaluation, chance averages, decisions maximise</h3>
+<p>A decision tree is solved by rollback (folding back): prune recursively from the leaves, averaging at chance nodes (probability-weighted) and maximising at decision nodes, until the root carries a single value — the price of the decision — and the surviving branches spell out the recommended policy.<sup><a href="#ref24">[24]</a></sup><sup><a href="#ref29">[29]</a></sup> In developer terms it is backward induction: a post-order fold where chance nodes compute an expectation and decision nodes compute a max. Rollback is what lets a later choice be valued today — a pilot project&rsquo;s worth includes the right to stop after bad news, because the future max is folded into the present value — and sensitivity analysis (vary an input until the recommended branch flips) rides on the same computation.<sup><a href="#ref70">[70]</a></sup><sup><a href="#ref29">[29]</a></sup></p>
+<h3>The sample: how many umbrellas to stock?</h3>
+<p>A vendor stocks umbrellas before the weather is known. Demand is 20 if it rains, 5 if dry. Each sale profits $5; each unsold umbrella loses $2. P(rain) = 0.4. Two candidate acts first — stock 10 or stock 20:</p>
+<div class="math">Stock 10:  rain → sell 10, unsold 0  → +$50
+           dry  → sell 5,  unsold 5  → 5·5 − 5·2 = +$15
+           EV = 0.4(50) + 0.6(15) = 20 + 9 = $29.0
+Stock 20:  rain → sell 20, unsold 0  → +$100
+           dry  → sell 5,  unsold 15 → 5·5 − 15·2 = −$5
+           EV = 0.4(100) + 0.6(−5) = 40 − 3 = $37.0
+
+As functions of p = P(rain):
+  EV10(p) = 15 + 35p
+  EV20(p) = 105p − 5
+  Flip: 15 + 35p = 105p − 5  →  p* = 20/70 = 0.2857</div>
+<p>At p = 0.4, stock 20 wins, $37.0 to $29.0. Below p* = 0.2857, stock 10 wins; above it, stock 20. Widening the act set at p = 0.4 shows the overstock penalty: stock 5 → EV $25.0; stock 10 → $29.0; stock 15 → $33.0; stock 20 → $37.0; stock 25 → $27.0 (rain payoff $90 after five unsold, dry payoff −$15). The optimum sits exactly at rain demand, and every umbrella past it is pure downside. Exercise 2 asks you to find p* by hand before touching the slider.</p>
+<p>Expected value treats a dollar lost and a dollar gained symmetrically. The certainty equivalent prices that symmetry away. For a lottery <em>X</em>, the <strong>certainty equivalent</strong> CE solves <em>u</em>(CE) = E[<em>u</em>(<em>X</em>)] — the sure amount valued exactly as much as the gamble — and the <strong>risk premium</strong> is E[<em>X</em>] − CE, what the decision-maker gives up in expected-value terms to exchange the gamble for certainty.<sup><a href="#ref18">[18]</a></sup><sup><a href="#ref30">[30]</a></sup> (Decision-analysis usage; not the finance sense of excess return over a risk-free rate.) Risk-averse (concave <em>u</em>) ⇒ CE &lt; E[<em>X</em>] ⇒ premium &gt; 0; risk-neutral ⇒ premium 0. CE is a money amount, invariant under positive affine transforms of <em>u</em> and therefore comparable across people, unlike raw utility numbers.<sup><a href="#ref18">[18]</a></sup> The micro-example beside the widget is the cleanest possible demonstration: with <em>u</em>(<em>x</em>) = √<em>x</em>, a 50/50 lottery on 900/0 has EV 450 but CE 225 — a sure 400 beats it for this decision-maker despite the lower expected value, which is why insurance exists.<sup><a href="#ref18">[18]</a></sup></p>
+
+<div class="play" id="play-ev">
+  <h3>Try it: the umbrella rollback, with a utility layer</h3>
+  <p class="hint">Demand is fixed (20 rain / 5 dry). Drag P(rain) across the flip point and watch the highlighted winner change; change profit, loss, or either stock level and the flip probability, payoff table, rollback, and chart all recompute. Then switch utility to log and lower wealth from $100 to $50: at $100 the certainty equivalents nearly tie ($27.90 vs $27.95) despite an $8 EV gap; at $50 risk aversion flips the choice to stock 10 ($27.22 vs $22.84).</p>
+  <div class="ctl">
+    <label for="ev-p">P(rain) <output id="ev-p-out">0.40</output></label>
+    <input type="range" id="ev-p" min="0" max="1" step="0.01" value="0.4">
+  </div>
+  <div class="ctl">
+    <label for="ev-profit">Profit per sale ($) <output id="ev-profit-out">$5.00</output></label>
+    <input type="range" id="ev-profit" min="1" max="10" step="0.5" value="5">
+  </div>
+  <div class="ctl">
+    <label for="ev-loss">Loss per unsold umbrella ($) <output id="ev-loss-out">$2.00</output></label>
+    <input type="range" id="ev-loss" min="0" max="5" step="0.5" value="2">
+  </div>
+  <div class="ctl">
+    <label for="ev-stock-a">Stock A (umbrellas) <output id="ev-stock-a-out">10</output></label>
+    <input type="range" id="ev-stock-a" min="0" max="30" step="1" value="10">
+  </div>
+  <div class="ctl">
+    <label for="ev-stock-b">Stock B (umbrellas) <output id="ev-stock-b-out">20</output></label>
+    <input type="range" id="ev-stock-b" min="0" max="30" step="1" value="20">
+  </div>
+  <div class="ctl">
+    <label for="ev-wealth">Wealth W for log utility ($) <output id="ev-wealth-out">$100</output></label>
+    <input type="range" id="ev-wealth" min="50" max="200" step="5" value="100">
+  </div>
+  <div class="btnrow" role="group" aria-label="Utility mode">
+    <button type="button" class="btn" id="ev-util-linear" aria-pressed="true">Utility: linear (= EV, risk-neutral)</button>
+    <button type="button" class="btn" id="ev-util-log" aria-pressed="false">Utility: log u(W)=ln W (risk-averse)</button>
+  </div>
+  <div class="scroll"><table id="ev-table" aria-label="Payoff table">
+    <tr><th>Act</th><th>Rain payoff</th><th>Dry payoff</th><th>Expected value</th><th>Certainty-equivalent gain</th></tr>
+    <tr id="ev-row-a"><td id="ev-a-name">Stock A = 10</td><td id="ev-a-rain">—</td><td id="ev-a-dry">—</td><td id="ev-a-ev">—</td><td id="ev-a-ce">—</td></tr>
+    <tr id="ev-row-b"><td id="ev-b-name">Stock B = 20</td><td id="ev-b-rain">—</td><td id="ev-b-dry">—</td><td id="ev-b-ev">—</td><td id="ev-b-ce">—</td></tr>
+  </table></div>
+  <svg id="ev-chart" viewBox="0 0 620 260" role="img" aria-label="Expected value versus rain probability for stock A and stock B, with the crossing marked"></svg>
+  <div class="play-out" id="ev-trace" aria-live="polite"></div>
+</div>
+<div class="grid2">
+  <div class="mini">
+    <h4>Static micro-example: √x utility</h4>
+    <div class="math">Lottery: 900 with p=1/2, 0 with p=1/2;  u(x)=√x
+E[X] = 450
+E[u(X)] = ½·30 + ½·0 = 15
+CE: √CE = 15 → CE = 225
+Risk premium = 450 − 225 = 225
+Sure 400: u=20 &gt; 15 → beats the lottery
+despite EV 400 &lt; 450.</div>
+    <p class="small">Arithmetic as worked in the decision-theory lecture notes.<sup><a href="#ref18">[18]</a></sup> The premium (225) bounds what insurance on this lottery could profitably charge.</p>
+  </div>
+  <div class="mini">
+    <h4>Reading the flip</h4>
+    <p>The flip probability p* is sensitivity analysis in one number: it tells you how wrong the forecast can be before the recommendation changes. At the defaults, P(rain) would have to fall from 0.40 to below 0.2857 — a large forecast error — before stock 10 becomes right. A recommendation whose flip point sits far from your best estimate is robust; one whose flip point hugs your estimate is a coin toss wearing a suit. §6 prices the same idea: Bayesian A/B testing stops when expected loss falls below a tolerance, and value-of-information analysis prices research by how much it moves decisions like this one.<sup><a href="#ref52">[52]</a></sup><sup><a href="#ref53">[53]</a></sup></p>
+  </div>
+</div>
+<script>
+(function(){
+  var DEMAND_RAIN = 20, DEMAND_DRY = 5;
+  function payoffs(stock, profit, loss){
+    var soldR = Math.min(stock, DEMAND_RAIN), soldD = Math.min(stock, DEMAND_DRY);
+    return {rain: soldR*profit - (stock-soldR)*loss, dry: soldD*profit - (stock-soldD)*loss};
+  }
+  function evOf(stock, p, profit, loss){
+    var pf = payoffs(stock, profit, loss);
+    return p*pf.rain + (1-p)*pf.dry;
+  }
+  function ceGain(stock, p, profit, loss, wealth, mode){
+    var pf = payoffs(stock, profit, loss);
+    if(mode === 'linear') return p*pf.rain + (1-p)*pf.dry;
+    var wr = wealth + pf.rain, wd = wealth + pf.dry;
+    if(wr <= 0 || wd <= 0) return null;
+    var eu = p*Math.log(wr) + (1-p)*Math.log(wd);
+    return Math.exp(eu) - wealth;
+  }
+  function flipP(sA, sB, profit, loss){
+    var a = payoffs(sA, profit, loss), b = payoffs(sB, profit, loss);
+    var slopeA = a.rain - a.dry, slopeB = b.rain - b.dry;
+    var denom = slopeA - slopeB;
+    if(Math.abs(denom) < 1e-12) return null;
+    return (b.dry - a.dry) / denom;
+  }
+  function money(x){ return (x < 0 ? '−$' + Math.abs(x).toFixed(2) : '$' + x.toFixed(2)); }
+  var els = {};
+  ['p','profit','loss','stock-a','stock-b','wealth'].forEach(function(k){ els[k] = document.getElementById('ev-' + k); });
+  var mode = 'linear';
+  var btnLin = document.getElementById('ev-util-linear'), btnLog = document.getElementById('ev-util-log');
+  function setMode(m){
+    mode = m;
+    btnLin.setAttribute('aria-pressed', m === 'linear' ? 'true' : 'false');
+    btnLog.setAttribute('aria-pressed', m === 'log' ? 'true' : 'false');
+    run();
+  }
+  btnLin.addEventListener('click', function(){ setMode('linear'); });
+  btnLog.addEventListener('click', function(){ setMode('log'); });
+  function drawChart(sA, sB, profit, loss, p, flip){
+    var svg = document.getElementById('ev-chart');
+    var X0=56, X1=600, Y0=220, Y1=24;
+    var vals = [evOf(sA,0,profit,loss), evOf(sA,1,profit,loss), evOf(sB,0,profit,loss), evOf(sB,1,profit,loss), 0];
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var pad = Math.max(5, (hi-lo)*0.12); lo -= pad; hi += pad;
+    function px(pp){ return X0 + (X1-X0)*pp; }
+    function py(v){ return Y0 - (Y0-Y1)*(v-lo)/(hi-lo); }
+    var h = '';
+    h += '<path d="M'+X0+' '+Y1+' L'+X0+' '+Y0+' L'+X1+' '+Y0+'" fill="none" stroke="#8a8172" stroke-width="1.2"/>';
+    if(lo < 0 && hi > 0) h += '<line x1="'+X0+'" x2="'+X1+'" y1="'+py(0)+'" y2="'+py(0)+'" stroke="#8a8172" stroke-width="0.8" stroke-dasharray="4 3"/>';
+    [0,0.25,0.5,0.75,1].forEach(function(pp){
+      h += '<text x="'+px(pp)+'" y="'+(Y0+18)+'" text-anchor="middle" font-size="11" fill="#8a8172">'+pp.toFixed(2)+'</text>';
+    });
+    h += '<text x="'+((X0+X1)/2)+'" y="'+(Y0+36)+'" text-anchor="middle" font-size="11" fill="#8a8172">P(rain)</text>';
+    h += '<line x1="'+px(0)+'" y1="'+py(evOf(sA,0,profit,loss))+'" x2="'+px(1)+'" y2="'+py(evOf(sA,1,profit,loss))+'" stroke="#8a5410" stroke-width="2.5"/>';
+    h += '<line x1="'+px(0)+'" y1="'+py(evOf(sB,0,profit,loss))+'" x2="'+px(1)+'" y2="'+py(evOf(sB,1,profit,loss))+'" stroke="#1e6b3a" stroke-width="2.5"/>';
+    h += '<text x="'+(X0+6)+'" y="'+(py(evOf(sA,0,profit,loss))-6)+'" font-size="12" font-weight="700" fill="#8a5410">A='+sA+'</text>';
+    h += '<text x="'+(X0+6)+'" y="'+(py(evOf(sB,0,profit,loss))+16)+'" font-size="12" font-weight="700" fill="#1e6b3a">B='+sB+'</text>';
+    if(flip !== null && flip >= 0 && flip <= 1){
+      var fv = evOf(sA, flip, profit, loss);
+      h += '<circle cx="'+px(flip)+'" cy="'+py(fv)+'" r="5" fill="#9b2c2c"/>';
+      h += '<text x="'+px(flip)+'" y="'+(py(fv)-12)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#9b2c2c">flip p*='+flip.toFixed(4)+'</text>';
+      h += '<line x1="'+px(flip)+'" x2="'+px(flip)+'" y1="'+py(fv)+'" y2="'+Y0+'" stroke="#9b2c2c" stroke-width="1" stroke-dasharray="4 3"/>';
+    }
+    h += '<line x1="'+px(p)+'" x2="'+px(p)+'" y1="'+Y1+'" y2="'+Y0+'" stroke="#655d4f" stroke-width="1.5"/>';
+    h += '<circle cx="'+px(p)+'" cy="'+py(evOf(sA,p,profit,loss))+'" r="4" fill="#8a5410"/>';
+    h += '<circle cx="'+px(p)+'" cy="'+py(evOf(sB,p,profit,loss))+'" r="4" fill="#1e6b3a"/>';
+    h += '<text x="'+px(p)+'" y="'+(Y1-6)+'" text-anchor="middle" font-size="11" fill="#655d4f">p='+p.toFixed(2)+'</text>';
+    svg.innerHTML = h;
+  }
+  function run(){
+    var p = parseFloat(els.p.value), profit = parseFloat(els.profit.value), loss = parseFloat(els.loss.value);
+    var sA = parseInt(els['stock-a'].value,10), sB = parseInt(els['stock-b'].value,10), W = parseFloat(els.wealth.value);
+    document.getElementById('ev-p-out').textContent = p.toFixed(2);
+    document.getElementById('ev-profit-out').textContent = money(profit);
+    document.getElementById('ev-loss-out').textContent = money(loss);
+    document.getElementById('ev-stock-a-out').textContent = sA;
+    document.getElementById('ev-stock-b-out').textContent = sB;
+    document.getElementById('ev-wealth-out').textContent = '$' + W;
+    var pa = payoffs(sA, profit, loss), pb = payoffs(sB, profit, loss);
+    var evA = evOf(sA,p,profit,loss), evB = evOf(sB,p,profit,loss);
+    var ceA = ceGain(sA,p,profit,loss,W,mode), ceB = ceGain(sB,p,profit,loss,W,mode);
+    document.getElementById('ev-a-name').textContent = 'Stock A = ' + sA;
+    document.getElementById('ev-b-name').textContent = 'Stock B = ' + sB;
+    document.getElementById('ev-a-rain').textContent = money(pa.rain);
+    document.getElementById('ev-a-dry').textContent = money(pa.dry);
+    document.getElementById('ev-b-rain').textContent = money(pb.rain);
+    document.getElementById('ev-b-dry').textContent = money(pb.dry);
+    var evACell = document.getElementById('ev-a-ev'), evBCell = document.getElementById('ev-b-ev');
+    var ceACell = document.getElementById('ev-a-ce'), ceBCell = document.getElementById('ev-b-ce');
+    evACell.textContent = money(evA); evBCell.textContent = money(evB);
+    ceACell.textContent = ceA === null ? 'undefined (W+payoff ≤ 0)' : money(ceA);
+    ceBCell.textContent = ceB === null ? 'undefined (W+payoff ≤ 0)' : money(ceB);
+    evACell.className = evA >= evB ? 'win-cell' : ''; evBCell.className = evB > evA ? 'win-cell' : '';
+    ceACell.className = (ceA !== null && ceB !== null && ceA >= ceB) ? 'win-cell' : '';
+    ceBCell.className = (ceA !== null && ceB !== null && ceB > ceA) ? 'win-cell' : '';
+    var flip = flipP(sA, sB, profit, loss);
+    drawChart(sA, sB, profit, loss, p, flip);
+    var evWinner = evA >= evB ? 'A (stock ' + sA + ')' : 'B (stock ' + sB + ')';
+    var lines = [];
+    lines.push('Rollback (chance nodes average, decision node maximises):');
+    lines.push('  A=' + sA + ': EV = ' + p.toFixed(2) + '·(' + money(pa.rain) + ') + ' + (1-p).toFixed(2) + '·(' + money(pa.dry) + ') = ' + money(evA) + '   [EV_A(p) = ' + pa.dry.toFixed(2) + ' + ' + (pa.rain-pa.dry).toFixed(2) + 'p]');
+    lines.push('  B=' + sB + ': EV = ' + p.toFixed(2) + '·(' + money(pb.rain) + ') + ' + (1-p).toFixed(2) + '·(' + money(pb.dry) + ') = ' + money(evB) + '   [EV_B(p) = ' + pb.dry.toFixed(2) + ' + ' + (pb.rain-pb.dry).toFixed(2) + 'p]');
+    lines.push('  Decision node folds back to: ' + evWinner + ' at EV ' + money(Math.max(evA,evB)) + '.');
+    if(flip === null) lines.push('Flip probability: none — the two EV lines are parallel; one act dominates at every p.');
+    else if(flip < 0 || flip > 1) lines.push('Flip probability: p* = ' + flip.toFixed(4) + ' lies outside [0,1] — no flip; ' + evWinner + ' wins throughout the feasible range.');
+    else lines.push('Flip probability: p* = ' + flip.toFixed(4) + '. Below p* the lower-stock act wins; above it the higher-stock act wins (check the chart crossing).');
+    if(mode === 'linear') lines.push('Utility: linear, so CE gain = EV. Switch to log to price risk aversion.');
+    else if(ceA === null || ceB === null) lines.push('Utility: log at W=$' + W + ' — a payoff drives wealth to ≤ 0, so log utility is undefined there. Raise wealth or soften profit/loss/stock.');
+    else {
+      var ceWinner = ceA >= ceB ? 'A (stock ' + sA + ')' : 'B (stock ' + sB + ')';
+      lines.push('Utility: log u(W)=ln W at W=$' + W + '. CE gains: A ' + money(ceA) + ', B ' + money(ceB) + ' → CE winner ' + ceWinner + '. Risk premiums (EV−CE): A ' + money(evA-ceA) + ', B ' + money(evB-ceB) + '.');
+      lines.push('Checkpoints at defaults (profit $5, loss $2, A=10, B=20, p=0.40): W=100 → CE $27.90 vs $27.95; W=50 → CE $27.22 vs $22.84.');
+    }
+    document.getElementById('ev-trace').textContent = lines.join('\n');
+    return {p:p, profit:profit, loss:loss, sA:sA, sB:sB, W:W, evA:evA, evB:evB, ceA:ceA, ceB:ceB, flip:flip, mode:mode};
+  }
+  Object.keys(els).forEach(function(k){ els[k].addEventListener('input', run); });
+  run();
+  window.__samples = window.__samples || {};
+  window.__samples.ev = {payoffs: payoffs, evOf: evOf, ceGain: ceGain, flipP: flipP, run: run, setMode: setMode, els: els};
+})();
+</script>
+</section>
+
+<section id="s4">
+<h2><span class="era">1971 – today · Knowledge-driven support</span>§4 Rule-based decision support: MYCIN certainty factors</h2>
+<p>The term &ldquo;decision support system&rdquo; first appears in Gorry &amp; Scott Morton&rsquo;s 1971 <em>Sloan Management Review</em> article, which argued that management information systems served structured decisions and that support for semi-structured and unstructured decisions deserved its own name.<sup><a href="#pref10">[P10]</a></sup><sup><a href="#ref31">[31]</a></sup> Keen &amp; Scott Morton&rsquo;s <em>Decision Support Systems: An Organizational Perspective</em> (1978) supplied the classic definition — systems that &ldquo;couple the intellectual resources of individuals with the capabilities of the computer to improve the quality of decisions&rdquo; for semi-structured problems — and three key concepts: assist in semi-structured tasks, <em>support rather than replace</em> managerial judgment, and improve effectiveness rather than efficiency.<sup><a href="#pref11">[P11]</a></sup><sup><a href="#ref31">[31]</a></sup> Sprague&rsquo;s 1980 framework gave DSS its enduring architecture: a database, a model base, and dialog generation and management software — data, models, dialog.<sup><a href="#pref12">[P12]</a></sup><sup><a href="#ref31">[31]</a></sup></p>
+<p>Where do expert systems sit in that architecture? Inside it. In Power&rsquo;s standard taxonomy, DSS are classified by dominant technology — communications-driven, data-driven, document-driven, knowledge-driven, model-driven — and knowledge-driven DSS &ldquo;are sometimes generically called <em>expert systems</em>.&rdquo;<sup><a href="#ref32">[32]</a></sup><sup><a href="#ref33">[33]</a></sup> Model-driven DSS compute consequences of alternatives with quantitative models (financial, optimisation, simulation — §3&rsquo;s rollback is one); knowledge-driven DSS apply stored domain expertise as rules to suggest a decision.<sup><a href="#ref31">[31]</a></sup> This section runs the knowledge-driven kind with MYCIN&rsquo;s certainty-factor (CF) algebra, exactly as <a href="../chapter-1-the-ai-you-learned-and-the-wall/#s2">Chapter 1 §2</a> states it:</p>
+<div class="math">Premise:    false if any condition CF ≤ 0.2 (stop there);
+            otherwise strength = min(condition CFs)   [weakest link]
+Conclusion: CF(conclusion) = CF(rule) × strength(premise)
+Combine X, Y (both positive):  X + Y(1 − X)   [= X + Y − XY]
+Combine X, Y (both negative):  X + Y + XY
+Otherwise:                     (X + Y) / (1 − min(|X|, |Y|))</div>
+<p>Two properties deserve attention before the widget. First, the 0.2 gate is a <em>cliff</em>: a premise at 0.20 contributes nothing; at 0.21 the rule fires. That discontinuity is deliberate — MYCIN refuses to reason from evidence it barely believes — but it makes small input changes near the gate decisive, which Exercise 3 exploits. Second, combination is order-independent in effect but not in arithmetic path: positive evidence saturates toward 1 (each new contribution is discounted by what is already believed), negative evidence saturates toward −1, and mixed evidence is normalised by the weaker side. The trace below shows every step, in the spirit of MYCIN&rsquo;s WHY/HOW explanations: which rules fired, what each contributed, and why the final band was chosen.</p>
+<h3>The sample: a loan decision</h3>
+<p>Four rules conclude <em>approve</em> with different strengths. Five facts carry CFs in [−1, 1] (positive: evidence for; negative: evidence against; the debt-ratio facts are stated as two separate propositions, as a rule base would):</p>
+<div class="scroll"><table>
+<tr><th>Rule</th><th>IF</th><th>THEN approve</th></tr>
+<tr><td>R1</td><td>income-verified AND debt-ratio-low (ratio &lt; 0.36)</td><td>CF 0.8</td></tr>
+<tr><td>R2</td><td>employment ≥ 5 years</td><td>CF 0.5</td></tr>
+<tr><td>R3</td><td>collateral offered</td><td>CF 0.6</td></tr>
+<tr><td>R4</td><td>debt-ratio-high (ratio ≥ 0.5)</td><td>CF −0.7</td></tr>
+</table></div>
+<p>MYCIN itself reported CFs; turning a CF into an action requires a policy layer on top. The bands used here are <strong>this page&rsquo;s decision policy</strong>, labelled as such — they are the DSS layer, not part of MYCIN&rsquo;s algebra: CF ≥ 0.5 → <strong>Approve</strong>; 0.2 &lt; CF &lt; 0.5 → <strong>Approve with conditions / flag</strong>; −0.2 ≤ CF ≤ 0.2 → <strong>Refer to human</strong>; CF &lt; −0.2 → <strong>Deny</strong>. Note the deliberate echo: the Refer band is exactly the region where no single premise would even have fired. Three presets anchor the arithmetic. <strong>Strong</strong> (income 1, debt-low 1, debt-high −1, employment 1, collateral 1): R1 contributes 0.8, R2 combines to 0.9, R3 to 0.9600 → Approve. <strong>Borderline</strong> (0.6, 0.5, −0.3, 0.3, −0.5): R1 fires at min(0.6, 0.5) = 0.5 → 0.4; R2 fires at 0.3 → 0.15; combined 0.4 + 0.15(1 − 0.4) = 0.4900 → Flag, one hundredth short of Approve. <strong>Weak</strong> (−0.8, −0.9, 0.9, −0.6, 0.7): only R3 (+0.42) and R4 (−0.63) fire; mixed combination (−0.21)/(1 − 0.42) = −0.21/0.58 = −0.3621 → Deny.</p>
+
+<div class="play" id="play-cf">
+  <h3>Try it: fire the loan rules</h3>
+  <p class="hint">Five fact CFs, −1 (strongly against) to +1 (strongly for). The income slider uses a finer 0.01 step so you can sit exactly on the 0.20 cliff by dragging; the others step by 0.05. Watch R1&rsquo;s premise strength (the minimum of income and debt-low), the fire/no-fire gate at 0.2, each contribution, and the running combination. The cliff presets hold everything else silent: income 0.20 leaves R1 mute (CF 0.0000, Refer); income 0.21 fires it (0.8 × 0.21 = 0.1680, still Refer — but now the rule base has spoken).</p>
+  <div class="ctl">
+    <label for="cf-income">Fact: income verified (CF) <output id="cf-income-out">0.60</output></label>
+    <input type="range" id="cf-income" min="-1" max="1" step="0.01" value="0.6">
+  </div>
+  <div class="ctl">
+    <label for="cf-debtlow">Fact: debt ratio low, &lt; 0.36 (CF) <output id="cf-debtlow-out">0.50</output></label>
+    <input type="range" id="cf-debtlow" min="-1" max="1" step="0.05" value="0.5">
+  </div>
+  <div class="ctl">
+    <label for="cf-debthigh">Fact: debt ratio high, ≥ 0.5 (CF) <output id="cf-debthigh-out">−0.30</output></label>
+    <input type="range" id="cf-debthigh" min="-1" max="1" step="0.05" value="-0.3">
+  </div>
+  <div class="ctl">
+    <label for="cf-employ">Fact: employment ≥ 5 years (CF) <output id="cf-employ-out">0.30</output></label>
+    <input type="range" id="cf-employ" min="-1" max="1" step="0.05" value="0.3">
+  </div>
+  <div class="ctl">
+    <label for="cf-collateral">Fact: collateral offered (CF) <output id="cf-collateral-out">−0.50</output></label>
+    <input type="range" id="cf-collateral" min="-1" max="1" step="0.05" value="-0.5">
+  </div>
+  <div class="btnrow" role="group" aria-label="Loan presets">
+    <button type="button" class="btn" id="cf-p-strong">Strong (→ 0.9600 Approve)</button>
+    <button type="button" class="btn" id="cf-p-borderline">Borderline (→ 0.4900 Flag)</button>
+    <button type="button" class="btn" id="cf-p-weak">Weak (→ −0.3621 Deny)</button>
+    <button type="button" class="btn" id="cf-p-cliff20">Cliff: income 0.20 (R1 silent)</button>
+    <button type="button" class="btn" id="cf-p-cliff21">Cliff: income 0.21 (R1 fires)</button>
+  </div>
+  <div class="play-out" id="cf-trace" aria-live="polite"></div>
+  <div class="fan-result">
+    <span class="big" id="cf-final">—</span>
+    <span class="cap" id="cf-band">final CF(approve) and this page&rsquo;s policy band</span>
+  </div>
+</div>
+<script>
+(function(){
+  function combine(x, y){
+    if(x > 0 && y > 0) return x + y*(1-x);
+    if(x < 0 && y < 0) return x + y + x*y;
+    var denom = 1 - Math.min(Math.abs(x), Math.abs(y));
+    if(Math.abs(denom) < 1e-12) return 0;
+    return (x + y) / denom;
+  }
+  function band(cf){
+    if(cf >= 0.5) return 'APPROVE';
+    if(cf > 0.2) return 'APPROVE WITH CONDITIONS / FLAG';
+    if(cf < -0.2) return 'DENY';
+    return 'REFER TO HUMAN';
+  }
+  function evaluate(f){
+    var rules = [
+      {id:'R1', text:'income-verified AND debt-ratio-low', prem: Math.min(f.income, f.debtLow), cfRule: 0.8},
+      {id:'R2', text:'employment ≥ 5y', prem: f.employ5, cfRule: 0.5},
+      {id:'R3', text:'collateral', prem: f.collateral, cfRule: 0.6},
+      {id:'R4', text:'debt-ratio-high', prem: f.debtHigh, cfRule: -0.7}
+    ];
+    var running = 0, started = false, steps = [];
+    rules.forEach(function(r){
+      if(r.prem > 0.2){
+        var contrib = r.cfRule * r.prem;
+        var before = started ? running : null;
+        running = started ? combine(running, contrib) : contrib;
+        started = true;
+        steps.push({id:r.id, text:r.text, prem:r.prem, fired:true, contrib:contrib, before:before, after:running});
+      } else {
+        steps.push({id:r.id, text:r.text, prem:r.prem, fired:false, contrib:0, before: started ? running : null, after: running});
+      }
+    });
+    return {cf: running, band: band(running), steps: steps};
+  }
+  var ids = {income:'cf-income', debtLow:'cf-debtlow', debtHigh:'cf-debthigh', employ5:'cf-employ', collateral:'cf-collateral'};
+  var outs = {income:'cf-income-out', debtLow:'cf-debtlow-out', debtHigh:'cf-debthigh-out', employ5:'cf-employ-out', collateral:'cf-collateral-out'};
+  function fmt2(x){ return (x < 0 ? '−' : '') + Math.abs(x).toFixed(2); }
+  function fmt4(x){ return (x < 0 ? '−' : '') + Math.abs(x).toFixed(4); }
+  function readFacts(){
+    var f = {};
+    Object.keys(ids).forEach(function(k){ f[k] = parseFloat(document.getElementById(ids[k]).value); });
+    return f;
+  }
+  function setFacts(f){
+    Object.keys(ids).forEach(function(k){ document.getElementById(ids[k]).value = f[k]; });
+    run();
+  }
+  function run(){
+    var f = readFacts();
+    Object.keys(ids).forEach(function(k){ document.getElementById(outs[k]).textContent = fmt2(f[k]); });
+    var res = evaluate(f);
+    var lines = [];
+    lines.push('Facts: income ' + fmt2(f.income) + ' · debt-low ' + fmt2(f.debtLow) + ' · debt-high ' + fmt2(f.debtHigh) + ' · employment ' + fmt2(f.employ5) + ' · collateral ' + fmt2(f.collateral));
+    res.steps.forEach(function(s){
+      if(s.fired){
+        lines.push(s.id + ' [' + s.text + ']: premise ' + fmt2(s.prem) + ' > 0.20 → FIRES. Contribution = CF(rule) × premise = ' + fmt4(s.contrib) + '. Running CF: ' + (s.before === null ? '(start) ' + fmt4(s.after) : fmt4(s.before) + ' ⊕ ' + fmt4(s.contrib) + ' = ' + fmt4(s.after)) + '.');
+      } else {
+        lines.push(s.id + ' [' + s.text + ']: premise ' + fmt2(s.prem) + ' ≤ 0.20 → does not fire (0.2 cliff). No contribution.');
+      }
+    });
+    lines.push('HOW: ' + (res.steps.some(function(s){return s.fired;}) ? 'fired rules combined in R1→R4 order with MYCIN algebra (positives saturate via X+Y(1−X); mixed via (X+Y)/(1−min(|X|,|Y|))).' : 'no rule fired; the rule base has no opinion.'));
+    lines.push('Final CF(approve) = ' + fmt4(res.cf) + ' → ' + res.band + ' (bands are this page’s policy layer: ≥0.5 Approve; >0.2 Flag; −0.2..0.2 Refer; <−0.2 Deny).');
+    document.getElementById('cf-trace').textContent = lines.join('\n');
+    document.getElementById('cf-final').textContent = fmt4(res.cf);
+    document.getElementById('cf-band').textContent = res.band + ' — final CF(approve) under this page’s policy bands';
+    return res;
+  }
+  Object.keys(ids).forEach(function(k){ document.getElementById(ids[k]).addEventListener('input', run); });
+  document.getElementById('cf-p-strong').addEventListener('click', function(){ setFacts({income:1, debtLow:1, debtHigh:-1, employ5:1, collateral:1}); });
+  document.getElementById('cf-p-borderline').addEventListener('click', function(){ setFacts({income:0.6, debtLow:0.5, debtHigh:-0.3, employ5:0.3, collateral:-0.5}); });
+  document.getElementById('cf-p-weak').addEventListener('click', function(){ setFacts({income:-0.8, debtLow:-0.9, debtHigh:0.9, employ5:-0.6, collateral:0.7}); });
+  document.getElementById('cf-p-cliff20').addEventListener('click', function(){ setFacts({income:0.2, debtLow:1, debtHigh:-1, employ5:-1, collateral:-1}); });
+  document.getElementById('cf-p-cliff21').addEventListener('click', function(){ setFacts({income:0.21, debtLow:1, debtHigh:-1, employ5:-1, collateral:-1}); });
+  run();
+  window.__samples = window.__samples || {};
+  window.__samples.cf = {combine: combine, band: band, evaluate: evaluate, setFacts: setFacts, run: run};
+})();
+</script>
+<p>Notice what the trace gives you that a bare score does not: an audit path. A loan officer can see that Borderline failed to reach Approve because collateral evidence was negative and employment evidence was thin — and can see exactly which single fact, moved how far, would change the outcome (Exercise 3). That explainability is why knowledge-driven DSS deployed for fraud detection, scheduling, medical diagnosis, and advisory systems, and why rule layers still sit around modern models where a decision must be justified line by line.<sup><a href="#ref31">[31]</a></sup> The Toolbox carries the living descendants: <a href="../the-toolbox-learn-it-run-it/#a3">CLIPS</a>, the expert-system shell, and <a href="../the-toolbox-learn-it-run-it/#a5">Drools</a>, the rule engine a developer meets today. The honest limit, from Chapter 1: the rules still have to come from somewhere, and CFs are not probabilities — they combine evidence without a probabilistic semantics, which is precisely the gap §3&rsquo;s expected-utility machinery was built to fill.</p>
+</section>
+
+<section id="s5">
+<h2><span class="era">1977 – today · Multi-criteria judgment</span>§5 AHP: pairwise judgments into weights</h2>
+<p>Thomas L. Saaty&rsquo;s &ldquo;A Scaling Method for Priorities in Hierarchical Structures&rdquo; (<em>Journal of Mathematical Psychology</em> 15, 1977, pp. 234–281) introduced pairwise-comparison matrices, eigenvector priorities, the consistency measure (λ<sub>max</sub> − <em>n</em>)/(<em>n</em> − 1), and the 1–9 scale; his book <em>The Analytic Hierarchy Process</em> (McGraw-Hill, 1980) named and systematised the method.<sup><a href="#ref34">[34]</a></sup><sup><a href="#ref35">[35]</a></sup><sup><a href="#pref13">[P13]</a></sup><sup><a href="#ref37">[37]</a></sup> The 1977 paper contains all of AHP&rsquo;s building blocks but never uses the name &ldquo;Analytic Hierarchy Process&rdquo; — that title came a few years later.<sup><a href="#ref36">[36]</a></sup> The idea, in one line: people judge ratios more reliably than absolute weights, so elicit pairwise ratios, extract weights from the matrix, and measure how self-contradictory the judgments were.</p>
+<p>Saaty&rsquo;s 1977 scale (Table 1 of the paper, read directly) anchors odd intensities verbally; even numbers are compromises; reciprocals are entered, not judged (<em>a<sub>ji</sub></em> = 1/<em>a<sub>ij</sub></em>):<sup><a href="#ref34">[34]</a></sup></p>
+<div class="scroll"><table>
+<tr><th>Intensity</th><th>1977 definition</th><th>Explanation (1977)</th></tr>
+<tr><td>1</td><td>Equal importance</td><td>Two activities contribute equally to the objective</td></tr>
+<tr><td>3</td><td>Weak importance of one over another</td><td>Experience and judgment slightly favor one activity over another</td></tr>
+<tr><td>5</td><td>Essential or strong importance</td><td>Experience and judgment strongly favor one activity over another</td></tr>
+<tr><td>7</td><td>Demonstrated importance</td><td>An activity is strongly favored and its dominance is demonstrated in practice</td></tr>
+<tr><td>9</td><td>Absolute importance</td><td>The evidence favoring one activity over another is of the highest possible order of affirmation</td></tr>
+<tr><td>2, 4, 6, 8</td><td>Intermediate values</td><td>When compromise is needed</td></tr>
+</table></div>
+<p>Modern texts relabel the anchors — 3 moderate, 5 strong, 7 very strong, 9 extreme — a wording drift worth knowing when you read current AHP software.<sup><a href="#ref38">[38]</a></sup><sup><a href="#ref39">[39]</a></sup> Saaty&rsquo;s rationale for stopping at 9 invoked the 7±2 limit on simultaneous discrimination: nine unit-spaced intensities from identity (1) to the highest ratio (9), with zero excluded because a zero-weight element is eliminated from comparison.<sup><a href="#ref34">[34]</a></sup></p>
+<h3>Weights, consistency, and two ways to compute them</h3>
+<p>For a positive reciprocal matrix <em>A</em>, consistency means <em>a<sub>ij</sub>·a<sub>jk</sub></em> = <em>a<sub>ik</sub></em> for all <em>i, j, k</em>, equivalently λ<sub>max</sub> = <em>n</em>. Saaty&rsquo;s original priorities are the normalised principal (Perron) eigenvector: <em>Aw</em> = λ<sub>max</sub><em>w</em>, Σ<em>w<sub>i</sub></em> = 1.<sup><a href="#ref34">[34]</a></sup> Inconsistency is measured by <strong>CI</strong> = (λ<sub>max</sub> − <em>n</em>)/(<em>n</em> − 1) — minus the average of the nonprincipal eigenvalues — and normalised as <strong>CR</strong> = CI/RI, where RI is the mean CI of randomly generated reciprocal matrices.<sup><a href="#ref34">[34]</a></sup><sup><a href="#ref39">[39]</a></sup> Saaty&rsquo;s canonical 1980 random indices are RI(3) = 0.58, RI(4) = 0.90, RI(5) = 1.12 (his 1977 simulation averages differed — 0.416, 0.851, 1.115 — so attribute 0.58/0.90/1.12 to 1980, not 1977).<sup><a href="#ref38">[38]</a></sup><sup><a href="#ref39">[39]</a></sup><sup><a href="#ref34">[34]</a></sup> The standard acceptability rule is CR ≤ 0.10; above it, revise the judgments.<sup><a href="#ref46">[46]</a></sup> Stricter small-matrix limits (often quoted as 0.05 for <em>n</em>=3, 0.08 for <em>n</em>=4) rest on a single secondary source in the research for this page, so treat them as often-quoted guidance rather than flat Saaty doctrine.<sup><a href="#ref39">[39]</a></sup> Later simulations refined RI slightly — Alonso &amp; Lamata (2006) give 0.5245 for <em>n</em>=3, making CR stricter for 3×3 — and questioned the flat 10% rule for large matrices; Saaty&rsquo;s 1980 table remains the standard reference.<sup><a href="#pref15">[P15]</a></sup><sup><a href="#ref44">[44]</a></sup><sup><a href="#ref45">[45]</a></sup></p>
+<p>The widget computes weights by row geometric means — the closed-form solution of logarithmic least squares (LLS): minimise Σ[log <em>a<sub>ij</sub></em> − log(<em>w<sub>i</sub></em>/<em>w<sub>j</sub></em>)]<sup>2</sup>, giving <em>w<sub>i</sub></em> ∝ (Π<sub><em>j</em></sub> <em>a<sub>ij</sub></em>)<sup>1/<em>n</em></sup>.<sup><a href="#ref41">[41]</a></sup> That is a different estimator from Saaty&rsquo;s eigenvector, with one saving fact, stated here as sourced fact: the two coincide for consistent matrices of any size, and for <em>all</em> reciprocal 3×3 matrices, consistent or not (Saaty &amp; Vargas Theorem 3; Saaty&rsquo;s ISAHP 2001 consistency paper states the geometric-mean result &ldquo;coincides with the principal eigenvector for n = 3 but deviates from it for n &gt; 3&rdquo;).<sup><a href="#ref40">[40]</a></sup><sup><a href="#ref42">[42]</a></sup> Every matrix on this page is 3×3, so the hand-computable geometric mean <em>is</em> Saaty&rsquo;s eigenvector, exactly — verified both ways to four decimals on all four matrices. For <em>n</em> ≥ 4 with inconsistency, iterate the eigenvector (power iteration) or label the geometric mean an approximation. Saaty preferred the eigenvector because matrix powers capture dominance through indirect comparisons; LLS defenders reply that it is the maximum-likelihood estimator under lognormal judgment errors — a genuine, unresolved fork with identical 3×3 behaviour.<sup><a href="#ref42">[42]</a></sup></p>
+<h3>The worked example: choose a development laptop</h3>
+<p>Criteria: Price, Performance, Portability. Judgments: Performance over Price 2; Price over Portability 2; Performance over Portability 3. The criteria matrix (rows/columns Price, Performance, Portability) is [[1, 1/2, 2], [2, 1, 3], [1/2, 1/3, 1]], giving weights Price 0.2970, Performance 0.5396, Portability 0.1634; λ<sub>max</sub> = 3.0092; CI = 0.0046; CR = 0.0046/0.58 = 0.0079 — comfortably PASS. Options A, B, C are then compared under each criterion:</p>
+<div class="scroll"><table>
+<tr><th>Matrix</th><th>Judgments</th><th>Weights (A, B, C)</th><th>λ<sub>max</sub></th><th>CR</th></tr>
+<tr><td>Price (cheaper preferred)</td><td>A&gt;B 2, A&gt;C 4, B&gt;C 2</td><td>0.5714, 0.2857, 0.1429</td><td>3.0000</td><td>0.0000 (perfectly consistent)</td></tr>
+<tr><td>Performance</td><td>B&gt;A 3, C&gt;A 5, C&gt;B 2</td><td>0.1095, 0.3090, 0.5816</td><td>3.0037</td><td>0.0032</td></tr>
+<tr><td>Portability</td><td>B&gt;A 2, A&gt;C 2, B&gt;C 3</td><td>0.2970, 0.5396, 0.1634</td><td>3.0092</td><td>0.0079</td></tr>
+</table></div>
+<div class="math">Final score = Σcriteria (criterion weight × option weight under that criterion)
+A = 0.2970(0.5714) + 0.5396(0.1095) + 0.1634(0.2970) = 0.2773
+B = 0.2970(0.2857) + 0.5396(0.3090) + 0.1634(0.5396) = 0.3398
+C = 0.2970(0.1429) + 0.5396(0.5816) + 0.1634(0.1634) = 0.3829
+C wins — the performance-heavy criteria (0.5396) reward C’s performance dominance.
+Scores sum to 1.0000.</div>
+<p>Now break it. The cyclic preset judges Price &gt; Performance 3, Performance &gt; Portability 3, Portability &gt; Price 3 — rock-paper-scissors judgments. Weights collapse to 1/3 each, λ<sub>max</sub> = 4.3333, CI = 0.6667, CR = 1.1494: FAIL by an order of magnitude. AHP&rsquo;s gift is not the weights; it is that the method <em>tells</em> you when your judgments contradict themselves, before the ranking launders them into false precision.</p>
+
+<div class="play" id="play-ahp">
+  <h3>Try it: pairwise judgments, live consistency</h3>
+  <p class="hint">Each slider states one pairwise judgment on Saaty&rsquo;s 1–9 scale (&ldquo;X is n× as important as Y&rdquo;); reciprocals are automatic. Weights (geometric mean = eigenvector for 3×3), λ<sub>max</sub>, CI, and CR update live against the 0.10 threshold. The worked-example preset reproduces the printed numbers (criteria CR 0.0079; finals A 0.2773, B 0.3398, C 0.3829). The cyclic preset rewrites only the criteria judgments into a cycle (CR 1.1494, FAIL) — watch the final ranking keep computing anyway, and ask whether you should trust it.</p>
+  <div class="btnrow" role="group" aria-label="AHP presets">
+    <button type="button" class="btn" id="ahp-p-worked">Worked example</button>
+    <button type="button" class="btn" id="ahp-p-cyclic">Cyclic judgments (criteria only)</button>
+  </div>
+  <div id="ahp-blocks"></div>
+  <h4 style="margin:18px 0 4px">Final ranking (criteria-weighted)</h4>
+  <div id="ahp-bars"></div>
+  <div class="play-out" id="ahp-trace" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var RI3 = 0.58;
+  // Slider position -8..8: 0 -> ratio 1; +k -> left is (k+1)x right; -k -> right is (k+1)x left.
+  function posToRatio(pos){ return pos >= 0 ? pos + 1 : 1 / (1 - pos); }
+  function ratioToPos(r){
+    if(r >= 1) return Math.round(r) - 1;
+    return -(Math.round(1/r) - 1);
+  }
+  var MATRICES = [
+    {key:'criteria', title:'Criteria weights — Price, Performance, Portability', names:['Price','Performance','Portability'],
+     pairs:[[0,1],[0,2],[1,2]], worked:[ratioToPos(1/2), ratioToPos(2), ratioToPos(3)]},
+    {key:'price', title:'Options under Price (cheaper preferred) — A, B, C', names:['A','B','C'],
+     pairs:[[0,1],[0,2],[1,2]], worked:[ratioToPos(2), ratioToPos(4), ratioToPos(2)]},
+    {key:'perf', title:'Options under Performance — A, B, C', names:['A','B','C'],
+     pairs:[[0,1],[0,2],[1,2]], worked:[ratioToPos(1/3), ratioToPos(1/5), ratioToPos(1/2)]},
+    {key:'port', title:'Options under Portability — A, B, C', names:['A','B','C'],
+     pairs:[[0,1],[0,2],[1,2]], worked:[ratioToPos(1/2), ratioToPos(2), ratioToPos(3)]}
+  ];
+  function buildMatrix(m, positions){
+    var A = [[1,1,1],[1,1,1],[1,1,1]];
+    m.pairs.forEach(function(pr, i){
+      var r = posToRatio(positions[i]);
+      A[pr[0]][pr[1]] = r; A[pr[1]][pr[0]] = 1/r;
+    });
+    return A;
+  }
+  function analyse(A){
+    var n = 3, gm = [], sum = 0;
+    for(var i=0;i<n;i++){ var p = 1; for(var j=0;j<n;j++) p *= A[i][j]; gm[i] = Math.pow(p, 1/n); sum += gm[i]; }
+    var w = gm.map(function(g){ return g/sum; });
+    var lam = 0;
+    for(var i2=0;i2<n;i2++){ var s = 0; for(var j2=0;j2<n;j2++) s += A[i2][j2]*w[j2]; lam += s/w[i2]; }
+    lam /= n;
+    var ci = (lam - n)/(n - 1), cr = ci/RI3;
+    return {w:w, lambdaMax:lam, ci:ci, cr:cr, pass: cr <= 0.10};
+  }
+  function fmt4(x){ return x.toFixed(4); }
+  function pairText(m, pair, pos){
+    var L = m.names[pair[0]], R = m.names[pair[1]];
+    if(pos === 0) return L + ' and ' + R + ': equal importance (1×)';
+    if(pos > 0) return L + ' is ' + (pos+1) + '× as important as ' + R;
+    return R + ' is ' + (1-pos) + '× as important as ' + L;
+  }
+  var state = {};
+  MATRICES.forEach(function(m){ state[m.key] = m.worked.slice(); });
+  var blocksEl = document.getElementById('ahp-blocks');
+  function renderBlocks(){
+    var h = '';
+    MATRICES.forEach(function(m){
+      h += '<div class="matrix-block"><h4>' + m.title + '</h4>';
+      m.pairs.forEach(function(pr, i){
+        var id = 'ahp-' + m.key + '-' + i;
+        h += '<div class="ctl"><label for="' + id + '">' + m.names[pr[0]] + ' vs ' + m.names[pr[1]] + ' <output id="' + id + '-out"></output></label>' +
+             '<input type="range" id="' + id + '" min="-8" max="8" step="1" value="' + state[m.key][i] + '"></div>';
+      });
+      h += '<div class="mres" id="ahp-res-' + m.key + '"></div></div>';
+    });
+    blocksEl.innerHTML = h;
+    MATRICES.forEach(function(m){
+      m.pairs.forEach(function(pr, i){
+        document.getElementById('ahp-' + m.key + '-' + i).addEventListener('input', function(ev){
+          state[m.key][i] = parseInt(ev.target.value, 10); run();
+        });
+      });
+    });
+  }
+  function run(){
+    var results = {};
+    MATRICES.forEach(function(m){
+      m.pairs.forEach(function(pr, i){
+        document.getElementById('ahp-' + m.key + '-' + i + '-out').textContent = pairText(m, pr, state[m.key][i]);
+      });
+      var res = analyse(buildMatrix(m, state[m.key]));
+      results[m.key] = res;
+      document.getElementById('ahp-res-' + m.key).textContent =
+        'Weights: ' + m.names.map(function(nm, i){ return nm + ' ' + fmt4(res.w[i]); }).join(' · ') +
+        ' (sum ' + res.w.reduce(function(a,b){return a+b;},0).toFixed(4) + ')\n' +
+        'λmax = ' + fmt4(res.lambdaMax) + ' · CI = (λmax−3)/2 = ' + fmt4(res.ci) + ' · CR = CI/0.58 = ' + fmt4(res.cr) + ' → ' + (res.pass ? 'PASS (≤ 0.10)' : 'FAIL (> 0.10 — revise judgments)');
+    });
+    var cw = results.criteria.w;
+    var finals = [0,1,2].map(function(o){
+      return cw[0]*results.price.w[o] + cw[1]*results.perf.w[o] + cw[2]*results.port.w[o];
+    });
+    var win = finals.indexOf(Math.max.apply(null, finals));
+    var bars = '';
+    ['A','B','C'].forEach(function(nm, i){
+      bars += '<div class="bar-row"><span>Laptop ' + nm + (i === win ? ' ★' : '') + '</span><div class="bar-track"><div class="bar-fill' + (i === win ? ' win' : '') + '" style="width:' + (finals[i]*100).toFixed(2) + '%"></div></div><span class="bar-val">' + fmt4(finals[i]) + '</span></div>';
+    });
+    document.getElementById('ahp-bars').innerHTML = bars;
+    var allPass = MATRICES.every(function(m){ return results[m.key].pass; });
+    document.getElementById('ahp-trace').textContent =
+      'Final scores: A ' + fmt4(finals[0]) + ' · B ' + fmt4(finals[1]) + ' · C ' + fmt4(finals[2]) + ' (sum ' + finals.reduce(function(a,b){return a+b;},0).toFixed(4) + '). Winner: Laptop ' + ['A','B','C'][win] + '.\n' +
+      (allPass ? 'All four matrices pass CR ≤ 0.10. The ranking is internally consistent — which certifies the judgments cohere, not that they are right.'
+               : 'WARNING: at least one matrix fails CR ≤ 0.10. The ranking above still computes, but inconsistent judgments make it indefensible. Revise the failing comparisons first.');
+    return {results: results, finals: finals};
+  }
+  function applyWorked(){ MATRICES.forEach(function(m){ state[m.key] = m.worked.slice(); }); renderBlocks(); run(); }
+  function applyCyclic(){
+    // Price>Perf 3, Perf>Port 3, Port>Price 3 -> pairs (Price,Perf)+2, (Price,Port)-2, (Perf,Port)+2
+    state.criteria = [2, -2, 2];
+    renderBlocks(); run();
+  }
+  document.getElementById('ahp-p-worked').addEventListener('click', applyWorked);
+  document.getElementById('ahp-p-cyclic').addEventListener('click', applyCyclic);
+  renderBlocks(); run();
+  window.__samples = window.__samples || {};
+  window.__samples.ahp = {analyse: analyse, buildMatrix: buildMatrix, posToRatio: posToRatio, run: run,
+    applyWorked: applyWorked, applyCyclic: applyCyclic, state: state, matrices: MATRICES};
+})();
+</script>
+<div class="callout honest">
+  <p class="label">The honest caveat: rank reversal</p>
+  <p>AHP&rsquo;s weights are only as stable as its alternative set. Belton &amp; Gear (<em>Omega</em> 11(3), 1983) first demonstrated <strong>rank reversal</strong>: adding an exact copy of a non-optimal alternative can change the ranking of the originals under sum-normalisation, violating independence of irrelevant alternatives.<sup><a href="#pref14">[P14]</a></sup><sup><a href="#ref43">[43]</a></sup> Saaty&rsquo;s camp replied that some reversals are legitimate — a new alternative can genuinely change what the criteria mean — and that absolute-measurement mode avoids the copy-alternative case; critics hold that any dependence of the A-vs-B order on an irrelevant C undermines defensibility.<sup><a href="#ref43">[43]</a></sup> Guidance (labelled as guidance, not history): check rankings for reversal sensitivity, or use absolute measurement, before treating small score gaps as decisive. §6 shows AHP in live use anyway — contested and used, both at once.</p>
+<p>AHP is one judge among many. The companion page <a href="../mcdm-samples/"><strong>MCDM Samples: One Problem, Many Judges</strong></a> runs AHP beside nine other multi-criteria engines — SAW, TOPSIS, PROMETHEE, ELECTRE, PAPRIKA, AIRM, ANP, MACBETH, and MAGIQ — on a single decision, so you can watch the same data crown different runners-up under different philosophies of judgment.</p>
+</div>
+</section>
+
+<section id="s6">
+<h2><span class="era">Today · Modern addresses</span>§6 Where they live now</h2>
+<p>None of the five techniques died; each moved. The table is the map; the paragraphs underneath carry the version scopes and honest limits.</p>
+<div class="scroll"><table>
+<tr><th>Technique (§)</th><th>Modern address</th><th>Run it</th></tr>
+<tr><td>Decision tables (§1)</td><td>Drools spreadsheet tables compiling to DRL; DMN decision tables (OMG standard, Camunda engine)</td><td><a href="../the-toolbox-learn-it-run-it/#a5">Toolbox: Drools</a></td></tr>
+<tr><td>ID3 trees (§2)</td><td>CART in scikit-learn; ensembles — random forests, XGBoost, LightGBM</td><td><a href="../the-toolbox-learn-it-run-it/#c1">scikit-learn</a> · <a href="../the-toolbox-learn-it-run-it/#c2">XGBoost</a> · <a href="../the-toolbox-learn-it-run-it/#c3">LightGBM</a> · <a href="../the-toolbox-learn-it-run-it/#c4">Weka</a></td></tr>
+<tr><td>Expected value (§3)</td><td>Bayesian A/B testing expected loss; value-of-information analysis in health technology assessment</td><td><a href="../chapter-1-the-ai-you-learned-and-the-wall/#s5">Chapter 1 §5</a> · <a href="../the-toolbox-learn-it-run-it/#path">Toolbox path</a></td></tr>
+<tr><td>MYCIN rules (§4)</td><td>Knowledge-driven DSS absorbed into BI/analytics; rule engines and expert-system shells</td><td><a href="../the-toolbox-learn-it-run-it/#a3">CLIPS</a> · <a href="../the-toolbox-learn-it-run-it/#a5">Drools</a></td></tr>
+<tr><td>AHP (§5)</td><td>Public-sector weighting (US organ allocation); procurement case studies; AHP software</td><td><a href="../the-toolbox-learn-it-run-it/#choosing">Toolbox choosing guide</a></td></tr>
+</table></div>
+<h3>Decision tables → rule engines and a standard</h3>
+<p>Drools still supports decision tables as an authoring form: you write rules in an XLS/XLSX spreadsheet — one row per rule, columns for conditions and actions, under <code>RuleSet</code>/<code>RuleTable</code> headers — and Drools compiles them into DRL rules.<sup><a href="#ref47">[47]</a></sup> In the 8-series the spreadsheet must carry a <code>.drl</code> infix (<code>.drl.xls</code>, <code>.drl.xlsx</code>, <code>.drl.csv</code>) to be compiled as a decision table, and Business Central — the 7.x upload surface — is retired, so do not present Business Central upload as the current workflow.<sup><a href="#ref48">[48]</a></sup> The table also survives as a standard: DMN (Decision Model and Notation), administered by the OMG, defines decision tables — input columns, output columns, one rule per row, and a hit policy for overlapping rows (Unique, Collect, …) — and Camunda implements DMN decision tables in its DMN engine.<sup><a href="#ref49">[49]</a></sup><sup><a href="#ref50">[50]</a></sup><sup><a href="#ref51">[51]</a></sup> Version-scope that claim: the Camunda reference read for this page is the 7.4 manual (DMN 1.1 decision tables); no current DMN version number is printed here because none was verified from a primary page.<sup><a href="#ref50">[50]</a></sup> Drools-native spreadsheet tables and DMN tables are different, non-interchangeable assets — two modern descendants of the 1960s table idea, not one thing.<sup><a href="#ref47">[47]</a></sup> §1&rsquo;s single-hit checks reappear as DMN&rsquo;s Unique hit policy: exactly one row may be true.<sup><a href="#ref49">[49]</a></sup></p>
+<h3>ID3 trees → CART, then ensembles</h3>
+<p>The direct descendant is §2&rsquo;s own snippet: scikit-learn&rsquo;s CART-style <code>DecisionTreeClassifier</code> with <code>export_text</code> printing indented rules — the modern equivalent of printing an ID3 tree as rules.<sup><a href="#ref15">[15]</a></sup><sup><a href="#ref17">[17]</a></sup> The lasting answer to single-tree instability was ensembles. Bagging (Breiman, 1996) averages trees trained on bootstrap resamples, turning variance into a resource.<sup><a href="#pref16">[P16]</a></sup> Random forests (Breiman, 2001) add per-split feature randomness.<sup><a href="#pref17">[P17]</a></sup> Gradient boosting (Friedman, 2001) fits each new shallow tree to the negative gradient of a differentiable loss — sequential error correction reducing bias where bagging reduces variance.<sup><a href="#pref18">[P18]</a></sup> XGBoost (Chen &amp; Guestrin, 2016) made boosted trees scalable and regularised; LightGBM (Ke et al., 2017) sped training with histogram binning, gradient-based one-side sampling, and exclusive feature bundling.<sup><a href="#ref64">[64]</a></sup><sup><a href="#ref65">[65]</a></sup> On typical medium-sized tabular data — thousands to ~10,000 rows of heterogeneous named columns — tree ensembles remained state-of-the-art against tuned deep networks in the largest independent benchmark (45 datasets, 20,000 compute-hours of tuning, NeurIPS 2022), winning at every tuning budget and training faster; an earlier 11-dataset study (NeurIPS 2021) found no universal winner, with the best tabular Transformer ahead on most of its admittedly DL-friendly tasks at default settings and tuned GBDT dominating on several others.<sup><a href="#ref62">[62]</a></sup><sup><a href="#ref63">[63]</a></sup> Scope both claims: the tree edge is a fact about data shape (irregular targets, uninformative columns, meaningful axes), not a universal law, and deep learning keeps its decisive wins on unstructured data. Chapter 3 returns to tabular evidence from the neural side.</p>
+<h3>Expected value → expected loss and the price of information</h3>
+<p>Expected-value reasoning is the decision rule inside <em>Bayesian</em> A/B testing — the claim belongs to the Bayesian branch specifically; frequentist testing does not decide by expected value. VWO&rsquo;s published method (Stucchio, 2015) defines the loss of shipping a variant as the uplift forgone if it is actually worse, defines expected loss as the expected value of that loss over the joint posterior, and stops the test when a variant&rsquo;s expected loss falls below a pre-set tolerance ε — preferring expected loss to the raw error probability because probability alone treats all errors as equally bad.<sup><a href="#ref52">[52]</a></sup> Enumerate the possible worlds, attach a loss to the decision in each, weight by probability, minimise: §3&rsquo;s rollback with a posterior where the hand-written chance node used to be. The same rollback, priced, survives in health technology assessment: value-of-information analysis — used in a York/Sheffield pilot to support NICE&rsquo;s research recommendations across six named appraisals — values further research by how much it would reduce the chance of a wrong adoption decision, comparing expected benefit against cost.<sup><a href="#ref53">[53]</a></sup> EVPI (expected value of perfect information) is the tree rolled back twice — once with uncertainty resolved before the choice, once after — with the difference priced as the most further research could be worth.<sup><a href="#ref54">[54]</a></sup> Print the pilot claim as scoped; &ldquo;NICE requires EVPI&rdquo; was not verified from the current methods manual and is not claimed here.</p>
+<h3>MYCIN rules → absorbed, renamed, still load-bearing</h3>
+<p>DSS did not die; it was absorbed. Power&rsquo;s periodisation runs model-driven DSS (late 1960s) → DSS theory (1970s) → financial planning systems, spreadsheet DSS, group DSS (early/mid-1980s) → data warehouses, executive information systems, OLAP, and business intelligence (late 1980s/early 1990s) → knowledge-driven and web-based DSS (mid-1990s).<sup><a href="#ref31">[31]</a></sup> Sprague&rsquo;s triad — data, models, dialog — is recognisably the architecture of a modern analytics dashboard with a model behind it; say <em>absorbed and renamed</em>, not replaced.<sup><a href="#ref31">[31]</a></sup> The knowledge-driven stream lives on wherever a decision must be justified line by line: rule engines (Drools, §6 above), expert-system shells (CLIPS), and rule layers around statistical models. Run them from the Toolbox&rsquo;s <a href="../the-toolbox-learn-it-run-it/#sec-logic">logic &amp; rules section</a>.</p>
+<h3>AHP → contested, and used anyway</h3>
+<p>AHP is in live public-sector use: the US organ-allocation system (OPTN/HRSA) used community AHP pairwise exercises to weight allocation attributes for lungs (2020 exercises; policy implemented 9 March 2023) and ran AHP exercises for kidney and pancreas allocation in 2022.<sup><a href="#ref55">[55]</a></sup><sup><a href="#ref56">[56]</a></sup> In procurement, a 2020 case study at an Indonesian oil-drilling company used AHP over five criteria (quality, delivery, cost, service, IT) to rank four operational-vehicle vendors and select one (service most significant; vendor PMS selected).<sup><a href="#ref57">[57]</a></sup> A 2023 industrial-engineering case study used AHP weights (delivery 0.401, price 0.296, quality 0.197) plus a rating scale to select a packaging supplier for a bottled-water manufacturer in Samarinda, Indonesia.<sup><a href="#ref58">[58]</a></sup> Those cases prove use, not efficacy — they do not show AHP outperformed alternatives or that the selections endured. Software remains obtainable: SuperDecisions v3.2 (Creative Decisions Foundation) is downloadable for Windows/macOS, labelled by the Foundation itself as a legacy desktop release — not actively maintained — and the open-source AHP-OS (GPL-3.0) can be self-hosted.<sup><a href="#ref59">[59]</a></sup><sup><a href="#ref60">[60]</a></sup> Rank reversal (§5) is still the first criticism AHP&rsquo;s own proponents answer, decades after Belton &amp; Gear — and the method remains in use anyway, including in organ-allocation weighting in 2020–2023.<sup><a href="#ref61">[61]</a></sup><sup><a href="#ref55">[55]</a></sup></p>
+<div class="callout good">
+  <p class="label">The territory, mapped</p>
+  <p>Knowledge is the map; the build is the territory. Chapter 1 mapped these five techniques; this page made you build with them — a table you can prove complete, a tree you can grow two ways, a rollback with a flip point you can defend, rules whose audit trail you can read, weights whose inconsistency you can measure. Run them again, break them differently, and take the modern addresses above when you want the production versions. The <a href="../the-toolbox-learn-it-run-it/#choosing">choosing guide</a> routes each technique to its tool; the <a href="../how-ai-broke-through/">series home</a> routes you onward.</p>
+</div>
+</section>
+
+<section id="exercises">
+<h2><span class="era">Homework · Three builds</span>Exercises</h2>
+<div class="exbox">
+<h3>Exercise 1 — Complete the postage table a different defensible way</h3>
+<p>The §1 completion added (N,Y,N) → $7 and (N,N,Y) → $15. Produce a <em>different</em> completion that still passes completeness, consistency, and redundancy in the checker, and defend your charges in writing: state your pricing principles first (for example: express must always cost strictly more than standard at fixed weight and membership; membership must never cost more than non-membership; heavy must never cost less than light), then show your table obeys them on all eight combinations. One defensible direction: price heavy-member-standard at $6 (member heavy standard between light-nonmember $4 and heavy-member-express $9) and heavy-nonmember-express at $14 (express premium smaller than the page&rsquo;s $3 over $12). Any completion is acceptable if the checker passes it and the defence checks every pair your principles constrain. Bonus: express your completion with a dash somewhere it was not before, and say what business claim that dash makes.</p>
+</div>
+<div class="exbox">
+<h3>Exercise 2 — Find the flip probability by hand, before the slider</h3>
+<p>Without touching the §3 widget: write EV<sub>10</sub>(<em>p</em>) and EV<sub>20</sub>(<em>p</em>) from the payoff table, solve for the <em>p</em> where they cross, and verify your answer at <em>p</em> = 0.28 (stock 10 should win: $24.80 vs $24.40) and <em>p</em> = 0.29 (stock 20 should win: $25.15 vs $25.45). You should get <em>p</em>* = 20/70 = 0.2857. Then generalise: with profit <em>a</em> and loss <em>b</em> (demands still 20/5), derive <em>p</em>* for stock 10 vs stock 20 in closed form, and check your formula against the widget at profit $8, loss $1. Finally, in two sentences: what does it mean, operationally, that <em>p</em>* = 0.2857 while the forecast says 0.40?</p>
+</div>
+<div class="exbox">
+<h3>Exercise 3 — Move the borderline loan to Approve with one fact</h3>
+<p>Load the Borderline preset (CF 0.4900, Flag). Change exactly one fact CF — one slider — to reach Approve (CF ≥ 0.5), and record the smallest such move you can find. Then explain, in your own words, why MYCIN&rsquo;s cliff makes small changes matter: your explanation must cover (a) why a premise at 0.20 and 0.21 differ categorically, not gradually; (b) why R1&rsquo;s premise is a minimum, so raising income alone does nothing while debt-low stays at 0.5; and (c) why positive combination saturates, so the last 0.01 of CF is harder to earn than the first. Check yourself: one smallest move is employment 0.30 → 0.35 (R2 contributes 0.175; 0.4 + 0.175×0.6 = 0.5050, Approve). Raising debt-low 0.50 → 0.55 also works (R1 premise 0.55 → 0.44; combined 0.44 + 0.15×0.56 = 0.5240). Raising income alone, even to 1.00, does not — say why before you try it.</p>
+</div>
+</section>
+
+<section id="references">
+<h2><span class="era">Sources · Verified 2026-12-02</span>References</h2>
+<div class="refs-note">Every historical or factual claim on this page traces to the sources below. URLs are verbatim from the research strands behind this page, with one canonicalisation: the Camunda DMN tutorial URL is given as its canonical document URL (tracking parameters stripped). Print sources are listed separately and cited as [P…]. Worked examples (postage table, fishing tree, umbrella rollback, loan rules, laptop AHP) were recomputed independently before publication; the scikit-learn output was re-run under scikit-learn 1.9.1.</div>
+<ol class="refs">
+<li id="ref1">Vanthienen, J. Decision tables history, Part 1 (Business Rules Community) — first reported 1957; GE/Sutherland/USAF story; three C&rsquo;s; DETAB-X/CSA/CODASYL 1982; compilation as execution trees. <a href="https://BRcommunity.com/articles.php?id=b637">https://BRcommunity.com/articles.php?id=b637</a></li>
+<li id="ref2">LogicGem. Decision tables history — 1958 four-weeks story; CSA Z243.1-1970 obtainable through ANSI. <a href="https://logicgem.com/decision-tables/">https://logicgem.com/decision-tables/</a></li>
+<li id="ref3">Computer History Museum. Burt Grad GE/IBM records catalogue — Integrated Systems Project, Ft. Wayne, late 1957; CUC TABSOL. <a href="https://www.computerhistory.org/collections/catalog/102726885">https://www.computerhistory.org/collections/catalog/102726885</a></li>
+<li id="ref4">DETAB/65 folder (primary): Chapman &amp; Callahan algorithm paper, User&rsquo;s Manual, Language manual — ELSE-RULE; redundancy/contradiction/incompleteness definitions; IF…GO TO output forms; DETAB-X source note. <a href="https://archive.computerhistory.org/resources/access/text/2022/08/102726578-05-01-acc.pdf">https://archive.computerhistory.org/resources/access/text/2022/08/102726578-05-01-acc.pdf</a></li>
+<li id="ref5">Description of basic algorithm: DETAB/65 preprocessor (<em>Communications of the ACM</em>) — generator produces simple COBOL conditional statements. <a href="https://cacm.acm.org/research/description-of-basic-algorithm-detab-65-preprocessor/">https://cacm.acm.org/research/description-of-basic-algorithm-detab-65-preprocessor/</a></li>
+<li id="ref6">DIN catalogue. DIN 66241, Edition 1979-01 — decision table, description medium. <a href="https://www.din.de/en/getting-involved/standards-committees/natg/drafts/wdc-beuth:din21:783773">https://www.din.de/en/getting-involved/standards-committees/natg/drafts/wdc-beuth:din21:783773</a></li>
+<li id="ref7">ISTQB CTAL-TA treatment: reviewing decision tables — completeness, consistency, overlapping rules (redundant vs contradictory); don&rsquo;t-care notation. <a href="https://trustedinstitute.com/concept/istqb-ctal-ta/rule-based-test-techniques/reviewing-decision-tables/">https://trustedinstitute.com/concept/istqb-ctal-ta/rule-based-test-techniques/reviewing-decision-tables/</a></li>
+<li id="ref8">HEFLO guide: decision tables — limited/extended/mixed entry; single-hit/first-hit/multiple-hit terminology. <a href="https://www.heflo.com/guides/business-analysis/business-rules-and-decisions/decision-tables">https://www.heflo.com/guides/business-analysis/business-rules-and-decisions/decision-tables</a></li>
+<li id="ref9">Shwayder, K. (1971). Conversion of Limited-Entry Decision Tables to Computer Programs — A Proposed Modification to Pollack&rsquo;s Algorithm. <em>CACM</em> 14(2): 69–73 (PDF) — Pollack recursion; rule masks; entropy selection. <a href="https://dl.acm.org/doi/pdf/10.1145/362515.362518">https://dl.acm.org/doi/pdf/10.1145/362515.362518</a></li>
+<li id="ref10">Shwayder (1971), CACM research page (same paper). <a href="https://cacm.acm.org/research/conversion-of-limited-entry-decision-tables-to-computer-programs-a-proposed-modification-to-pollacks-algorithm/">https://cacm.acm.org/research/conversion-of-limited-entry-decision-tables-to-computer-programs-a-proposed-modification-to-pollacks-algorithm/</a></li>
+<li id="ref11">Pollack, Hicks &amp; Harrison (1971), <em>Decision Tables: Theory and Practice</em> — bibliographic record (book not read in full). <a href="https://books.google.com/books?id=gg2kRd74vokC&amp;printsec=front_cover">https://books.google.com/books?id=gg2kRd74vokC&amp;printsec=front_cover</a></li>
+<li id="ref12">Quinlan, J. R. (1986). Induction of Decision Trees. <em>Machine Learning</em> 1: 81–106 (PDF read) — ID3 mechanism, gain, CLS patriarch, bottleneck framing. <a href="https://www2.cs.sfu.ca/CourseCentral/741/jpei/readings/Quin86.pdf">https://www2.cs.sfu.ca/CourseCentral/741/jpei/readings/Quin86.pdf</a></li>
+<li id="ref13">Quinlan (1986), publisher PDF. <a href="https://link.springer.com/content/pdf/10.1007/BF00116251.pdf">https://link.springer.com/content/pdf/10.1007/BF00116251.pdf</a></li>
+<li id="ref14">Quinlan, J. R. (1993). <em>C4.5</em>, Chapter 2: Constructing Decision Trees (PDF read) — Hunt skeleton; gain ratio; continuous thresholds; Play Tennis figures. <a href="http://mercury.webster.edu/aleshunas/source%20code%20and%20executables/C4.5/Chapter%202.pdf">http://mercury.webster.edu/aleshunas/source%20code%20and%20executables/C4.5/Chapter%202.pdf</a></li>
+<li id="ref15">scikit-learn 1.9.1 user guide §1.10 Decision Trees — CART sentence (§1.10.6, verbatim with categorical-variables half); binary partition formulation. <a href="https://scikit-learn.org/stable/modules/tree.html">https://scikit-learn.org/stable/modules/tree.html</a></li>
+<li id="ref16">scikit-learn 1.9.1 API: DecisionTreeClassifier — criterion {gini (default), entropy, log_loss}. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html">https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html</a></li>
+<li id="ref17">scikit-learn 1.9.1 API: export_text — indented text rules; backwards-compatibility caveat. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.export_text.html">https://scikit-learn.org/stable/modules/generated/sklearn.tree.export_text.html</a></li>
+<li id="ref18">Decision Theory lecture notes, Chapter 1 — vNM axioms/theorem and affine uniqueness; CE and risk premium (Definition 1.5); √x micro-example (EV 450, CE 225); Allais discussion. <a href="https://sercankulcu.github.io/files/agt/notes/Chapter_01_Decision_Theory_Lecture_Notes.html">https://sercankulcu.github.io/files/agt/notes/Chapter_01_Decision_Theory_Lecture_Notes.html</a></li>
+<li id="ref19">EconPort (Georgia State) handbook: von Neumann–Morgenstern expected utility (1944 axiomatic derivation). <a href="https://econport.gsu.edu/content/handbook/decisions-uncertainty/basic/von.html">https://econport.gsu.edu/content/handbook/decisions-uncertainty/basic/von.html</a></li>
+<li id="ref20">Von Neumann–Morgenstern utility function — four axioms and representation (summary). <a href="https://en.wikipedia.org/wiki/Von_Neumann–Morgenstern_utility_function">https://en.wikipedia.org/wiki/Von_Neumann–Morgenstern_utility_function</a></li>
+<li id="ref21">Note on the vNM axioms — modern list derives from Jensen (1967), not verbatim 1944; no explicit 1944 independence axiom. <a href="https://cruel.org/econthought/essays/uncert/vnmaxioms.html">https://cruel.org/econthought/essays/uncert/vnmaxioms.html</a></li>
+<li id="ref22">Savage&rsquo;s subjective expected utility model — acts, sure-thing principle, joint probability/utility derivation. <a href="https://en.wikipedia.org/wiki/Savage's_subjective_expected_utility_model">https://en.wikipedia.org/wiki/Savage's_subjective_expected_utility_model</a></li>
+<li id="ref23">Karni, E. Savage&rsquo;s subjective expected utility (survey) — <em>Foundations of Statistics</em> (1954) synthesis of de Finetti and von Neumann–Morgenstern. <a href="http://www.econ2.jhu.edu/people/karni/savageseu.pdf">http://www.econ2.jhu.edu/people/karni/savageseu.pdf</a></li>
+<li id="ref24">Shenoy, P. P. Decision trees / rollback (arXiv) — Raiffa &amp; Schlaifer (1961) formulated the tree representation; rollback definition (chance average, decision maximise); Raiffa (1968) primer citation. <a href="https://arxiv.org/pdf/1302.4981">https://arxiv.org/pdf/1302.4981</a></li>
+<li id="ref25">Magee, J. F. (1964). Decision Trees for Decision Making. <em>Harvard Business Review</em> 42(4) — squares/circles notation; Stygian Chemical. <a href="https://hbr.org/1964/07/decision-trees-for-decision-making">https://hbr.org/1964/07/decision-trees-for-decision-making</a></li>
+<li id="ref26">INFORMS/ORMS Today: Raiffa–Howard Award — co-founders; crystallisation in 1964 (first Harvard course; first professional application). <a href="https://www.informs.org/ORMS-Today/Public-Articles/December-Volume-41-Number-6/Chevron-receives-inaugural-Raiffa-Howard-Award">https://www.informs.org/ORMS-Today/Public-Articles/December-Volume-41-Number-6/Chevron-receives-inaugural-Raiffa-Howard-Award</a></li>
+<li id="ref27">Cambridge, <em>Advances in Decision Analysis</em>: Howard&rsquo;s personal account bibliography — Howard (1966), <em>Proceedings of the Fourth International Conference on Operational Research</em> (Wiley); first paper referring to decision analysis. <a href="https://www.cambridge.org/core/books/abs/advances-in-decision-analysis/decision-analysis-a-personal-account-of-how-it-got-started-and-evolved/149F8E2B27B9FE17E58800B290815E18">https://www.cambridge.org/core/books/abs/advances-in-decision-analysis/decision-analysis-a-personal-account-of-how-it-got-started-and-evolved/149F8E2B27B9FE17E58800B290815E18</a></li>
+<li id="ref28">Harvard repository: Raiffa retrospective abstract — <em>Decision Analysis</em> (1968), first book on the subject. <a href="https://repository.chds.hsph.harvard.edu/repository/2713/">https://repository.chds.hsph.harvard.edu/repository/2713/</a></li>
+<li id="ref29">BA Strategy Toolkit: decision trees — fold values back right to left (average at chance, best at decision); sensitivity framing. <a href="https://thebastrategytoolkit.com/frameworks/decision-trees/">https://thebastrategytoolkit.com/frameworks/decision-trees/</a></li>
+<li id="ref30">WallStreetMojo: certainty equivalent — guaranteed amount equally desirable; risk premium as EV reduction. <a href="https://www.wallstreetmojo.com/certainty-equivalent/">https://www.wallstreetmojo.com/certainty-equivalent/</a></li>
+<li id="ref31">Power, D. J. A Brief History of Decision Support Systems — Gorry &amp; Scott Morton (1971) first use; Scott Morton MDS; Sprague framework; knowledge-driven DSS line; DSS→warehouses/OLAP/BI periodisation. <a href="https://www.dssresources.com/history/dsshistory.html">https://www.dssresources.com/history/dsshistory.html</a></li>
+<li id="ref32">Power DSS taxonomy (Wiley encyclopedia entry) — five types; knowledge-driven DSS as expert systems. <a href="https://onlinelibrary.wiley.com/doi/10.1002/9781118785317.weom070211">https://onlinelibrary.wiley.com/doi/10.1002/9781118785317.weom070211</a></li>
+<li id="ref33">Power, D. J. (2004). Specifying an Expanded Framework for Classifying and Describing DSS. <em>Communications of the AIS</em> 13. <a href="https://aisel.aisnet.org/cais/vol13/iss1/13/">https://aisel.aisnet.org/cais/vol13/iss1/13/</a></li>
+<li id="ref34">Saaty, T. L. (1977). A Scaling Method for Priorities in Hierarchical Structures. <em>J. Math. Psych.</em> 15: 234–281 (full paper PDF read) — eigenvector priorities; (λ<sub>max</sub>−n)/(n−1); Table 1 scale labels; Table 2 random averages. <a href="https://s3-us-west-1.amazonaws.com/ptab-filings%2FIPR2018-01601%2F2147">https://s3-us-west-1.amazonaws.com/ptab-filings%2FIPR2018-01601%2F2147</a></li>
+<li id="ref35">APA PsycNet record: Saaty (1977), 15(3): 234–281. <a href="https://psycnet.apa.org/record/1978-09176-001">https://psycnet.apa.org/record/1978-09176-001</a></li>
+<li id="ref36">Wedley retrospective (IJAHP) — 1977 paper contains AHP building blocks without the name. <a href="https://www.ijahp.org/index.php/IJAHP/article/download/532/473">https://www.ijahp.org/index.php/IJAHP/article/download/532/473</a></li>
+<li id="ref37">Saaty, T. L. (1980). <em>The Analytic Hierarchy Process</em> (McGraw-Hill International) — book record. <a href="https://books.google.com/books/about/The_Analytic_Hierarchy_Process.html?id=Xxi7AAAAIAAJ">https://books.google.com/books/about/The_Analytic_Hierarchy_Process.html?id=Xxi7AAAAIAAJ</a></li>
+<li id="ref38">Analytical Hierarchy Process (ebrary) — Saaty 1980 RI table (0.58/0.90/1.12); modern scale relabeling. <a href="https://ebrary.net/134837/mathematics/analytical_hierarchy_process">https://ebrary.net/134837/mathematics/analytical_hierarchy_process</a></li>
+<li id="ref39">FlexiProject: Analytic Hierarchy Process — RI values; CR ≤ 0.10 rule; stricter small-matrix thresholds (single secondary source); eigenvector vs geometric-mean comparison. <a href="https://flexi-project.com/analytic-hierarchy-process/">https://flexi-project.com/analytic-hierarchy-process/</a></li>
+<li id="ref40">Lin (2019), Hindawi — Saaty &amp; Vargas Theorems 2/3: eigenvector = LLS for consistent matrices and for all reciprocal 3×3 matrices. <a href="https://www.hindawi.com/journals/mpe/2019/2797515/tab1/">https://www.hindawi.com/journals/mpe/2019/2797515/tab1/</a></li>
+<li id="ref41">Logarithmic least squares formulation (arXiv) — row-geometric-mean closed-form solution. <a href="https://arxiv.org/pdf/1701.04265">https://arxiv.org/pdf/1701.04265</a></li>
+<li id="ref42">Saaty, ISAHP 2001 consistency paper (proceedings text) — geometric mean coincides with eigenvector for n=3, deviates for n&gt;3; dominance argument. <a href="http://scribd.com/document/271428184/Ahp">http://scribd.com/document/271428184/Ahp</a></li>
+<li id="ref43">Systematic review of rank reversal (SciELO) — Belton &amp; Gear (1983) first demonstration; BG normalisation debate; both positions recorded. <a href="https://www.scielo.br/j/pope/a/BPwgsywPZqgctBDcfPXxczg/?format=html&amp;lang=en">https://www.scielo.br/j/pope/a/BPwgsywPZqgctBDcfPXxczg/?format=html&amp;lang=en</a></li>
+<li id="ref44">Alonso &amp; Lamata (2006), Consistency in the AHP: A New Approach (paper text) — flat 10% too restrictive as n grows. <a href="https://www.scribd.com/doc/260751803/16515833">https://www.scribd.com/doc/260751803/16515833</a></li>
+<li id="ref45">Alonso &amp; Lamata RI values table (citing literature) — n=3: 0.5245, n=4: 0.8815, n=5: 1.1086. <a href="https://medikom.iocspublisher.org/index.php/JTI/article/download/56/27/176">https://medikom.iocspublisher.org/index.php/JTI/article/download/56/27/176</a></li>
+<li id="ref46">Mine-expansion annexure (CR rule) — Saaty (1980): CR &lt; 0.10 acceptable; above warrants re-evaluation. <a href="http://www.rossing.com/files/mine_expansion/phase2_draft/AnnexureD.pdf">http://www.rossing.com/files/mine_expansion/phase2_draft/AnnexureD.pdf</a></li>
+<li id="ref47">Drools documentation 7.33.0.Final (single-page HTML) — spreadsheet decision tables (XLS/XLSX, RuleSet/RuleTable, row=rule) compile to DRL; DMN vs guided vs spreadsheet assets distinguished. <a href="https://docs.drools.org/7.33.0.Final/drools-docs/html_single/">https://docs.drools.org/7.33.0.Final/drools-docs/html_single/</a></li>
+<li id="ref48">Drools 8.41.0.Final release notes — .drl.xls/.drl.xlsx/.drl.csv filename rule; Business Central no longer a Drools 8 component. <a href="https://docs.drools.org/8.41.0.Final/drools-docs/drools/release-notes/index.html">https://docs.drools.org/8.41.0.Final/drools-docs/drools/release-notes/index.html</a></li>
+<li id="ref49">Camunda DMN tutorial — DMN administered by OMG; decision tables, FEEL, hit policies (canonical URL; tracking parameters stripped). <a href="https://camunda.com/dmn/">https://camunda.com/dmn/</a></li>
+<li id="ref50">Camunda BPM Platform 7.4 manual: DMN decision table reference (DMN 1.1). <a href="https://docs.camunda.org/manual/7.4/reference/dmn11/decision-table/">https://docs.camunda.org/manual/7.4/reference/dmn11/decision-table/</a></li>
+<li id="ref51">Camunda 7.4 DMN engine user guide — engine supports DMN 1.1 decision tables (7.4-era scope). <a href="https://docs.camunda.org/manual/7.4/user-guide/dmn-engine/evaluate-decisions/">https://docs.camunda.org/manual/7.4/user-guide/dmn-engine/evaluate-decisions/</a></li>
+<li id="ref52">Stucchio, C. (2015). Bayesian A/B Testing at VWO (technical whitepaper) — loss function; expected loss as expected value of loss; ε stopping rule (§§6.2–7). <a href="https://wingify.com/downloads/VWO_SmartStats_technical_whitepaper.pdf">https://wingify.com/downloads/VWO_SmartStats_technical_whitepaper.pdf</a></li>
+<li id="ref53">York/Sheffield pilot: value-of-information analysis to support research recommendations for NICE — DA-VOI framework; six appraisals. <a href="http://eprints.whiterose.ac.uk/1177/">http://eprints.whiterose.ac.uk/1177/</a></li>
+<li id="ref54">R for HTA textbook, Introduction chapter — EVPI as double rollback (value of resolving uncertainty before choosing). <a href="https://gianluca.statistica.it/books/online/r-hta/chapters/01.intro_hta/intro_hta">https://gianluca.statistica.it/books/online/r-hta/chapters/01.intro_hta/intro_hta</a></li>
+<li id="ref55">HRSA/OPTN: continuous distribution of lungs — AHP community exercises (Aug 2020); policy implemented 9 March 2023. <a href="https://www.hrsa.gov/optn/policies-bylaws/policy-issues/continuous-distribution/lung">https://www.hrsa.gov/optn/policies-bylaws/policy-issues/continuous-distribution/lung</a></li>
+<li id="ref56">HRSA/OPTN: continuous distribution of kidneys/pancreata — AHP exercises closed 23 March 2022. <a href="https://www.hrsa.gov/optn/policies-bylaws/public-comment/continuous-distribution-of-kidneys-pancreata-request-for-feedback">https://www.hrsa.gov/optn/policies-bylaws/public-comment/continuous-distribution-of-kidneys-pancreata-request-for-feedback</a></li>
+<li id="ref57">Tiowiradin &amp; Nurmala (2021). Analytical Hierarchy Process Model for Vendor Selection (BIEC 2020) — Indonesian oil-drilling vendor case. <a href="https://www.atlantis-press.com/article/125959149.pdf">https://www.atlantis-press.com/article/125959149.pdf</a></li>
+<li id="ref58">Lumenta, Wahyuda &amp; Gunawan (2023). 220 ml cup supplier selection with AHP (PT. Sabina Tirta Utama) — weights delivery 0.401, price 0.296, quality 0.197. <a href="https://publikasi.mercubuana.ac.id/index.php/oe/article/download/20199/7926">https://publikasi.mercubuana.ac.id/index.php/oe/article/download/20199/7926</a></li>
+<li id="ref59">Creative Decisions Foundation resources — SuperDecisions v3.2, labelled legacy desktop release. <a href="https://www.isahp.org/resources">https://www.isahp.org/resources</a></li>
+<li id="ref60">AHP-OS (BPMSG) — free online AHP system; GPL-3.0 self-hostable package. <a href="https://bpmsg.com/ahp/ahp-hierarchy.php">https://bpmsg.com/ahp/ahp-hierarchy.php</a></li>
+<li id="ref61">Saaty, Vargas &amp; Whitaker (2009). Addressing with brevity criticisms of the AHP (<em>IJAHP</em>) — rank reversal listed first among criticisms addressed. <a href="https://distantreader.org/stacks/journals/ijahp/ijahp-53.pdf">https://distantreader.org/stacks/journals/ijahp/ijahp-53.pdf</a></li>
+<li id="ref62">Grinsztajn, Oyallon &amp; Varoquaux (2022). Why do tree-based models still outperform deep learning on typical tabular data? <em>NeurIPS 2022 Datasets and Benchmarks</em> — 45 datasets; medium-sized regime; inductive-bias findings. <a href="https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf">https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf</a></li>
+<li id="ref63">Gorishniy, Rubachev, Khrulkov &amp; Babenko (2021). Revisiting Deep Learning Models for Tabular Data. <em>NeurIPS 2021</em> — no universally superior solution (11 datasets). <a href="https://proceedings.neurips.cc/paper/2021/file/9d86d83f925f2149e9edb0ac3b49229c-Paper.pdf">https://proceedings.neurips.cc/paper/2021/file/9d86d83f925f2149e9edb0ac3b49229c-Paper.pdf</a></li>
+<li id="ref64">Chen &amp; Guestrin (2016). XGBoost: A Scalable Tree Boosting System. <em>KDD &rsquo;16</em> (arXiv HTML). <a href="https://arxiv.org/html/1603.02754">https://arxiv.org/html/1603.02754</a></li>
+<li id="ref65">Ke, G., et al. (2017). LightGBM: A Highly Efficient Gradient Boosting Decision Tree. <em>NeurIPS 2017</em> — GOSS, EFB, leaf-wise growth. <a href="https://papers.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf">https://papers.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf</a></li>
+<li id="ref66">Ritschard, G. (2013). CHAID and Earlier Supervised Tree Methods — CLS-1…CLS-9 summary. <a href="https://mephisto.unige.ch/pub/publications/gr/Ritschard-chaid-edm.pdf">https://mephisto.unige.ch/pub/publications/gr/Ritschard-chaid-edm.pdf</a></li>
+<li id="ref67">CART (secondary summary) — binary splits, Gini impurity, cost-complexity pruning, surrogate splits. <a href="https://algorithm.tamnd.com/cart/">https://algorithm.tamnd.com/cart/</a></li>
+<li id="ref68">Information gain (secondary summary) — entropy/gain formulas; PlayTennis table; gain ratio. <a href="https://algorithm.tamnd.com/information-gain/">https://algorithm.tamnd.com/information-gain/</a></li>
+<li id="ref69">Analytica: decision analysis history — Howard&rsquo;s 1966 paper first to use the term. <a href="https://analytica.com/decision-technologies/decision-analysis/">https://analytica.com/decision-technologies/decision-analysis/</a></li>
+<li id="ref70">Expected-value decision trees (thinking-tools summary) — rollback valuing later choices today; sensitivity and value of information. <a href="https://www.jawnlam.com/library/thinking-tools/expected-value-decision-trees/">https://www.jawnlam.com/library/thinking-tools/expected-value-decision-trees/</a></li>
+</ol>
+<h3>Print sources</h3>
+<ul class="printrefs">
+<li id="pref1"><span class="ptag">print</span> Pollack, S. L., Hicks, H. T., &amp; Harrison, W. J. (1971). <em>Decision Tables: Theory and Practice</em>. Wiley-Interscience. (Record: [11].)</li>
+<li id="pref2"><span class="ptag">print</span> Hunt, E. B., Marin, J., &amp; Stone, P. J. (1966). <em>Experiments in Induction</em>. Academic Press.</li>
+<li id="pref3"><span class="ptag">print</span> Quinlan, J. R. (1993). <em>C4.5: Programs for Machine Learning</em>. Morgan Kaufmann. (Chapter 2 read: [14].)</li>
+<li id="pref4"><span class="ptag">print</span> Breiman, L., Friedman, J. H., Olshen, R. A., &amp; Stone, C. J. (1984). <em>Classification and Regression Trees</em>. Wadsworth.</li>
+<li id="pref5"><span class="ptag">print</span> von Neumann, J., &amp; Morgenstern, O. (1944). <em>Theory of Games and Economic Behavior</em>. Princeton University Press.</li>
+<li id="pref6"><span class="ptag">print</span> Savage, L. J. (1954). <em>The Foundations of Statistics</em>. Wiley.</li>
+<li id="pref7"><span class="ptag">print</span> Raiffa, H., &amp; Schlaifer, R. (1961). <em>Applied Statistical Decision Theory</em>. Division of Research, Harvard Business School.</li>
+<li id="pref8"><span class="ptag">print</span> Howard, R. A. (1966). Decision Analysis: Applied Decision Theory. <em>Proceedings of the Fourth International Conference on Operational Research</em>. Wiley, pp. 97–113. (Venue multiply verified; page range single secondary source.)</li>
+<li id="pref9"><span class="ptag">print</span> Raiffa, H. (1968). <em>Decision Analysis: Introductory Lectures on Choices under Uncertainty</em>. Addison-Wesley.</li>
+<li id="pref10"><span class="ptag">print</span> Gorry, G. A., &amp; Scott Morton, M. S. (1971). A Framework for Management Information Systems. <em>Sloan Management Review</em>. (Page numbers unverified from a primary copy; omitted.)</li>
+<li id="pref11"><span class="ptag">print</span> Keen, P. G. W., &amp; Scott Morton, M. S. (1978). <em>Decision Support Systems: An Organizational Perspective</em>. Addison-Wesley.</li>
+<li id="pref12"><span class="ptag">print</span> Sprague, R. H., Jr. (1980). A Framework for the Development of Decision Support Systems. <em>MIS Quarterly</em> 4(4): 1–26.</li>
+<li id="pref13"><span class="ptag">print</span> Saaty, T. L. (1980). <em>The Analytic Hierarchy Process: Planning, Priority Setting, Resource Allocation</em>. McGraw-Hill International.</li>
+<li id="pref14"><span class="ptag">print</span> Belton, V., &amp; Gear, T. (1983). On a Short-coming of Saaty&rsquo;s Method of Analytic Hierarchies. <em>Omega</em> 11(3).</li>
+<li id="pref15"><span class="ptag">print</span> Alonso, J. A., &amp; Lamata, M. T. (2006). Consistency in the Analytic Hierarchy Process: A New Approach. <em>Int. J. Uncertainty, Fuzziness and Knowledge-Based Systems</em> 14(4): 445–459.</li>
+<li id="pref16"><span class="ptag">print</span> Breiman, L. (1996). Bagging Predictors. <em>Machine Learning</em> 24: 123–140.</li>
+<li id="pref17"><span class="ptag">print</span> Breiman, L. (2001). Random Forests. <em>Machine Learning</em> 45(1): 5–32.</li>
+<li id="pref18"><span class="ptag">print</span> Friedman, J. H. (2001). Greedy Function Approximation: A Gradient Boosting Machine. <em>Annals of Statistics</em> 29(5): 1189–1232.</li>
+</ul>
+</section>
+
+<div class="next-chapter">
+  <p style="margin:0"><strong>Keep going:</strong> back to <a href="../chapter-1-the-ai-you-learned-and-the-wall/#s5">Chapter 1 §5</a> (trees and DSS in the story) and <a href="../chapter-1-the-ai-you-learned-and-the-wall/#s2">§2</a> (MYCIN&rsquo;s CFs in context); run the production tools from the <a href="../the-toolbox-learn-it-run-it/#sec-trees">Toolbox trees section</a>, <a href="../the-toolbox-learn-it-run-it/#sec-logic">logic &amp; rules section</a>, and <a href="../the-toolbox-learn-it-run-it/#choosing">choosing guide</a>; or return to the <a href="../how-ai-broke-through/">series home</a> for the full path. Knowledge is the map; the build is the territory — you have now stood in both.</p>
+</div>
+<footer>
+  <p>Companion page to Chapter 1 of <em>How AI Broke Through</em>, a learning project. Sources verified 2026-12-02. Every figure on this page traces to the research strands behind the References above; lore, single-source, and version-scoped claims are labelled where they appear. Worked examples (postage table, fishing ID3 tree, umbrella rollback, MYCIN loan, laptop AHP) were recomputed independently before publication, and the scikit-learn snippet was re-run under scikit-learn 1.9.1.</p>
+</footer>
+</div>
+</body>
+</html>
