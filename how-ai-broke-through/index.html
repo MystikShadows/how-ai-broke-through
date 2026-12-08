@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI Broke Through — the map</title>
+<meta name="description" content="A learning path for AI: how and when the breakthroughs came — no single breakthrough, but three compounding ones (2012 AlexNet, 2017 Transformer, 2020–2022 scaling + RLHF) on a compute, data and engineering substrate — and where to go next to learn the techniques, from expert systems, fuzzy logic, behavior-based AI and decision-making software to Muse Spark and Muse.">
+<style>
+:root{
+  --bg:#faf8f4; --surface:#ffffff; --surface2:#f3efe7; --ink:#1d1a16; --muted:#5c564c;
+  --line:#e2dccf; --accent:#0f5f5c; --accent-ink:#0b4a47; --accent-soft:#e3f0ee;
+  --bt:#9a5b00; --bt-bg:#fdf3e0; --bt-line:#e8c97a;
+  --you:#5b3a8e; --you-bg:#f1eafb; --you-line:#c9b3ea;
+  --ok:#1c6b3a; --warn:#8a5a00;
+  --radius:14px; --max:880px;
+  --shadow:0 1px 3px rgba(29,26,22,.07),0 8px 28px rgba(29,26,22,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#161512; --surface:#1f1d1a; --surface2:#262320; --ink:#f0eadf; --muted:#b3ab9c;
+    --line:#3a362f; --accent:#5ec9c2; --accent-ink:#8fdcd6; --accent-soft:#17302e;
+    --bt:#f0c36a; --bt-bg:#2e2410; --bt-line:#7a5c1e;
+    --you:#c9aef5; --you-bg:#261d3d; --you-line:#5b4390;
+    --ok:#7fd6a4; --warn:#f0c36a;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:400 17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px 72px}
+a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;line-height:1.2;color:var(--ink)}
+h1{font-size:clamp(2rem,6vw,3.1rem);margin:.35em 0 .3em;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,4vw,1.9rem);margin:2.2em 0 .5em;padding-top:.4em;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:1.4em 0 .4em}
+p{margin:.65em 0}
+small,.small{font-size:.88em}
+.muted{color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--surface2);padding:.08em .35em;border-radius:5px;overflow-wrap:anywhere}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);margin:0}
+.lede{font-size:1.13rem;color:var(--ink)}
+.question{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-style:italic;font-size:1.18rem;
+  border-left:4px solid var(--accent);padding:.2em 0 .2em 16px;margin:1.1em 0;color:var(--ink)}
+.epigraph{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-style:italic;font-size:1.18rem;
+  border-left:4px solid var(--accent);padding:.2em 0 .2em 16px;margin:.9em 0 .4em;color:var(--ink)}
+.epigraph .attr{display:block;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-style:normal;font-size:.82rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.35em}
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:20px 22px;margin:22px 0}
+.verdict h2{border:0;margin:0 0 .4em;padding:0;font-size:1.35rem}
+.bt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.bt-card{background:var(--bt-bg);border:1px solid var(--bt-line);border-radius:12px;padding:14px 16px}
+.bt-card .n{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--bt)}
+.bt-card h3{margin:.3em 0 .35em;font-size:1.05rem}
+.bt-card p{margin:0;font-size:.95rem}
+.substrate{margin-top:14px;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.substrate strong{color:var(--accent-ink)}
+nav.toc{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:10px 0;margin:0 -20px;padding-left:20px;padding-right:20px}
+nav.toc ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;margin:0;padding:0}
+nav.toc a{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--ink);text-decoration:none;font-size:.9rem;font-weight:600}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent-ink)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.card h3{margin-top:0}
+.card .tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--you);background:var(--you-bg);border:1px solid var(--you-line);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.callout{border-radius:var(--radius);padding:16px 20px;margin:18px 0;border:1px solid var(--line);background:var(--surface)}
+.callout.you{background:var(--you-bg);border-color:var(--you-line)}
+.callout.figure{background:var(--bt-bg);border-color:var(--bt-line)}
+.callout h3{margin-top:0}
+.figure-num{font-family:Georgia,serif;font-size:1.6rem;font-weight:700;color:var(--bt);line-height:1.15}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 16px;margin:12px 0}
+.kv dt{font-weight:700}
+.kv dd{margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}
+.controls .label{font-weight:700;font-size:.92rem;margin-right:2px}
+.fbtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:8px 14px;font:600 .92rem/1.2 inherit;cursor:pointer}
+.fbtn:hover{border-color:var(--accent)}
+.fbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.fbtn[aria-pressed="true"]{color:#0b1f1e}}
+.count{font-size:.9rem;color:var(--muted);margin:4px 0 0}
+.timeline{list-style:none;margin:18px 0 0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl{position:relative;padding:0 0 20px 44px}
+.tl::before{content:"";position:absolute;left:4px;top:8px;width:16px;height:16px;border-radius:50%;
+  background:var(--surface);border:3px solid var(--accent)}
+.tl.bt::before{border-color:var(--bt);background:var(--bt-bg);box-shadow:0 0 0 4px var(--bt-bg)}
+.tl.you::before{border-color:var(--you);background:var(--you-bg)}
+.tl .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
+.tl.bt .box{border-color:var(--bt-line);background:var(--bt-bg)}
+.tl.you .box{border-color:var(--you-line);background:var(--you-bg)}
+.tl .year{font-family:Georgia,serif;font-weight:700;font-size:1.05rem}
+.tl h3{display:inline;font-family:inherit;font-size:1.02rem;margin:0 0 0 .45em}
+.tl p{margin:.45em 0 0;font-size:.97rem}
+.badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.badge.bt{color:var(--bt);border:1px solid var(--bt-line);background:var(--surface)}
+.badge.you{color:var(--you);border:1px solid var(--you-line);background:var(--surface)}
+.badge.era{color:var(--muted);border:1px solid var(--line);background:var(--surface2)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--accent-ink);font-size:.93rem}
+details p,details li{font-size:.95rem}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--surface2)}
+tbody tr:last-child td{border-bottom:0}
+.status{font-weight:800;white-space:nowrap}
+.status.built{color:var(--ok)}
+.status.planned{color:var(--warn)}
+.refs-note{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+ol.refs{padding-left:1.4em}
+ol.refs li{margin:.55em 0;overflow-wrap:anywhere}
+.print-tag{font-weight:800;font-size:.78em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.src{font-size:.88em;color:var(--muted)}
+footer{margin-top:48px;border-top:2px solid var(--line);padding-top:18px;color:var(--muted);font-size:.92rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--surface);color:var(--ink);padding:10px 16px;z-index:50}
+.skip:focus{left:8px;top:8px}
+[hidden]{display:none !important}
+section[id],h3[id]{scroll-margin-top:118px}
+@media (max-width:700px){section[id],h3[id]{scroll-margin-top:202px}}
+@media (max-width:700px){
+  body{font-size:16px}
+  .bt-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}
+  .kv dt{margin-top:8px}
+  .tl{padding-left:38px}
+  .timeline::before{left:9px}
+  .tl::before{left:2px}
+  nav.toc{margin:0 -20px}
+  table{min-width:0}
+  thead{display:none}
+  tbody tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:0}
+  td{display:block;border-bottom:0;padding:5px 14px}
+  td:first-child{padding-top:10px}
+  td.status{padding-bottom:12px}
+}
+@media print{
+  nav.toc,.controls{display:none}
+  body{background:#fff;color:#000}
+  .wrap{max-width:none}
+  a{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">How AI Broke Through · Home page — the learning path</p>
+  <h1>How AI Broke Through</h1>
+  <p class="epigraph">“Knowledge is the map; the build is the territory.”<span class="attr">— The project motto</span></p>
+  <p class="lede"><strong>If you want to learn AI, start with how it actually broke through.</strong> This project is a learning path: it tells you how and when the breakthroughs came, what each one really changed, and where to go next to learn the techniques yourself — at a developer’s depth, with mechanisms and arithmetic, not slogans.</p>
+  <p>The path was built for a developer who learned the basics of AI decades ago — expert systems, fuzzy logic, behavior-based AI, and decision-making software — and then, like most working programmers, got on with shipping software while the field changed underneath. His starting point is marked on the path (“you are here”). If you are newer to AI, treat that marker as the classical foundations to learn first; the road from there is the same road either way.</p>
+  <p class="question">“How and when did the big breakthrough come — the one good enough to make you?”</p>
+  <p>That was the question that started this project. The honest answer is not a date. It is a stack of three compounding breakthroughs, each useless without the others, sitting on a substrate of cheap parallel compute, web-scale data, and engineering discipline. This page is the map of the path: where the classical AI stands, the road from 1943 to 2026 told as a study path, what each breakthrough actually changed, what it pointedly did not solve, and the chapters — plus a hands-on toolbox — that teach it in order.</p>
+
+  <div class="verdict" aria-labelledby="verdict-h">
+    <h2 id="verdict-h">The headline answer, stated plainly</h2>
+    <p><strong>There was no single breakthrough.</strong> Three compounding ones made modern AI — and Mica — possible:</p>
+    <div class="bt-grid">
+      <div class="bt-card">
+        <div class="n">Breakthrough 1 · 2012</div>
+        <h3>AlexNet</h3>
+        <p>Deep neural networks + GPUs + big labeled data proved out in public: <strong>15.3% top-5 error vs 26.2%</strong> for the best hand-engineered entry. Learned features beat hand-designed features, decisively.</p>
+      </div>
+      <div class="bt-card">
+        <div class="n">Breakthrough 2 · 2017</div>
+        <h3>The Transformer</h3>
+        <p>“Attention Is All You Need”: self-attention replaces recurrence and convolution. <strong>28.4 BLEU</strong> on WMT 2014 English→German, trained in as little as 12 hours — and, crucially, an architecture that parallelizes and scales.</p>
+      </div>
+      <div class="bt-card">
+        <div class="n">Breakthrough 3 · 2020–2022</div>
+        <h3>Scaling + RLHF</h3>
+        <p>GPT-3 showed scale creates new abilities (few-shot learning from examples in the prompt). RLHF then turned a text predictor into an assistant: labelers preferred the <strong>1.3B InstructGPT over the 175B GPT-3</strong>.</p>
+      </div>
+    </div>
+    <div class="substrate">
+      <p style="margin:0"><strong>Underneath all three:</strong> cheap parallel compute (GPUs, programmed through CUDA from February 2007), the web as a training corpus, and engineering at scale — data pipelines, distributed training, evaluation. Remove the substrate and none of the three breakthroughs happens on schedule. <a href="#substrate">The substrate, in brief ↓</a></p>
+    </div>
+  </div>
+
+  <div class="verdict" aria-labelledby="path-h">
+    <h2 id="path-h">How to walk this path</h2>
+    <p style="margin-top:0"><strong>Learn the story in the chapters; learn the techniques in the toolbox.</strong> Three moves, in order:</p>
+    <ol style="margin:.4em 0 .2em;padding-left:1.4em">
+      <li><strong>Orient here.</strong> Read this page top to bottom once: your starting point, the substrate, the timeline as a study path, and the three breakthroughs in miniature.</li>
+      <li><strong>Study the story.</strong> Work the chapters in order — all seven are built: Chapter 1 (the classical AI and its wall), Chapter 2 (the neural thread), then Chapters 3–7 following the breakthroughs to the present and what AI has built. See <a href="#chapters">the learning path ↓</a></li>
+      <li><strong>Run the techniques.</strong> In parallel, use the companion page <a href="../the-toolbox-learn-it-run-it/"><strong>“The Toolbox: Learn It, Run It”</strong></a> (built; also linked in the chapter list below) — software and learning links organized by technique, from classics and their living descendants to the modern Python stack. History tells you why a technique matters; running it tells you how it works.</li>
+    </ol>
+    <p class="muted small" style="margin-bottom:0">Short on time? The timeline’s <strong>“Breakthroughs only”</strong> filter is the shortest honest path: AlexNet → Transformer → scaling + RLHF. Everything else on the timeline explains why those three landed when they did.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="On this page">
+  <ul>
+    <li><a href="#starting-point">Your starting point</a></li>
+    <li><a href="#substrate">The substrate</a></li>
+    <li><a href="#timeline">Timeline 1943–2026</a></li>
+    <li><a href="#breakthroughs">The three breakthroughs</a></li>
+    <li><a href="#chapters">Learning path</a></li>
+    <li><a href="#how-to-read">How to read this</a></li>
+    <li><a href="#references">References</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+
+<section id="starting-point" aria-labelledby="starting-point-h">
+  <h2 id="starting-point-h">Your starting point — “you are here”</h2>
+  <p>The AI you learned was real, deployed, and — within its limits — genuinely expert. It was also built on a bet that eventually hit a wall: <em>intelligence as knowledge a human writes down</em>. Each of the four strands below still has a living descendant, and each maps onto a modern idea you will meet in the chapters. If you know these four, you are not starting from zero; you are starting from the last paradigm that failed for instructive reasons.</p>
+  <p><strong>Newer to AI?</strong> Read the four cards below as your foundations syllabus — rule-based inference, graded membership, layered behaviors, and learned decision trees are still the right first techniques to understand, because modern AI is best understood as the answer to their limits. <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> teaches them properly, and the <a href="../the-toolbox-learn-it-run-it/">Toolbox companion page</a> points to software you can run for each. <strong>Returning after years away?</strong> This section is your re-entry point: it names exactly what carried over, what hit the wall, and what to learn next.</p>
+
+  <div class="cards">
+    <div class="card">
+      <span class="tag">You learned · 1 of 4</span>
+      <h3>Expert systems — hand-written rules</h3>
+      <p>A knowledge base of IF–THEN rules, kept separate from a general inference engine that chains forward from facts or backward from a goal. MYCIN (Stanford, early 1970s) advised on antibiotics for blood infections and meningitis; in a blinded 1979 evaluation its prescriptions were rated acceptable in <strong>65%</strong> of ratings, against <strong>42.5–62.5%</strong> for five Stanford faculty specialists — expert-level performance, on 10 test cases, judged on regimen acceptability rather than patient outcomes. <span class="src">[<a href="#ref-mycin">MYCIN</a>, <a href="#ref-yu1979">Yu et al. 1979</a>]</span></p>
+      <p>DEC’s XCON configured VAX orders in production from 1980: roughly <strong>700–750 rules</strong> at first, <strong>6,200 by 1987</strong> and <strong>10,129 by 1989</strong>, with about <strong>50% of rules changing every year</strong> by 1987. DEC credited it with saving an estimated $25 million a year by the mid-1980s — a company-reported estimate, not an independent audit; some accounts give higher figures under broader accounting. <span class="src">[<a href="#ref-xcon">XCON</a>, <a href="#ref-barker1989">Barker et al. 1989</a>]</span></p>
+      <p><strong>The wall:</strong> the knowledge-acquisition bottleneck. Experts know more than they can tell; every rule had to be interviewed out of a human, and rules interact — with <em>n</em> rules there are <em>n</em>(<em>n</em>−1)/2 potentially interacting pairs. Outside its domain, a rule base does not degrade gracefully; it fails off a cliff. <strong>The modern echo:</strong> rules did not vanish — they moved. Where you once wrote the rules, a neural network now <em>learns</em> weights from examples; hand-written logic survives around the model, in tools, guardrails, and control code. <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> takes this up in full.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">You learned · 2 of 4</span>
+      <h3>Fuzzy logic — graded membership</h3>
+      <p>Zadeh’s 1965 move: a set can admit partial membership, μ<sub>A</sub>(<em>x</em>) ∈ [0,1] — “hot” can apply to 29&nbsp;°C to degree 0.7. A Mamdani controller fuzzifies sensor readings, fires word-rules by degree (AND = min, OR = max), aggregates, and defuzzifies — usually by centroid — into one crisp output: precise interpolation between rules stated in words. <span class="src">[<a href="#ref-zadeh1965">Zadeh 1965</a>, <a href="#ref-fuzzy-control">fuzzy control</a>]</span></p>
+      <p>The industrial proof was Japan’s: on <strong>15 July 1987</strong> the Sendai Subway Namboku Line (14.8 km, 17 stations) opened with Hitachi’s predictive fuzzy automatic train operation, reported at about <strong>10% less energy</strong> than human-controlled acceleration, with finer figures (stopping precision of 7 cm vs ~20 cm for a human driver) reported in Hitachi-derived secondary sources rather than independently audited. <span class="src">[<a href="#ref-sendai">Sendai Namboku Line</a>, <a href="#ref-fuzzy-history">fuzzy logic history</a>]</span></p>
+      <p><strong>The distinction to keep:</strong> membership is not probability. μ<sub>hot</sub>(29&nbsp;°C) = 0.7 does not mean a 70% chance it is hot — the reading is certain; 0.7 says how fully the word fits. Memberships need not sum to 1; probabilities over outcomes must. Fuzzy models <em>vagueness</em>; probability models <em>ignorance</em>. Modern networks output probabilities (softmax distributions over next tokens); fuzzy controllers still ship, mostly unadvertised, in appliances, cameras, and transmissions — encoding an operator’s judgment where no exact model exists.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">You learned · 3 of 4</span>
+      <h3>Behavior-based AI — layered behaviors</h3>
+      <p>Brooks’s 1986 subsumption architecture flipped the decomposition: not sense → model → plan → act, but layers of complete behaviors — avoid, wander, explore — each wired straight from sensors to motors, higher layers suppressing or inhibiting lower ones. No central world model, no planner driving low-level action. His 1991 slogan, “Intelligence without representation,” and the 1990 line “the world is its own best model,” were aimed at explicit symbolic representations, not at all internal state. <span class="src">[<a href="#ref-brooks1986">Brooks 1986</a>, <a href="#ref-brooks1991">Brooks 1991</a>]</span></p>
+      <p><strong>The honest verdict:</strong> Brooks won the bottom layer, not the whole robot. Pure subsumption has no memory of absent things and no way to compose behaviors toward a novel goal; the field’s fix was the three-layer architecture — reactive controller, sequencer with memory, deliberator with predictions. <span class="src">[<a href="#ref-gat">Gat, three-layer architectures</a>]</span> That fast/slow split — reflexes underneath, planning on top — is the sourced pattern to recognize in modern agent systems. Stronger claims of direct descent from Brooks to today’s LLM agents are interpretation, not established lineage, and this project flags them as such.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">You learned · 4 of 4</span>
+      <h3>Decision-making software — trees &amp; decision support</h3>
+      <p><strong>Decision trees</strong> were the bridge: they <em>learned</em> rules from data — recursively pick the split that most reduces entropy (ID3’s information gain) or impurity (CART’s Gini decrease), then prune — while staying readable as if-then paths. Quinlan framed induction in 1986 explicitly as the data-driven answer to Feigenbaum’s interview bottleneck: an expert system where the data writes the rules. <span class="src">[<a href="#ref-quinlan1986">Quinlan 1986</a>]</span></p>
+      <p><strong>Decision support systems</strong> coupled data, models, and a dialog interface to help a manager with semi-structured problems — supporting, not replacing, judgment (Gorry &amp; Scott Morton 1971; Keen &amp; Scott Morton 1978; Sprague’s dialog–data–models triad, 1980). DSS did not die; it was absorbed and renamed — data warehouses, OLAP, business intelligence, and now analytics dashboards are recognizably Sprague’s triad with better plumbing. <span class="src">[<a href="#ref-dss-history">DSS history</a>]</span></p>
+    </div>
+  </div>
+
+  <div class="callout figure" aria-labelledby="survival-h">
+    <h3 id="survival-h">The old idea that never died</h3>
+    <p class="figure-num">45 datasets · NeurIPS 2022</p>
+    <p><strong>Decision trees are the old idea that never died.</strong> Their ensemble descendants — random forests and gradient-boosted trees such as XGBoost and LightGBM — remained state-of-the-art on typical <em>medium-sized tabular data</em> (thousands to ~10,000 training rows of heterogeneous named columns) in the largest independent benchmark: Grinsztajn, Oyallon &amp; Varoquaux (NeurIPS 2022, 45 datasets, ~20,000 compute-hours of tuning search), where tree-based models beat tuned deep networks at every tuning budget and trained faster. An earlier 11-dataset study (Gorishniy et al., NeurIPS 2021) found no universal winner, with the best tabular Transformer ahead on most of its admittedly DL-friendly tasks at default settings. <span class="src">[<a href="#ref-grinsztajn2022">Grinsztajn et al. 2022</a>, <a href="#ref-gorishniy2021">Gorishniy et al. 2021</a>]</span></p>
+    <p>Read that as a <strong>2022 result with a scope</strong>, not a timeless law: the tree edge is a fact about data shape — irregular target functions, uninformative columns, meaningful axes — on medium-sized tables. Deep learning’s decisive wins remain on unstructured data (images, text, audio), which is exactly the territory of Breakthroughs 1–3 below. Part of your 1980s toolkit still beats the new machinery on its home turf. The rest of this page explains where the new machinery won, and why.</p>
+  </div>
+
+  <div class="callout you">
+    <h3>Where “here” sits on the timeline</h3>
+    <p>Your four strands span roughly <strong>1965–1990</strong>: fuzzy sets (1965), MYCIN and XCON (1970s–1989), ID3/CART/C4.5 (1984–1993), subsumption (1986), Sendai (1987). On the timeline below, look for the violet <strong>“You are here”</strong> marker just after the 1989 entries. Everything above it is the world you learned. Everything below it — Deep Blue’s very different kind of win, then the three breakthroughs — is the road you didn’t follow, told in order.</p>
+  </div>
+</section>
+
+<section id="substrate" aria-labelledby="substrate-h">
+  <h2 id="substrate-h">The substrate: compute, data, engineering</h2>
+  <p>Breakthroughs get the headlines; substrates decide the schedule. Three facts from the research carry most of the weight:</p>
+  <dl class="kv">
+    <dt>Parallel compute</dt>
+    <dd>NVIDIA’s <strong>CUDA</strong> platform was officially released in <strong>February 2007</strong> (secondary sources differ by a day; February 2007 is the safe form), letting programmers use graphics processors for general-purpose parallel computation. AlexNet’s custom CUDA kernels (cuda-convnet, released publicly) ran on two consumer GTX 580 gaming cards — hardware that existed because of games, repurposed by software. <span class="src">[<a href="#ref-cuda">CUDA</a>, <a href="#ref-alexnet">AlexNet paper</a>]</span></dd>
+    <dt>Data at scale</dt>
+    <dd><strong>ImageNet</strong> (presented 2009) grew to <strong>14,197,122 annotated images across 21,841 synsets</strong> in its full release; the ILSVRC challenge (2010–2017) used a 1,000-class subset — ILSVRC-2012: <strong>1,281,167 training / 50,000 validation / 100,000 test</strong> images. For language, GPT-3 trained on <strong>300 billion tokens</strong> (filtered Common Crawl 60%, WebText2 22%, two book corpora 8% each, English Wikipedia 3%). The web was the corpus; curation was the craft. <span class="src">[<a href="#ref-imagenet">ImageNet</a>, <a href="#ref-gpt3">GPT-3 overview</a>]</span></dd>
+    <dt>Engineering</dt>
+    <dd>Distributed training, data pipelines, evaluation harnesses, and serving infrastructure turned laboratory results into products. ChatGPT reached <strong>~100 million users by January 2023</strong> after its 30 November 2022 launch — widely reported as the fastest-growing consumer service to that point. That is an engineering and product fact as much as a modeling one. <span class="src">[<a href="#ref-instructgpt">InstructGPT</a>]</span></dd>
+  </dl>
+  <p>Keep the substrate in mind as a standing correction to any “one genius, one paper” story — including tidy ones told about the three breakthroughs below. Each breakthrough section names what the paper proved and what the substrate had to supply.</p>
+</section>
+
+<section id="timeline" aria-labelledby="timeline-h">
+  <h2 id="timeline-h">Timeline &amp; study path: 1943–2026</h2>
+  <p>Twenty-three stops from the first formal neuron to Muse — and, read top to bottom, a study path. Each era below names what to learn there; each entry is a technique, a result, or a wall worth understanding before you move on. Amber entries are the three breakthroughs (Breakthrough 3 spans two entries, 2020 and 2022). The violet marker is the classical starting point. Use the filters to isolate the breakthroughs or an era; every entry stays readable with JavaScript off.</p>
+
+  <div class="cards" aria-label="What to learn in each era">
+    <div class="card">
+      <span class="tag">Study · 1943–1989</span>
+      <h3>Foundations: the classical toolkit + neural basics</h3>
+      <p>Learn: threshold logic and linear separability; perceptron learning and its convergence proof; fuzzy membership and Mamdani inference (fuzzify → fire by degree → defuzzify); rule-based inference — forward/backward chaining and certainty factors; decision-tree induction (entropy, information gain, Gini); subsumption layers; backpropagation and credit assignment; convolution with shared weights. <strong>Where:</strong> <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> and <a href="../chapter-2-the-neural-thread/">Chapter 2</a> (both built), with runnable software in the <a href="../the-toolbox-learn-it-run-it/">Toolbox companion</a>.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Study · 1990–2011</span>
+      <h3>The long road: search wins, learning waits</h3>
+      <p>Learn: game-tree search with hand-built evaluation (Deep Blue) and why combinatorial explosion caps it; why deep gradient training stalled (vanishing gradients); what had to change — parallel compute, labeled data at scale, training tricks — before the neural thread could pay off. <strong>Where:</strong> the Deep Blue entry below and the close of <a href="../chapter-2-the-neural-thread/">Chapter 2</a>; the substrate section above names the missing ingredients.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Study · 2012–2026</span>
+      <h3>Breakthrough era: learn the modern stack in order</h3>
+      <p>Learn, in this order: end-to-end convolutional networks (AlexNet); word embeddings (word2vec); tokenization (byte-pair encoding); adversarial training (GANs); deep reinforcement learning with tree search (AlphaGo); self-attention (Transformer); scaling laws and in-context learning (GPT-3/Kaplan); RLHF — SFT, reward models, PPO (InstructGPT/ChatGPT). <strong>Where:</strong> <a href="../chapter-3-2012-the-dam-breaks/">Chapter 3</a>, <a href="../chapter-4-2017-attention-is-all-you-need/">Chapter 4</a> and <a href="../chapter-5-scale-then-manners/">Chapter 5</a> (built, in this order), then <a href="../chapter-6-what-ai-means-today/">Chapter 6</a> for the 2026 landscape; the <a href="../the-toolbox-learn-it-run-it/">Toolbox companion</a> carries the hands-on software for each technique.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Study · shortest path</span>
+      <h3>Breakthroughs only</h3>
+      <p>If you learn only three things, learn these deeply: how AlexNet proved learned features beat hand-designed ones; how self-attention made sequence models parallel and scalable; and how scaling plus human-feedback alignment turned a predictor into an assistant. Use the <strong>“Breakthroughs only”</strong> filter below, then read <a href="#breakthroughs">the three breakthroughs ↓</a> — each ends with what to study next.</p>
+    </div>
+  </div>
+
+  <div class="controls" role="group" aria-label="Filter timeline">
+    <span class="label">Show:</span>
+    <button type="button" class="fbtn" data-filter="all" aria-pressed="true">All entries</button>
+    <button type="button" class="fbtn" data-filter="breakthroughs" aria-pressed="false">Breakthroughs only</button>
+    <button type="button" class="fbtn" data-filter="foundations" aria-pressed="false">1943–1989 · Foundations</button>
+    <button type="button" class="fbtn" data-filter="longroad" aria-pressed="false">1990–2011 · The long road</button>
+    <button type="button" class="fbtn" data-filter="modern" aria-pressed="false">2012–2026 · Breakthrough era</button>
+  </div>
+  <p class="count" id="tl-count" aria-live="polite">Showing all 23 entries.</p>
+
+  <ol class="timeline" id="timeline-list">
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1943</span><h3>McCulloch–Pitts: the neuron as a logic gate</h3><span class="badge era">Foundations</span>
+        <p>Warren McCulloch and Walter Pitts model a neuron as a threshold unit: fire if active excitatory inputs reach a threshold and no inhibitory input vetoes. No tunable weights — excitation is a count, inhibition a veto. Networks of such units provably compute any Boolean function; the further claim that, with feedback and a tape, they could match a Turing machine was a closing remark without proof. No learning yet: thresholds and wiring are set by hand. <span class="src">[<a href="#ref-mcculloch-pitts">McCulloch–Pitts mechanism</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1956</span><h3>Dartmouth names the field; Logic Theorist proves theorems</h3><span class="badge era">Foundations</span>
+        <p>The Dartmouth Summer Research Project (McCarthy, Minsky, Rochester, Shannon) coins “artificial intelligence” on a bold conjecture: every aspect of learning can in principle be so precisely described that a machine can simulate it. The same year, Newell, Simon &amp; Shaw’s Logic Theorist proves <strong>38 of the first 52 theorems</strong> in Chapter 2 of <em>Principia Mathematica</em> — including a shorter proof of Theorem 2.85 than the book’s. Reasoning as heuristic search over symbols: the symbolic bet is placed. <span class="src">[<a href="#ref-dartmouth">Dartmouth workshop</a>, <a href="#ref-logic-theorist">Logic Theorist</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1958</span><h3>Rosenblatt’s perceptron: weights that learn from mistakes</h3><span class="badge era">Foundations</span>
+        <p>The first machine that learns from data: adjust each weight in proportion to the output error, Δw = η(t − y)x, and — Novikoff’s 1962 theorem — if the data is linearly separable with margin δ, mistakes stop after at most <strong>R²/δ²</strong> of them. The Mark I hardware: <strong>400 photocells</strong> (20×20), <strong>512 association units</strong> wired at random and fixed, <strong>8 response units</strong> whose weights are motor-turned potentiometers. It learns E vs X, eight block capitals anywhere in the field, all 26 letters in fixed position. One trainable layer; the middle layer never learns. <span class="src">[<a href="#ref-perceptron">Mark I hardware</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1965</span><h3>Zadeh’s fuzzy sets: membership in degrees</h3><span class="badge era">Foundations</span>
+        <p>Lotfi Zadeh, “Fuzzy Sets,” <em>Information and Control</em> 8(3), 338–353: a fuzzy set is characterized by a membership function μ: X → [0,1], extending union, intersection, and complement to graded sets (max, min, 1 − μ). The 1973 linguistic variable — values that are words, each word a fuzzy set over a numeric scale — makes it usable for control. American reception is hostile (“fuzzification is a kind of scientific permissiveness,” Kálmán, 1972, as quoted in secondary histories); the commercial proof will come from Japan. <span class="src">[<a href="#ref-zadeh1965">Zadeh 1965</a>, <a href="#ref-fuzzy-history">fuzzy logic history</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1969</span><h3><em>Perceptrons</em>: the XOR boundary, proved</h3><span class="badge era">Foundations</span>
+        <p>Minsky &amp; Papert prove that single-layer perceptrons cannot compute XOR (not linearly separable) — the 2-bit case of parity, which requires a unit that sees the whole retina. The book itself notes multilayer networks <em>can</em> compute XOR; what is missing is a method to train the hidden layers (the credit-assignment problem: hidden units have no target to compare against). The authors’ expectation that the multilayer extension would prove “sterile” is presented as intuitive judgment, not theorem — but it lands as a verdict, and neural funding thins. Backpropagation later removes the training obstacle; it does not refute the single-layer mathematics, which stands. <span class="src">[<a href="#ref-minsky-papert">Minsky &amp; Papert</a>]</span></p>
+        <details>
+          <summary>The XOR proof in four lines</summary>
+          <p>Suppose w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> ≥ θ computes XOR. Then (0,0)→0 forces 0 &lt; θ; (1,0)→1 forces w<sub>1</sub> ≥ θ; (0,1)→1 forces w<sub>2</sub> ≥ θ; (1,1)→0 forces w<sub>1</sub> + w<sub>2</sub> &lt; θ. Adding the middle two gives w<sub>1</sub> + w<sub>2</sub> ≥ 2θ, contradicting the last. One hidden layer fixes it by re-representing the inputs — OR and AND features make the classes linearly separable. In 1969 those weights could be set by hand; learning them was the open problem.</p>
+        </details>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1970s</span><h3>MYCIN: expert performance, zero patients</h3><span class="badge era">Foundations</span>
+        <p>Stanford’s backward-chaining MYCIN (Shortliffe’s dissertation work, project begun spring 1972) ranks likely bacteria and recommends antibiotics, explaining WHY it asks and HOW it concludes. Rule count depends on what you count and when: about <strong>450 rules</strong> in the authors’ final assessment (plus ~1,000 table facts), commonly cited as <strong>~600</strong>. It is never used to treat patients — not for weak evaluated performance, but for integration (a stand-alone mainframe consultation could take half an hour of typing), unsettled liability, and upkeep. Its shell, EMYCIN, seeds the 1980s expert-system industry. <span class="src">[<a href="#ref-mycin">MYCIN</a>, <a href="#ref-yu1979">Yu et al. 1979</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1973</span><h3>The Lighthill Report: “in no part of the field…”</h3><span class="badge era">Foundations</span>
+        <p>Sir James Lighthill’s survey for Britain’s Science Research Council opens: “In no part of the field have the discoveries made so far produced the major impact that was then promised.” His technical charge is the <strong>combinatorial explosion</strong>: search that dazzles on toy worlds grinds to a halt as possibilities multiply (ordering 5 cities: 120 ways; 10: 3,628,800; 15: ~1.3 trillion). Britain sharply cuts AI funding; only a few centers continue at diminished scale. A policy document, not a benchmark — but it measures a real promise–delivery gap. Even later successes respect his point: AlphaGo wins by learning which moves to ignore. <span class="src">[<a href="#ref-lighthill">Lighthill Report</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1980</span><h3>XCON goes to work at DEC</h3><span class="badge era">Foundations</span>
+        <p>John McDermott’s R1/XCON, a forward-chaining production system in OPS5, begins configuring VAX orders at DEC’s Salem, New Hampshire plant — catching unbuildable orders (missing cables, wrong drivers) before they ship. By 1986 it has processed <strong>80,000 orders</strong> at a reported <strong>95–98% accuracy</strong> (as reported in the Barker et al. account). The other half of the story is maintenance: the 1987 maintainability study warns that moving from 700 to 6,200 rules, with 50% changing yearly, “makes for an exceedingly difficult software enhancement problem.” <span class="src">[<a href="#ref-xcon">XCON</a>, <a href="#ref-barker1989">Barker et al. 1989</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1986</span><h3>Backpropagation popularized: credit for every weight</h3><span class="badge era">Foundations</span>
+        <p>Rumelhart, Hinton &amp; Williams, “Learning representations by back-propagating errors,” <em>Nature</em> 323, 533–536. Run the chain rule backwards: each weight’s gradient is the destination unit’s error signal times the source activation, so blame is shared in proportion to influence — solving structural credit assignment for differentiable networks. Hidden units demonstrably learn features nobody supplied (mirror-image weights for symmetry; nationality, generation, and family branch in a family-tree task, generalizing to held-out triples). Werbos had applied reverse-mode differentiation to networks in his 1974 thesis; 1986 is when it becomes a community tool. <span class="src">[<a href="#ref-backprop">backpropagation</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1986</span><h3>Brooks’s subsumption: competence without a world model</h3><span class="badge era">Foundations</span>
+        <p>Rodney Brooks, “A Robust Layered Control System for a Mobile Robot,” <em>IEEE Journal of Robotics and Automation</em> RA-2(1), 14–23. Decompose by behavior, not by function: Level 0 avoids obstacles, Level 1 wanders (suppressing Level 0), Level 2 follows corridors (suppressing Level 1) — each layer a complete working system on a real robot in an unstructured lab. Herbert, the soda-can collector (30 infrared sensors, 24 microprocessors), degrades gracefully with processors switched off — and, by Gat’s sourced critique, has no record of ever completing a can-retrieval task flawlessly. Both halves belong in the record. <span class="src">[<a href="#ref-brooks1986">Brooks 1986</a>, <a href="#ref-gat">Gat</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1987</span><h3>Sendai: fuzzy control carries commuters</h3><span class="badge era">Foundations</span>
+        <p>Hitachi’s predictive fuzzy automatic train operation — veteran drivers’ judgments about power notches and coasting, encoded as fuzzy criteria over predicted safety, comfort, and stopping gap — takes command of the Sendai Namboku Line at its 15 July 1987 opening. A working proof in steel converts Japanese manufacturers; by 1990 Matsushita’s fuzzy washing machine leads a consumer boom (Canon’s autofocus camera runs 12 inputs and 13 rules in 1.1 KB). The hype collapses mid-1990s; the controllers keep shipping. <span class="src">[<a href="#ref-sendai">Sendai Namboku Line</a>, <a href="#ref-fuzzy-control">fuzzy control</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">1989</span><h3>LeCun’s convnets read the mail; one hidden layer is enough — in principle</h3><span class="badge era">Foundations</span>
+        <p>LeCun et al. train convolutional networks end-to-end by backpropagation on <strong>9,298</strong> handwritten zip-code digits (7,291 train / 2,007 test): <strong>5.0% test error</strong>, 23 passes in about three days on a SUN-4/260. Shared-weight feature detectors build translation knowledge into the architecture instead of hand-designing features. The descendant system, fielded by NCR from June 1996, reads — by LeCun’s own estimate via ACM, commonly cited as 10–20% — <strong>more than 10% of US checks</strong> at its peak; the exact percentage is unverified beyond that floor. The same year, Cybenko and Hornik–Stinchcombe–White prove one hidden layer can approximate any continuous function given enough units: an existence theorem that says nothing about how many units, whether gradient descent will find them, or generalization. Representation ≠ learnability. <span class="src">[<a href="#ref-lecun1989">LeCun 1989</a>, <a href="#ref-checks">check-reading estimate</a>, <a href="#ref-uat">universal approximation</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl you" data-era="foundations" data-bt="false">
+      <div class="box">
+        <span class="year">You are here</span><h3>The AI you learned</h3><span class="badge you">Your starting point</span>
+        <p>Expert systems (MYCIN, XCON), fuzzy logic (Zadeh → Sendai), behavior-based AI (Brooks), decision-making software (ID3/CART/C4.5 trees; DSS absorbed into BI). Hand-written knowledge, graded membership, layered reflexes, learned-but-readable trees. The neural thread above — perceptron, XOR wall, backpropagation, convnets — is running in parallel, waiting on compute and data. The next entries are the road from here to Mica. <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> revisits this marker in depth; <a href="../chapter-2-the-neural-thread/">Chapter 2</a> follows the neural thread through its quiet years.</p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="longroad" data-bt="false">
+      <div class="box">
+        <span class="year">1997</span><h3>Deep Blue beats Kasparov — a different kind of win</h3><span class="badge era">The long road</span>
+        <p>IBM’s Deep Blue wins the rematch <strong>3½–2½</strong> in New York (Kasparov had won 4–2 in 1996): alpha-beta-family search over custom chess chips (30-node RS/6000 SP, 480 chips) plus a hand-built evaluation with <strong>over 8,000 features</strong>, grandmaster-tuned with Joel Benjamin’s help. Speed, honestly stated from the team paper: <strong>126 million positions per second on average</strong> in the match, 330 million maximum sustained (the primary paper’s range runs from ~100 million per second in tactical positions to close to 200 million in quieter ones). The system does not learn; it scales a decades-old search algorithm with silicon and encoded expertise.</p>
+        <details>
+          <summary>The move-44 bug — Game 1, and what is actually attested</summary>
+          <p>Late in <strong>Game 1</strong> (3 May 1997), in an already-lost position, Deep Blue played a purposeless rook move, 44…Rd1, which Kasparov read as superior intelligence. Team member Murray Campbell later said (via Nate Silver’s <em>The Signal and the Noise</em>, 2012, print; repeated in a 2014 NPR interview) that the program had failed to select a move and fell back to a fail-safe that picked a legal move at random; the bug was fixed the next day. The bug is credibly attested by a named team member; the further claim that it decided the match psychologically is Silver’s interpretation, not a demonstrated result, and is labeled as such here. Game 2 is the separate episode where the rattled Kasparov resigned a drawable position. <span class="src">[<a href="#ref-deepblue-paper">Campbell et al. 2002</a>, <a href="#ref-deepblue">Deep Blue</a>]</span></p>
+        </details>
+      </div>
+    </li>
+
+    <li class="tl bt" data-era="modern" data-bt="true">
+      <div class="box">
+        <span class="year">2012</span><h3>AlexNet breaks the dam</h3><span class="badge bt">Breakthrough 1</span>
+        <p>Krizhevsky, Sutskever &amp; Hinton (team SuperVision), NIPS December 2012: <strong>15.3% top-5 error</strong> on ILSVRC-2012 against <strong>26.2%</strong> for the second-best, hand-engineered entry — an ~11-point margin that ends the argument about hand-designed features for vision. Five convolutional + three fully connected layers, ~60 million parameters, trained on 1.2 million images for 5–6 days across two GTX 580s (split because the network did not fit in 3 GB). ReLU, dropout, data augmentation, custom CUDA. Within about a year, most of computer vision switches to deep networks. <span class="src">[<a href="#ref-alexnet">AlexNet paper</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="modern" data-bt="false">
+      <div class="box">
+        <span class="year">2013</span><h3>word2vec: meaning becomes geometry</h3><span class="badge era">Breakthrough era</span>
+        <p>Mikolov et al. (Google) learn dense word vectors from raw co-occurrence: CBOW predicts a word from its context; skip-gram predicts context from a word. The vectors support translation arithmetic — vec(“King”) − vec(“Man”) + vec(“Woman”) ≈ vec(“Queen”), nearest-neighbour closeness, not equality. Best analogy result: skip-gram, 1,000 dimensions, 6 billion words — <strong>65.6% total</strong> on 8,869 semantic + 10,675 syntactic exact-match questions. The bridge from discrete symbols to continuous vectors that every later neural language model, including the Transformer’s input embeddings, inherits. Static vectors conflate senses (“bank”); contextual embeddings come later. <span class="src">[<a href="#ref-word2vec">word2vec</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="modern" data-bt="false">
+      <div class="box">
+        <span class="year">2014</span><h3>GANs: generation as a game</h3><span class="badge era">Breakthrough era</span>
+        <p>Goodfellow et al., “Generative Adversarial Nets,” published in the <strong>main NIPS 2014 proceedings</strong> (poster 4618) — not workshop-only — and later given the NeurIPS 2024 Test of Time Award. Train a generator and a discriminator against each other: min<sub>G</sub> max<sub>D</sub> V(D,G) = E[log D(x)] + E[log(1 − D(G(z)))]. At the theoretical optimum the generator matches the data distribution; with finite networks, convergence is not guaranteed — the paper itself names the failure (the “Helvetica scenario,” later mode collapse) and the absence of an explicit likelihood. The breakthrough is the framework — sharp samples with no Markov chains — not the modest 2014 images. Diffusion models later overtake GANs for most image synthesis, partly for these sourced weaknesses. <span class="src">[<a href="#ref-gan">GANs, NeurIPS 2014</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="modern" data-bt="false">
+      <div class="box">
+        <span class="year">2016</span><h3>AlphaGo: learned judgment plus search</h3><span class="badge era">Breakthrough era</span>
+        <p>DeepMind’s AlphaGo beats Lee Sedol <strong>4–1</strong> in Seoul (9–15 March 2016), after a 5–0 win over European champion Fan Hui in October 2015. Where Deep Blue’s evaluation was hand-written, AlphaGo’s is learned: a policy network trained on human games (~57% human-move prediction vs 44% for the prior best), improved by self-play reinforcement learning, plus a value network, combined by Monte Carlo tree search — a <strong>99.8% win rate</strong> against other Go programs. Go’s ~250 legal moves per position (vs ~35 in chess) is why brute-force search needed learned guidance. AlphaGo Zero (October 2017) then discards human games entirely and surpasses AlphaGo Lee in 3 days, 100–0. <span class="src">[<a href="#ref-alphago-paper">Silver et al. 2016</a>, <a href="#ref-alphago">AlphaGo</a>]</span></p>
+        <details>
+          <summary>Move 37 and the “1 in 10,000” — whose number is it?</summary>
+          <p>Game 2’s 37th move, a fifth-line shoulder hit commentators first took for a mistake, helped win the game. The famous figure is <strong>DeepMind’s own estimate</strong>: project lead David Silver told Wired that AlphaGo had itself calculated about a one-in-ten-thousand chance that a <em>human</em> would play it — the supervised policy network’s probability for that move under human play. It measures how unlike human play the move was, not its quality (a bad move scores similarly); quality was established by the game outcome and later analysis. This page attributes the figure accordingly. <span class="src">[<a href="#ref-alphago">AlphaGo</a>]</span></p>
+        </details>
+      </div>
+    </li>
+
+    <li class="tl bt" data-era="modern" data-bt="true">
+      <div class="box">
+        <span class="year">2017</span><h3>The Transformer: attention is all you need</h3><span class="badge bt">Breakthrough 2</span>
+        <p>Vaswani et al. (8 Google authors), arXiv 12 June 2017: a model based solely on attention, dispensing with recurrence and convolutions. Self-attention, Attention(Q,K,V) = softmax(QK<sup>T</sup>/√d<sub>k</sub>)V, with 8 heads in the paper and positional encodings for order, gives constant-length paths between any two positions and full parallelization where RNNs process sequentially. Result: <strong>28.4 BLEU</strong> on WMT 2014 English→German, beating the previous best including ensembles by over 2 BLEU, trained in as little as 12 hours on eight P100 GPUs. (Attention itself arrives earlier, in Bahdanau et al.’s 2014 seq2seq translation.) As of 2026 the paper has been cited more than 150,000 times, per Wikipedia’s count. <span class="src">[<a href="#ref-transformer">Transformer paper</a>, <a href="#ref-attention">Attention Is All You Need</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl bt" data-era="modern" data-bt="true">
+      <div class="box">
+        <span class="year">2020</span><h3>GPT-3 and Kaplan’s scaling laws: scale creates abilities</h3><span class="badge bt">Breakthrough 3 begins</span>
+        <p>GPT-3 (May 2020): <strong>175 billion parameters</strong> (174.6B), 300 billion training tokens, ~3.14×10<sup>23</sup> FLOPs. Headline result: in-context, few-shot learning — tasks performed from examples in the prompt, with no fine-tuning. Kaplan et al. (arXiv 23 January 2020) supply the law underneath: cross-entropy test loss falls as a <strong>power law</strong> in parameters, data, and compute, holding — in the paper’s own three statements — over <strong>six to eight orders of magnitude</strong> depending on the quantity (exponents α<sub>N</sub> ≈ 0.076, α<sub>D</sub> ≈ 0.095, α<sub>C</sub> ≈ 0.050; doubling parameters multiplies loss by ~0.95). Loss, note, is not accuracy or capability; the laws were fit on WebText2 with 1,024-token contexts and models up to ~1.5B non-embedding parameters, and extrapolated. <span class="src">[<a href="#ref-gpt3">GPT-3 overview</a>, <a href="#ref-kaplan">Kaplan et al. 2020</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl bt" data-era="modern" data-bt="true">
+      <div class="box">
+        <span class="year">2022</span><h3>InstructGPT, Chinchilla, ChatGPT: the assistant arrives</h3><span class="badge bt">Breakthrough 3 completes</span>
+        <p><strong>InstructGPT</strong> (January 2022): supervised fine-tuning on labeler-written demonstrations → reward model on human rankings → PPO reinforcement learning (RLHF). Labelers prefer the <strong>1.3B</strong> model over the <strong>175B</strong> GPT-3 — alignment beats more than 100× scale. <strong>Chinchilla</strong> (March 2022) corrects Kaplan’s allocation advice: 70B parameters on 1.4 trillion tokens beat 280B Gopher and 175B GPT-3; model size and data should grow in equal proportion (N ∝ C<sup>0.50</sup>, against Kaplan’s C<sup>0.73</sup>). <strong>ChatGPT</strong> launches 30 November 2022, fine-tuned from a GPT-3.5-series model with RLHF. GPT-4 follows in March 2023, multimodal; OpenAI has not published parameter counts for GPT-4 or later — an honest boundary on what outsiders can verify. <span class="src">[<a href="#ref-instructgpt">InstructGPT</a>, <a href="#ref-reconcile">Kaplan–Chinchilla reconciliation</a>]</span></p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="modern" data-bt="false">
+      <div class="box">
+        <span class="year">2026</span><h3>The built catalogue: what AI has actually produced</h3><span class="badge era">Breakthrough era</span>
+        <p>By 2026 the record is no longer only breakthroughs in papers — it is things built and in use. AlphaFold’s database holds over <strong>260 million predicted protein structures</strong> (EBI’s figure, checked 2 Dec 2026; predictions, not confirmations), in use by researchers worldwide; the FDA’s list runs to <strong>1,614 FDA-authorized AI devices</strong>; and AI-assisted code runs <strong>at production scale</strong> in real codebases. The honest zero belongs in the same entry: still <strong>zero approved AI-discovered drugs</strong> — candidates are in trials, none has crossed approval. <a href="../chapter-7-what-ai-has-built/">Chapter 7</a> is the full catalogue — science, medicine, engineering and chips, code, creative media, and society — every entry badged by evidence (Demonstrated, In trials, Claimed, Contested) with its figures and conditions attached.</p>
+      </div>
+    </li>
+
+    <li class="tl" data-era="modern" data-bt="false">
+      <div class="box">
+        <span class="year">2026</span><h3>Muse Spark and Muse: the endpoint of this map</h3><span class="badge era">Breakthrough era</span>
+        <p><strong>Muse Spark</strong>, one of Meta’s Muse models, first launched <strong>8 April 2026</strong>; the current version, <strong>Muse Spark 1.3</strong>, came out in <strong>September 2026</strong>. <strong>Muse</strong>, the product this page lives in, went live <strong>8 September 2026</strong>. Those are the documented facts; this project does not speculate about unpublished model internals, parameter counts, or training data. What the map does claim is lineage of ideas: Mica is possible because learned representations (2012), a scalable sequence architecture (2017), and scale plus human-feedback alignment (2020–2022) compounded on the substrate — the three breakthroughs above, in that order, each enabling the next. <span class="src">[<a href="#ref-muse-docs">Muse documentation</a>]</span></p>
+      </div>
+    </li>
+  </ol>
+  <p class="muted small">Timeline scope note: dates and figures are carried from the project’s verified research files (see References). Where sources disagree — MYCIN’s rule count, the check-reading percentage, Kaplan’s span — the entry gives the range or the attributed floor rather than a flattened single number. AlphaGo Lee-match hardware figures are inconsistent across sources and are therefore omitted here.</p>
+</section>
+
+<section id="breakthroughs" aria-labelledby="breakthroughs-h">
+  <h2 id="breakthroughs-h">The three breakthroughs, one at a time</h2>
+  <p>Each section follows the same discipline: what changed, the figure that carries the argument, what it did <em>not</em> solve, the bridge back to the classical toolkit, and where to learn it next. Full mechanism-level treatment lives in Chapters 3–5 (built; see <a href="#chapters">the learning path</a>), with hands-on software in the <a href="../the-toolbox-learn-it-run-it/">Toolbox companion</a>.</p>
+
+  <h3 id="bt1">Breakthrough 1 — 2012: AlexNet learns the features</h3>
+  <div class="callout figure">
+    <p class="figure-num">15.3% vs 26.2% top-5 error</p>
+    <p>ILSVRC-2012: AlexNet against the second-best entry, a hand-engineered-features system. An ~11-point margin on 100,000 test images is not a tuning difference; it is a paradigm verdict. <span class="src">[<a href="#ref-alexnet">Krizhevsky, Sutskever &amp; Hinton 2012</a>]</span></p>
+  </div>
+  <p><strong>What changed.</strong> For decades, computer vision meant humans designing feature detectors (edges, textures, parts) and a classifier on top. AlexNet trains the whole stack end-to-end by backpropagation: 5 convolutional layers learn the features, 3 fully connected layers classify, 1000-way softmax out. The enablers are specific and unglamorous: ReLU’s non-saturating neurons (sigmoid derivatives cap at 0.25 and compound toward zero across layers — the vanishing-gradient arithmetic that stalled deep training in the 1990s), dropout against overfitting, data augmentation, overlapping pooling, and custom CUDA kernels splitting ~60 million parameters across two 3 GB GTX 580s for 5–6 days over 1.2 million images (~90 passes). LeCun’s 1989 convnets proved the architecture trainable; 2012 proves it decisive at ImageNet scale. Hinton’s team founds DNNresearch, acquired by Google in 2013; the paper later receives the NeurIPS 2022 Test of Time Award.</p>
+  <p><strong>What it did not solve.</strong> AlexNet classifies images into 1,000 fixed categories. It does not model sequences, generate, follow instructions, or reason over time — and it is hungry: 1.2 million labeled training images for one benchmark. Its lesson is narrower and deeper than “AI is solved”: <em>learned representations, trained end-to-end on enough data with enough parallel compute, beat hand-designed representations.</em> Language still needs an architecture built for sequences. That is Breakthrough 2.</p>
+  <p><strong>Bridge to your toolkit.</strong> An expert system’s knowledge lives in rules a human wrote and can read. AlexNet’s knowledge lives in 60 million learned weights no human wrote and no human can read directly. The trade you knew — interview bottleneck vs brittleness — is replaced by a new one: data and compute bottleneck vs opacity. Decision trees, notably, keep the old trade on tabular data and still win there (see <a href="#starting-point">Your starting point</a>).</p>
+  <p><strong>Learn it next:</strong> convolutional networks and end-to-end training — convolution, pooling, ReLU, dropout, augmentation — in <a href="../chapter-3-2012-the-dam-breaks/">Chapter 3</a> (built), with runnable frameworks and datasets in the <a href="../the-toolbox-learn-it-run-it/">Toolbox companion</a>. Prerequisite if rusty: backpropagation and credit assignment in <a href="../chapter-2-the-neural-thread/">Chapter 2</a> (built).</p>
+
+  <h3 id="bt2">Breakthrough 2 — 2017: the Transformer scales</h3>
+  <div class="callout figure">
+    <p class="figure-num">28.4 BLEU · 12 hours · 8× P100</p>
+    <p>WMT 2014 English→German, beating the previous best (including ensembles) by over 2 BLEU, trained in as little as 12 hours on eight P100 GPUs. The efficiency is part of the result: the architecture converts compute into quality without a sequential bottleneck. <span class="src">[<a href="#ref-transformer">Vaswani et al. 2017</a>]</span></p>
+  </div>
+  <p><strong>What changed.</strong> Recurrent networks process a sequence one step at a time; information between distant positions travels a long, gradient-attenuating path, and training cannot parallelize across positions. The Transformer discards recurrence and convolution entirely. Each position forms a query, key, and value; attention mixes values by query–key compatibility, <code>Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V</code>, in 8 parallel heads in the original paper, with positional encodings supplying order. Every position is one step from every other; training parallelizes across the sequence. That is why it scales with compute in a way RNNs did not — and why, as of this project’s research, every large language model uses this architecture family. Bahdanau et al.’s 2014 attention (inside seq2seq translation) is the acknowledged precursor; 2017 is attention <em>alone</em>.</p>
+  <p><strong>What it did not solve.</strong> A Transformer trained to predict the next token is a superb text model and an unreliable assistant: it continues patterns, including patterns of ignoring you. The architecture supplies capacity and trainability; it does not supply instruction-following, helpfulness, or restraint. Nor does attention confer understanding by itself — word2vec’s geometry (2013) becomes contextual here, but the “meaning” remains distributional: what predicts what, in context. Turning capacity into an assistant is Breakthrough 3.</p>
+  <p><strong>Bridge to your toolkit.</strong> Brooks decomposed control into parallel behaviors interfacing directly with the world; the Transformer decomposes sequence modeling into parallel attention heads interfacing directly with every position. The resemblance is architectural taste — parallelism over central sequencing — not a documented lineage, and this project keeps that distinction. The closer bridge is fuzzy: attention weights are graded, context-dependent degrees of relevance, summing to 1 like probabilities, not like memberships. Keeping membership vs probability straight (your fuzzy training) prevents a common misreading of what an attention weight “means.”</p>
+  <p><strong>Learn it next:</strong> embeddings first (word2vec’s geometry, 2013 entry above), then self-attention and multi-head attention worked through by hand — queries, keys, values, positional encodings — in <a href="../chapter-4-2017-attention-is-all-you-need/">Chapter 4</a> (built), with implementations to run in the <a href="../the-toolbox-learn-it-run-it/">Toolbox companion</a>.</p>
+
+  <h3 id="bt3">Breakthrough 3 — 2020–2022: scaling, then alignment</h3>
+  <div class="callout figure">
+    <p class="figure-num">1.3B preferred over 175B</p>
+    <p>InstructGPT’s headline: human labelers prefer outputs from the 1.3-billion-parameter RLHF model over the 175-billion-parameter GPT-3. More than 100× smaller, better aligned. Scale creates ability; feedback directs it. <span class="src">[<a href="#ref-instructgpt">InstructGPT</a>]</span></p>
+  </div>
+  <p><strong>What changed — scale first.</strong> Kaplan’s power laws make scale predictable: loss falls smoothly with parameters, data, and compute over six to eight orders of magnitude (the paper states the span three ways by quantity; this page carries the range). GPT-3 cashes the prediction: at 175B parameters and 300B tokens, the model performs tasks from a few examples in the prompt — few-shot, in-context learning with no weight updates. Chinchilla (2022) then corrects the recipe: most big models were undertrained; tokens should roughly double when parameters double. A 2024 reconciliation attributes much of Kaplan’s discrepancy to counting non-embedding parameters and fitting at small scale, and reaffirms Chinchilla’s coefficients — a settled-enough correction, carried here with its source. <span class="src">[<a href="#ref-kaplan">Kaplan et al. 2020</a>, <a href="#ref-reconcile">reconciliation</a>]</span></p>
+  <p><strong>What changed — alignment second.</strong> RLHF is a pipeline, not a slogan: (1) supervised fine-tuning on labeler-written demonstrations of desired behavior; (2) a reward model trained on human rankings of model outputs; (3) PPO reinforcement learning optimizing the policy against that reward model. ChatGPT (30 November 2022) applies the same recipe to a GPT-3.5-series model and reaches ~100 million users by January 2023. GPT-2 (2019, 1.5B) to GPT-3 (175B) to GPT-4 (March 2023, multimodal, parameter count unpublished) traces the scale arc; the unpublished counts mark where public verification stops.</p>
+  <p><strong>What it did not solve.</strong> Scaling laws describe <em>loss</em> — a 5% loss reduction is not 5 points of accuracy, truth, or capability — and they were extrapolated from models up to ~1.5B non-embedding parameters. RLHF aligns a model to labeler preferences as captured by a reward model; it does not install verified truth, and preference is not correctness. Emergent few-shot ability is demonstrated behavior, not a theory of reasoning. <a href="../chapter-5-scale-then-manners/">Chapter 5</a> (built) separates demonstrated results from marketing on exactly these points; <a href="../chapter-6-what-ai-means-today/">Chapter 6</a> (built) takes up multimodal models, reasoning, agents, and what remains open in 2026.</p>
+  <p><strong>Bridge to your toolkit.</strong> DSS supported judgment without replacing it; RLHF is, in a precise sense, decision support run in reverse — human judgment (rankings) compiled into a reward model that then shapes the machine’s defaults. And the expert-system lesson returns in new dress: MYCIN’s certainty factors combined evidence by a hand-designed rule (X + Y(1 − X)) because full Bayesian accounting demanded more numbers than experts could supply. Modern alignment likewise combines human signals by designed procedures (ranking → reward → PPO) because “be helpful and harmless” cannot be written as a rule base. The bottleneck moved from acquiring rules to acquiring trustworthy feedback. That continuity — not any single paper — is the real through-line from your starting point to Mica.</p>
+  <p><strong>Learn it next:</strong> scaling laws (what a power law in loss does and does not promise), in-context learning, and the RLHF pipeline step by step in <a href="../chapter-5-scale-then-manners/">Chapter 5</a> (built); then multimodal models, reasoning, agents, and open questions in <a href="../chapter-6-what-ai-means-today/">Chapter 6</a> (built). Hands-on fine-tuning and evaluation tooling lives in the <a href="../the-toolbox-learn-it-run-it/">Toolbox companion</a>.</p>
+</section>
+
+<section id="chapters" aria-labelledby="chapters-h">
+  <h2 id="chapters-h">The learning path: chapters &amp; toolbox</h2>
+  <p><strong>Learn the story in the chapters; learn the techniques in the toolbox.</strong> This home page is the map. The chapters walk the road at mechanism depth — real arithmetic, worked examples, sources on every figure — in the order the breakthroughs actually compounded. The Toolbox companion page runs alongside them with the software: for each technique, what to install, what to read, and what to run, from classics and their living descendants (the Prolog line that descends from Turbo Prolog, rule shells, fuzzy controllers) through the modern Python stack (frameworks, datasets, fine-tuning and evaluation tools). Status is stated honestly: every chapter in the table below is built and exists as its own page in this project — each chapter title in the table links straight to its page, and the chapter references in the text above (“Chapter 1 takes this up”) are links too.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Chapter</th><th scope="col">What it covers</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="../chapter-1-the-ai-you-learned-and-the-wall/"><strong>Chapter 1 — The AI You Learned, and the Wall</strong></a></td>
+          <td>Symbolic AI and Dartmouth’s bet; expert systems (MYCIN, XCON) and the knowledge-acquisition bottleneck; fuzzy logic from Zadeh to Sendai; Brooks and behavior-based AI; decision trees and decision support systems; brittleness, combinatorial explosion, Lighthill, and the two AI winters.</td>
+          <td class="status built">Built</td>
+        </tr>
+                <tr>
+          <td><a href="../stephanes-earlier-take/"><strong>Companion — Stephane’s Earlier Take (2014)</strong></a></td>
+          <td>The starting point in his own words: his 2014 “Artificial Intelligence Technology Overview,” written while researching AI for his Memorium project — twelve technologies (knowledge trees, learning machines, expert systems, fuzzy systems, case-based reasoning, SVMs, neural networks, Bayesian networks, behavior-based AI, evolutionary computation) described in plain language with his original reference links, preserved as written before any of the breakthroughs this project traces.</td>
+          <td class="status built">Built</td>
+        </tr>
+<tr>
+          <td><a href="../decision-making-samples/"><strong>Companion — Decision-Making Samples</strong></a></td>
+          <td>Chapter 1's decision-making strand, run by hand: a decision-table checker (completeness, consistency, redundancy — and the compiled code), an ID3 tree built split by split with the scikit-learn equivalent, an expected-value rollback with the utility caveat, MYCIN-style certainty-factor rules applied to a loan decision, and an AHP ranking with its consistency ratio. Every number worked and checkable.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../mcdm-samples/"><strong>Companion — MCDM Samples</strong></a></td>
+          <td>The decision engines beside the AI story, run on one problem: SAW, TOPSIS, PROMETHEE, ELECTRE, AHP, PAPRIKA, AIRM, ANP, MACBETH, and MAGIQ judge the same four build projects — and disagree, instructively. Weight sliders, a veto, pairwise trade-offs, and a stability check; every number script-verified. Decision science, AI's neighbor — until RLHF pulled its pairwise move back in.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../the-coin-cabinet/"><strong>Companion — The Coin Cabinet</strong></a></td>
+          <td>The project turned loose on a real task: take a coin, recognize it, value it — identification from photographs, an honest grade estimate with its limits stated, melt value at live spot prices for precious-metal coins, and a commercial value range from dated market sources. Chapter 7's closing exhibit made live: perception, knowledge, and judgment, held to the same evidence discipline as the catalogue.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../chapter-2-the-neural-thread/"><strong>Chapter 2 — The Neural Thread</strong></a></td>
+          <td>McCulloch–Pitts and Hebb; the perceptron and its convergence theorem; XOR, parity, and credit assignment; Werbos, Hopfield, and backpropagation with a fully worked update; vanishing gradients; LeCun’s convnets and universal approximation; why the idea waited for compute and data.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../chapter-3-2012-the-dam-breaks/"><strong>Chapter 3 — 2012: The Dam Breaks</strong></a></td>
+          <td>The 23-year wait (vanishing gradients, data and compute scarcity); Hinton’s 2006 pretraining; the GPU runway and ImageNet; AlexNet ingredient by ingredient — ReLU, dropout, augmentation, overlapping pooling — with the convolution and gradient arithmetic worked through, and the loss itself — cross-entropy and perplexity — derived rather than named; the 15.3% vs 26.2% result in detail; what changed in vision within a year, and what did not change at all.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../chapter-4-2017-attention-is-all-you-need/"><strong>Chapter 4 — 2017: Attention Is All You Need</strong></a></td>
+          <td>Tokenization first — byte-pair encoding worked merge by merge, and what tokens cost; seq2seq and Bahdanau attention; self-attention and multi-head attention worked through with real numbers — queries, keys, and values as a learned lookup; the rest of the block (residuals, the feed-forward network, layer norm, Adam); positional encodings; how a probability distribution becomes text (greedy, temperature, top-k, top-p, beam search); why parallel training and constant path length made scale practical; 28.4 BLEU in as little as 12 hours of training.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../chapter-5-scale-then-manners/"><strong>Chapter 5 — Scale, Then Manners</strong></a></td>
+          <td>Kaplan’s laws and the Chinchilla correction; GPT-3 and in-context learning; the reinforcement-learning core underneath it — MDPs, policy gradients, actor–critic, PPO's clip, arithmetic worked — and the InstructGPT pipeline (SFT → reward model → PPO) step by step; why labelers preferred the 1.3B tuned model over the 175B raw one; emergence and alignment basics; what RLHF actually does and does not do.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../chapter-6-what-ai-means-today/"><strong>Chapter 6 — What AI Means Today (2026)</strong></a></td>
+          <td>Multimodal models and diffusion (image output by learned denoising), retrieval-augmented generation, reasoning and test-time compute, agents and tool use; LoRA adapters, mixture-of-experts, and the interpretability ladder from probes to circuits — with the line back to Brooks’ layered behaviors from Chapter 1; where Muse Spark sits in the story; open questions — what is settled, what is contested, and what is marketing.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../chapter-7-what-ai-has-built/"><strong>Chapter 7 — What AI Has Built</strong></a></td>
+          <td>The catalogue of what AI systems have built, designed, and produced across science, medicine, engineering and chips, code, creative media, and society — every entry badged by evidence (Demonstrated, In trials, Claimed, Contested) with its figures and conditions attached — closing with this project itself as the exhibit of human-directed AI building.</td>
+          <td class="status built">Built</td>
+        </tr>
+        <tr>
+          <td><a href="../the-toolbox-learn-it-run-it/"><strong>Companion — The Toolbox: Learn It, Run It</strong></a></td>
+          <td>The hands-on companion to every chapter: software and learning links organized by technique — expert-system shells and the Prolog line, fuzzy control, behavior-based robotics, decision-tree ensembles, neural frameworks, embeddings, attention, scaling, RLHF and post-training tooling (TRL) — from classics and their living descendants through the modern Python stack. Read a chapter for the story; open the Toolbox to run the technique.</td>
+          <td class="status built">Built</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">Reading order suggestion: Stephane’s Earlier Take (2014) first if you want the starting point in his own words, then Chapter 1 (it starts from the classical toolkit and names the wall precisely), then Chapter 2 (the thread that was waiting) — running each technique in the Toolbox as you meet it, and working the Decision-Making Samples alongside Chapter 1 §5. Chapters 3–5 then follow the breakthroughs in order; Chapter 6 lands in the present, and Chapter 7 catalogues what AI has built. Returning developers can skim Chapter 1’s familiar ground and slow down at the wall; new learners should work Chapter 1 and the Toolbox foundations together before Chapter 2.</p>
+</section>
+
+<section id="how-to-read" aria-labelledby="how-to-read-h">
+  <h2 id="how-to-read-h">How to read this</h2>
+  <ul>
+    <li><strong>Claims are tied to sources.</strong> Figures carry bracketed source tags to the References below. If a number matters to an argument, you can check it in one click (or find the print citation).</li>
+    <li><strong>Settled vs contested is marked, not smoothed.</strong> Ranges stay ranges (MYCIN ~450 vs ~600 rules; Kaplan six to eight orders of magnitude). Attributed estimates stay attributed (DeepMind’s move-37 figure; LeCun’s check-reading floor; DEC’s savings). Anecdotes are labeled anecdotes (the Deep Blue bug’s psychological effect is Silver’s interpretation).</li>
+    <li><strong>Demonstrated results are distinguished from claims.</strong> Company-reported savings, manufacturer comparisons, and widely-reported adoption figures are flagged as reported, never upgraded to audited facts.</li>
+    <li><strong>Mechanisms over slogans.</strong> Where a formula decides the point — perceptron update, XOR contradiction, attention, scaling exponents — the formula is on the page. Chapters carry full worked arithmetic (a complete backpropagation update; a complete fuzzy inference; a complete information-gain split).</li>
+    <li><strong>Muse facts are bounded.</strong> Muse Spark (8 April 2026), version 1.3 (September 2026), Muse live (8 September 2026) — from product documentation. No speculation about unpublished internals anywhere in this project.</li>
+    <li><strong>Built to be studied, not just read.</strong> Every era of the timeline names what to learn there, every breakthrough ends with where to learn it next, and the Toolbox companion (built) carries the runnable software. If a technique is named on this path, there is a built chapter or a toolbox entry that teaches it.</li>
+  </ul>
+  <p>If you find a figure on this page without a traceable source, that is a defect in the page, not a detail to wave through — the References note below explains the standard every link was held to.</p>
+</section>
+
+<section id="references" aria-labelledby="references-h">
+  <h2 id="references-h">References</h2>
+  <div class="refs-note">
+    <p style="margin:0"><strong>How these references work.</strong> Links are given only where the project’s verified research files supply a verbatim URL for a source actually read during research (2026-12-02); every link below matches such a URL exactly. Sources without a verified URL — books, journal papers consulted in print form, and internal product documentation — are listed as plain text and marked <span class="print-tag">Print</span> or <span class="print-tag">Documentation</span>, with full citations so they can be found in a library. Secondary histories are labeled by what they are; where a figure rests on a secondary summary of a primary paper, the text says so. No link on this page was guessed, shortened, or reconstructed from a domain name.</p>
+  </div>
+
+  <h3>The breakthroughs and substrate</h3>
+  <ol class="refs">
+    <li id="ref-alexnet">Krizhevsky, Sutskever &amp; Hinton, “ImageNet Classification with Deep Convolutional Neural Networks,” NIPS 2012 (paper PDF): <a href="https://www.cs.cmu.edu/~jeanoh/16-785/papers/krizhevsky-nips2012-alexnet.pdf">https://www.cs.cmu.edu/~jeanoh/16-785/papers/krizhevsky-nips2012-alexnet.pdf</a></li>
+    <li id="ref-transformer">Vaswani et al., “Attention Is All You Need,” arXiv:1706.03762 (HTML): <a href="https://arxiv.org/html/1706.03762v4">https://arxiv.org/html/1706.03762v4</a></li>
+    <li id="ref-attention">“Attention Is All You Need” — overview, citation count: <a href="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">https://en.wikipedia.org/wiki/Attention_Is_All_You_Need</a></li>
+    <li id="ref-gpt3">GPT-3 overview (parameters, tokens, training mix): <a href="https://www.ultralytics.com/glossary/gpt-3">https://www.ultralytics.com/glossary/gpt-3</a></li>
+    <li id="ref-instructgpt">InstructGPT (RLHF pipeline; 1.3B vs 175B result): <a href="https://aiwiki.ai/wiki/instructgpt">https://aiwiki.ai/wiki/instructgpt</a></li>
+    <li id="ref-kaplan">Kaplan et al., “Scaling Laws for Neural Language Models,” arXiv:2001.08361 (PDF): <a href="https://arxiv.org/pdf/2001.08361">https://arxiv.org/pdf/2001.08361</a></li>
+    <li id="ref-reconcile">“Reconciling Kaplan and Chinchilla Scaling Laws,” arXiv:2406.12907 (PDF): <a href="https://arxiv.org/pdf/2406.12907">https://arxiv.org/pdf/2406.12907</a></li>
+    <li id="ref-cuda">CUDA (officially released February 2007): <a href="https://en.wikipedia.org/wiki/CUDA">https://en.wikipedia.org/wiki/CUDA</a></li>
+    <li id="ref-imagenet">ImageNet glossary (14M+ images; ILSVRC-1k splits): <a href="https://www.ultralytics.com/glossary/imagenet">https://www.ultralytics.com/glossary/imagenet</a> · CASRAI ImageNet guide (14,197,122 images; 21,841 synsets): <a href="https://casrai.org/guides/imagenet">https://casrai.org/guides/imagenet</a></li>
+    <li id="ref-muse-docs"><span class="print-tag">Documentation</span> Muse product documentation (~/docs/muse.md, read 2026-12-02): Muse Spark first launched 8 April 2026; Muse Spark 1.3, September 2026; Muse live 8 September 2026. Internal documentation; no public link.</li>
+  </ol>
+
+  <h3>Timeline anchors</h3>
+  <ol class="refs">
+    <li id="ref-deepblue-paper">Campbell, Hoane &amp; Hsu, “Deep Blue,” <em>Artificial Intelligence</em> 134 (2002) 57–83 — primary team paper (PDF): <a href="https://mimuw.edu.pl/~ewama/zsi/deepBlue.pdf">https://mimuw.edu.pl/~ewama/zsi/deepBlue.pdf</a></li>
+    <li id="ref-deepblue">Deep Blue (chess computer) — match scores, move-44 bug account: <a href="https://en.wikipedia.org/wiki/Deep_Blue_%28chess_computer%29">https://en.wikipedia.org/wiki/Deep_Blue_%28chess_computer%29</a></li>
+    <li id="ref-silver2012"><span class="print-tag">Print</span> Nate Silver, <em>The Signal and the Noise</em> (Penguin, 2012) — Murray Campbell’s account of the Game 1 move-44 bug, and Silver’s interpretation of its effect (cited via secondary sources above).</li>
+    <li id="ref-word2vec">Mikolov et al., “Distributed Representations of Words and Phrases and their Compositionality,” arXiv:1310.4546 (HTML): <a href="https://arxiv.org/html/1310.4546v1">https://arxiv.org/html/1310.4546v1</a></li>
+    <li id="ref-gan">Goodfellow et al., “Generative Adversarial Nets” — NeurIPS 2014 poster 4618 (main proceedings): <a href="https://neurips.cc/virtual/2014/poster/4618">https://neurips.cc/virtual/2014/poster/4618</a> · proceedings abstract: <a href="https://papers.neurips.cc/paper_files/paper/2014/hash/f033ed80deb0234979a61f95710dbe25-Abstract.html">https://papers.neurips.cc/paper_files/paper/2014/hash/f033ed80deb0234979a61f95710dbe25-Abstract.html</a></li>
+    <li id="ref-alphago-paper">Silver et al., “Mastering the game of Go with deep neural networks and tree search,” <em>Nature</em> 529 (2016) (PDF): <a href="https://www.idi.ntnu.no/emner/it3105/materials/neural/silver-2016.pdf">https://www.idi.ntnu.no/emner/it3105/materials/neural/silver-2016.pdf</a></li>
+    <li id="ref-alphago">AlphaGo — match record, move 37, AlphaGo Zero: <a href="https://en.wikipedia.org/wiki/AlphaGo">https://en.wikipedia.org/wiki/AlphaGo</a></li>
+  </ol>
+
+  <h3>The neural thread</h3>
+  <ol class="refs">
+    <li id="ref-mcculloch-pitts">McCulloch–Pitts mechanism and claim: <a href="https://ml-canon.alekseiprikhodko.com/01-mcculloch-pitts.html">https://ml-canon.alekseiprikhodko.com/01-mcculloch-pitts.html</a></li>
+    <li id="ref-perceptron">Mark I hardware (400 photocells, 512 A-units, 8 R-units, motor potentiometers): <a href="https://world.lapla.si/embed/en/perceptron/">https://world.lapla.si/embed/en/perceptron/</a></li>
+    <li id="ref-minsky-papert">Minsky &amp; Papert: XOR proof, hidden-layer fix, order/parity framing: <a href="https://ml-canon.alekseiprikhodko.com/04-minsky-papert.html">https://ml-canon.alekseiprikhodko.com/04-minsky-papert.html</a></li>
+    <li id="ref-backprop">Rumelhart, Hinton &amp; Williams (1986) — mechanism, symmetry and family-tree demonstrations (secondary review): <a href="https://www.chriswirz.com/natural-language-processing/learning-representations-by-back-propagating-errors/index.html">https://www.chriswirz.com/natural-language-processing/learning-representations-by-back-propagating-errors/index.html</a></li>
+    <li id="ref-lecun1989">LeCun 1989 figures; LeNet-5 and check-reading deployment details: <a href="https://history.itlibra.com/en/events/lenet-1989">https://history.itlibra.com/en/events/lenet-1989</a></li>
+    <li id="ref-checks">Check-reading “more than 10%” — LeCun’s estimate via ACM Turing Award biography: <a href="https://amturing.acm.org/award_winners/lecun_6017366.cfm">https://amturing.acm.org/award_winners/lecun_6017366.cfm</a></li>
+    <li id="ref-uat">Universal approximation theorem (statements and existence caveat): <a href="https://en.wikipedia.org/wiki/Universal_approximation_theorem">https://en.wikipedia.org/wiki/Universal_approximation_theorem</a></li>
+    <li><span class="print-tag">Print</span> McCulloch &amp; Pitts (1943), <em>Bulletin of Mathematical Biophysics</em>; Rosenblatt (1958), <em>Psychological Review</em> 65(6), 386–408; Minsky &amp; Papert (1969), <em>Perceptrons</em>, MIT Press; Werbos (1974), Harvard PhD thesis; Rumelhart, Hinton &amp; Williams (1986), <em>Nature</em> 323, 533–536; Cybenko (1989), <em>Mathematics of Control, Signals, and Systems</em> 2, 303–314; Hornik, Stinchcombe &amp; White (1989), <em>Neural Networks</em> 2(5), 359–366; LeCun et al. (1989), <em>Neural Computation</em> 1(4), 541–551.</li>
+  </ol>
+
+  <h3>Symbolic AI and expert systems</h3>
+  <ol class="refs">
+    <li id="ref-dartmouth">Dartmouth workshop: <a href="https://en.wikipedia.org/wiki/Dartmouth_workshop">https://en.wikipedia.org/wiki/Dartmouth_workshop</a> · proposal reprint (AI Magazine 27(4), 2006): <a href="https://www.cs.utexas.edu/~pstone/Courses/109fall23/readings/W9-Dartmouth.pdf">https://www.cs.utexas.edu/~pstone/Courses/109fall23/readings/W9-Dartmouth.pdf</a></li>
+    <li id="ref-logic-theorist">Logic Theorist (38 of 52 theorems): <a href="https://en.wikipedia.org/wiki/Logic_Theorist">https://en.wikipedia.org/wiki/Logic_Theorist</a></li>
+    <li id="ref-mycin">MYCIN (rule counts, architecture, non-deployment): <a href="https://en.wikipedia.org/wiki/MYCIN">https://en.wikipedia.org/wiki/MYCIN</a></li>
+    <li id="ref-yu1979"><span class="print-tag">Print</span> Yu et al. (1979), “Antimicrobial selection by a computer: A blinded evaluation by infectious diseases experts,” <em>JAMA</em> 242(12), 1279–1282. doi:10.1001/jama.1979.03300120033020.</li>
+    <li id="ref-xcon">XCON (rule growth, orders, reported savings): <a href="https://en.wikipedia.org/wiki/Xcon">https://en.wikipedia.org/wiki/Xcon</a></li>
+    <li id="ref-barker1989"><span class="print-tag">Print</span> Barker, O’Connor, Bachant &amp; Soloway (1989), “Expert systems for configuration at Digital: XCON and beyond,” <em>Communications of the ACM</em> 32(3), 298–318; Soloway, Bachant &amp; Jensen (1987), “Assessing the Maintainability of XCON-in-RIME,” AAAI 6, 824–829.</li>
+    <li id="ref-lighthill">Lighthill Report guide (three categories, combinatorial explosion, funding effect): <a href="https://www.guidetoartificialintelligence.com/en/learn/what-was-the-lighthill-report/">https://www.guidetoartificialintelligence.com/en/learn/what-was-the-lighthill-report/</a></li>
+    <li><span class="print-tag">Print</span> Lighthill (1973), “Artificial Intelligence: A General Survey,” in <em>Artificial Intelligence: A Paper Symposium</em>, Science Research Council (survey dated July 1972).</li>
+  </ol>
+
+  <h3>Fuzzy logic and behavior-based AI</h3>
+  <ol class="refs">
+    <li id="ref-zadeh1965"><span class="print-tag">Print</span> Zadeh (1965), “Fuzzy sets,” <em>Information and Control</em> 8(3), 338–353.</li>
+    <li id="ref-fuzzy-history">Fuzzy logic history (reception, Sendai, Japanese adoption): <a href="https://www.geschichte-der-informatik.de/articles/fuzzy_logic/">https://www.geschichte-der-informatik.de/articles/fuzzy_logic/</a></li>
+    <li id="ref-fuzzy-control">Fuzzy control system (Mamdani inference, centroid, applications): <a href="https://en.wikipedia.org/wiki/Fuzzy_control_system">https://en.wikipedia.org/wiki/Fuzzy_control_system</a></li>
+    <li id="ref-sendai">Sendai Namboku Line (15 July 1987 opening; fuzzy ATO): <a href="https://en.wikipedia.org/wiki/Namboku_Line_(Sendai)">https://en.wikipedia.org/wiki/Namboku_Line_(Sendai)</a></li>
+    <li id="ref-brooks1986">Brooks (1986), “A robust layered control system for a mobile robot” (PDF): <a href="https://cim.mcgill.ca/~jer/courses/ai/readings/brooks-robust.pdf">https://cim.mcgill.ca/~jer/courses/ai/readings/brooks-robust.pdf</a></li>
+    <li id="ref-brooks1991">Brooks (1991), “Intelligence without representation” (PDF): <a href="https://people.csail.mit.edu/brooks/papers/representation.pdf">https://people.csail.mit.edu/brooks/papers/representation.pdf</a></li>
+    <li id="ref-gat">Gat, “On three-layer architectures” (PDF): <a href="https://flownet.com/ron/papers/tla.pdf">https://flownet.com/ron/papers/tla.pdf</a></li>
+  </ol>
+
+  <h3>Decision trees and decision support</h3>
+  <ol class="refs">
+    <li id="ref-quinlan1986">Quinlan (1986), “Induction of Decision Trees,” <em>Machine Learning</em> 1: 81–106 (PDF): <a href="https://www2.cs.sfu.ca/CourseCentral/741/jpei/readings/Quin86.pdf">https://www2.cs.sfu.ca/CourseCentral/741/jpei/readings/Quin86.pdf</a></li>
+    <li id="ref-grinsztajn2022">Grinsztajn, Oyallon &amp; Varoquaux (NeurIPS 2022), “Why do tree-based models still outperform deep learning on typical tabular data?” (45 datasets): <a href="https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf">https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf</a></li>
+    <li id="ref-gorishniy2021">Gorishniy, Rubachev, Khrulkov &amp; Babenko (NeurIPS 2021), “Revisiting Deep Learning Models for Tabular Data” (11 datasets): <a href="https://proceedings.neurips.cc/paper/2021/file/9d86d83f925f2149e9edb0ac3b49229c-Paper.pdf">https://proceedings.neurips.cc/paper/2021/file/9d86d83f925f2149e9edb0ac3b49229c-Paper.pdf</a></li>
+    <li id="ref-dss-history">Power, “A Brief History of Decision Support Systems” (Gorry &amp; Scott Morton 1971; Keen &amp; Scott Morton 1978; Sprague 1980; DSS → BI lineage): <a href="https://www.dssresources.com/history/dsshistory.html">https://www.dssresources.com/history/dsshistory.html</a></li>
+    <li><span class="print-tag">Print</span> Breiman, Friedman, Olshen &amp; Stone (1984), <em>Classification and Regression Trees</em>, Wadsworth; Quinlan (1993), <em>C4.5: Programs for Machine Learning</em>, Morgan Kaufmann; Gorry &amp; Scott Morton (1971), <em>Sloan Management Review</em> 13(1); Keen &amp; Scott Morton (1978), <em>Decision Support Systems: An Organizational Perspective</em>, Addison-Wesley; Sprague (1980), <em>MIS Quarterly</em> 4(4), 1–26.</li>
+  </ol>
+
+  <p class="muted small">Research basis: project research files verified 2026-12-02 (seed report on AlexNet, the Transformer, GPT-3/RLHF, and Muse facts; strands on symbolic AI and expert systems, fuzzy logic and behavior-based AI, the neural thread, timeline anchors, and decision trees/DSS). Figures flagged UNVERIFIED in those files — beyond the attributed floors and ranges carried above — were left off this page.</p>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>How AI Broke Through</strong> — home page (the learning path). The full path is built: Chapter 1, “The AI You Learned, and the Wall,” the companion “Stephane’s Earlier Take (2014),” Chapter 2, “The Neural Thread,” Chapter 3, “2012: The Dam Breaks,” Chapter 4, “2017: Attention Is All You Need,” Chapter 5, “Scale, Then Manners,” Chapter 6, “What AI Means Today,” Chapter 7, “What AI Has Built,” the companion “Decision-Making Samples,” the companion “MCDM Samples,” the companion “The Coin Cabinet,” and the companion “The Toolbox: Learn It, Run It” — each its own page in this project, linked from <a href="#chapters">the learning path</a> above. Learn the story in the chapters; learn the techniques in the toolbox.</p>
+  <p>Prepared for Stephane, and for any learner walking the same path. Sources verified 2026-12-02; Muse dates from product documentation of the same date. <a href="#main">Back to top ↑</a></p>
+</footer>
+</div>
+
+<script>
+(function(){
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.fbtn'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#timeline-list .tl'));
+  var countEl = document.getElementById('tl-count');
+  var total = items.length;
+  var labels = {
+    all: 'Showing all ' + total + ' entries.',
+    breakthroughs: '',
+    foundations: '',
+    longroad: '',
+    modern: ''
+  };
+  function apply(filter){
+    var shown = 0;
+    items.forEach(function(item){
+      var show = false;
+      if(filter === 'all'){ show = true; }
+      else if(filter === 'breakthroughs'){ show = item.getAttribute('data-bt') === 'true'; }
+      else { show = item.getAttribute('data-era') === filter; }
+      item.hidden = !show;
+      if(show){ shown++; }
+    });
+    buttons.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-filter') === filter ? 'true' : 'false');
+    });
+    if(filter === 'all'){ countEl.textContent = labels.all; }
+    else if(filter === 'breakthroughs'){ countEl.textContent = 'Showing ' + shown + ' breakthrough entries (Breakthrough 3 spans 2020 and 2022) of ' + total + ' total.'; }
+    else if(filter === 'foundations'){ countEl.textContent = 'Showing ' + shown + ' entries, 1943–1989 (including your starting-point marker), of ' + total + ' total.'; }
+    else if(filter === 'longroad'){ countEl.textContent = 'Showing ' + shown + ' entry, 1990–2011, of ' + total + ' total. The neural thread was waiting on compute and data; Deep Blue won a different way.'; }
+    else if(filter === 'modern'){ countEl.textContent = 'Showing ' + shown + ' entries, 2012–2026, of ' + total + ' total.'; }
+  }
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ apply(b.getAttribute('data-filter')); });
+  });
+})();
+</script>
+</body>
+</html>
