@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Chapter 5: Scale, Then Manners — How AI Broke Through</title>
+<style>
+  :root{
+    --ink:#1c1a17; --muted:#5b564d; --paper:#fbf9f5; --card:#ffffff;
+    --line:#ddd5c7; --accent:#7a4a12; --accent-soft:#f3e9d8;
+    --good:#256d3b; --warn:#8a5a00; --bad:#8f2d2d;
+    --code-bg:#1f1d1a; --code-ink:#f2ead9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:17px; line-height:1.65;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:28px 20px 80px}
+  header.chapter{border-bottom:3px double var(--accent); padding-bottom:18px; margin-bottom:10px}
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 6px}
+  h1{font-size:34px; line-height:1.15; margin:0 0 8px}
+  .subtitle{color:var(--muted); font-size:18px; margin:0}
+  h2{font-size:25px; line-height:1.25; margin:44px 0 10px; padding-top:14px; border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:4px}
+  h3{font-size:20px; margin:28px 0 8px}
+  p{margin:0 0 14px}
+  a{color:var(--accent)}
+  sup a{text-decoration:none; font-family:system-ui,sans-serif; font-size:11px}
+  ul,ol{margin:0 0 14px; padding-left:26px}
+  li{margin-bottom:6px}
+  .toc{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 20px; margin:22px 0 6px}
+  .toc h2{border:0; margin:0 0 8px; padding:0; font-size:16px; font-family:system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase}
+  .toc ol{margin:0; padding-left:22px; font-size:15.5px}
+  .toc li{margin-bottom:3px}
+  .callout{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:6px; padding:14px 18px; margin:18px 0}
+  .callout .label{font-family:system-ui,sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)}
+  .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)}
+  .callout.honest .label{color:var(--warn)}
+  .figures{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:18px 0}
+  .figure-card{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; text-align:center}
+  .figure-card .num{font-size:24px; font-weight:700; color:var(--accent); line-height:1.2}
+  .figure-card .cap{font-size:13px; color:var(--muted); line-height:1.4; margin-top:4px}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0; border:1px solid var(--line); border-radius:6px; background:var(--card)}
+  .scroll table{border-collapse:collapse; width:100%; min-width:440px; font-size:15px}
+  .scroll th,.scroll td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  .scroll th{background:var(--accent-soft); font-family:system-ui,sans-serif; font-size:13px; letter-spacing:.04em}
+  .scroll tr:last-child td{border-bottom:0}
+  .math{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:14.5px; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin:14px 0; overflow-x:auto; white-space:pre; line-height:1.55}
+  pre.code{background:var(--code-bg); color:var(--code-ink); border-radius:6px; padding:14px 16px; margin:14px 0; overflow-x:auto; font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:13.5px; line-height:1.55}
+  code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:.88em; background:var(--accent-soft); padding:1px 5px; border-radius:4px}
+  pre.code code{background:none; padding:0; font-size:inherit}
+  figure.diagram{margin:20px 0; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px}
+  figure.diagram svg{width:100%; height:auto; display:block}
+  figcaption{font-size:14px; color:var(--muted); margin-top:10px; line-height:1.5}
+  .timeline{border-left:3px solid var(--accent); margin:18px 0 18px 6px; padding-left:20px}
+  .timeline p{margin:0 0 10px}
+  .timeline .yr{font-family:system-ui,sans-serif; font-weight:700; color:var(--accent); font-size:14px; letter-spacing:.05em}
+  blockquote{margin:16px 0; padding:10px 18px; border-left:4px solid var(--accent); background:var(--accent-soft); font-style:italic}
+  blockquote p{margin:0}
+  .small{font-size:14.5px; color:var(--muted)}
+  .refs-note{background:var(--accent-soft); border-radius:6px; padding:12px 16px; font-size:15px; margin:12px 0 18px}
+  ol.refs{font-size:14.5px; padding-left:24px}
+  ol.refs li{margin-bottom:9px; overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px; padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,sans-serif; font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:0 4px; white-space:nowrap}
+  .next-chapter{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 20px; margin-top:36px}
+  footer{margin-top:44px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px}
+  /* Chapter 5 additions: scaling-law explorer */
+  .explorer{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin:20px 0}
+  .explorer h3{margin-top:0}
+  .explorer .ctl{margin:14px 0}
+  .explorer label{font-family:system-ui,sans-serif; font-size:13.5px; font-weight:700; letter-spacing:.03em; display:block; margin-bottom:4px}
+  .explorer input[type=range]{width:100%; height:40px; accent-color:var(--accent)}
+  .explorer .val{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:15px}
+  .explorer .btnrow{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
+  .explorer button{font-family:system-ui,sans-serif; font-size:13.5px; min-height:40px; padding:8px 12px; border:1px solid var(--accent); border-radius:6px; background:var(--accent-soft); color:var(--ink); cursor:pointer}
+  .explorer button:active{background:var(--accent); color:#fff}
+  .explorer .fitset{font-family:system-ui,sans-serif; font-size:14px; margin:10px 0}
+  .explorer .fitset label{display:inline-block; font-weight:400; margin:0 14px 6px 0}
+  .explorer .fitset input{min-height:20px; width:20px; vertical-align:-4px}
+  .explorer .readouts{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0 4px}
+  .explorer .ro{background:var(--accent-soft); border-radius:6px; padding:10px 12px; text-align:center}
+  .explorer .ro .num{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:19px; font-weight:700; color:var(--accent)}
+  .explorer .ro .cap{font-size:12px; color:var(--muted); line-height:1.35; margin-top:2px}
+  .explorer svg{width:100%; height:auto; display:block; margin-top:10px}
+  .explorer .range-note{font-size:14px; margin-top:8px}
+  @media (max-width:480px){
+    body{font-size:16px}
+    .wrap{padding:20px 14px 60px}
+    h1{font-size:27px}
+    h2{font-size:22px}
+    .math{font-size:12px}
+    pre.code{font-size:12px}
+    figure.diagram{padding:10px}
+    .explorer{padding:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="chapter">
+  <p class="series">How AI Broke Through</p>
+  <h1>Chapter 5: Scale, Then Manners</h1>
+  <p class="subtitle">Chapter 4 ended with an architecture that scales. This chapter is what happened when the field scaled it: first raw size — loss falling as a predictable power law, and tasks performed from examples in a prompt — then manners, when a raw text predictor turned out not to be an assistant. By the end you will be able to compute what scaling buys, what it does not, and exactly what RLHF changed.</p>
+</header>
+
+<nav class="toc" aria-label="Chapter contents">
+  <h2>In this chapter</h2>
+  <ol>
+    <li><a href="#opening">First size, then manners</a></li>
+    <li><a href="#kaplan">2020 — loss falls as a power law</a></li>
+    <li><a href="#explorer">Try it: the scaling-law explorer</a></li>
+    <li><a href="#gpt3">2020 — GPT-3: tasks from examples, weights frozen</a></li>
+    <li><a href="#chinchilla">2022 — Chinchilla: the allocation was wrong</a></li>
+    <li><a href="#instructgpt">2022 — InstructGPT: teaching manners with human rankings</a></li>
+    <li><a href="#chatgpt">2022 — ChatGPT: the interface is the product</a></li>
+    <li><a href="#emergence">Emergence, honestly</a></li>
+    <li><a href="#limits">What RLHF does and doesn&rsquo;t fix</a></li>
+    <li><a href="#implement">For the developer: implement it yourself</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<h2 id="opening"><span class="era">Opening</span>First size, then manners</h2>
+
+<p>The Transformer of Chapter 4 solved a parallelism problem: attention let every position look at every other position at once, so training could use all the compute you could throw at it. That left an engineering question with no theory attached: <em>how much does more compute actually buy, and how should you split it between a bigger model and more data?</em> In 2020 the field got an empirical answer — and the answer was a formula.</p>
+
+<p>This chapter follows two discoveries, in the order the field made them:</p>
+
+<ol>
+  <li><strong>Loss is predictable.</strong> A language model&rsquo;s test loss falls as a power law in model size, dataset size, and compute. Straight lines on a log–log plot, holding over orders of magnitude. That turned &ldquo;train a bigger model&rdquo; from a gamble into a budget calculation — though, as we will see, the first version of the calculation misallocated the budget, and the correction is as instructive as the law.</li>
+  <li><strong>A predictor is not an assistant.</strong> Scale produced a model that could perform tasks specified by examples in its prompt, with no further training. It also produced a model that continued text rather than following instructions, because next-token prediction is the objective it was trained on. Closing that gap — alignment — is a second, separate training procedure built on human rankings, and it has its own measurable failure modes.</li>
+</ol>
+
+<p>One discipline runs through the whole chapter, and it is worth stating up front because this is the era where claims outran measurements: <strong>every figure below carries its scope</strong> — which model, which metric, which prompt condition, which labeler pool. Where sources disagree, the range is printed at the figure. Where a famous number turns out to belong to a different comparison than the folklore says, there is a correction callout. Demonstrated results and claims are kept in separate piles, labelled as such.</p>
+
+<div class="timeline">
+  <p><span class="yr">Jan 2020</span> — Kaplan et al.: loss as a power law in parameters, data, and compute. Scaling becomes arithmetic.</p>
+  <p><span class="yr">May 2020</span> — GPT-3: 175B parameters, tasks performed from prompt examples alone. In-context learning.</p>
+  <p><span class="yr">Jan 2022</span> — InstructGPT: supervised fine-tuning + reward model + PPO (RLHF). A 1.3B aligned model preferred to the 175B base model.</p>
+  <p><span class="yr">Mar 2022</span> — Chinchilla: the compute-optimal split is roughly equal growth of model and data (~20 tokens per parameter). GPT-3 was undertrained by about an order of magnitude in data.</p>
+  <p><span class="yr">Nov 30, 2022</span> — ChatGPT: an RLHF&rsquo;d GPT-3.5-series model behind a chat interface. Not a new architecture — a new product surface.</p>
+  <p><span class="yr">2022–2025</span> — the emergence debate and RLHF&rsquo;s measured limits: metric artefacts, reward overoptimization, sycophancy.</p>
+</div>
+
+<h2 id="kaplan"><span class="era">2020 · Kaplan et al.</span>Loss falls as a power law</h2>
+
+<p>Jared Kaplan and colleagues at OpenAI published &ldquo;Scaling Laws for Neural Language Models&rdquo; in January 2020.<sup><a href="#r1">1</a></sup> The setup matters, because the laws are only as meaningful as their definitions. The quantity <em>L</em> is cross-entropy test loss in <strong>nats per token</strong>, averaged over a 1,024-token context, on held-out WebText2 text. If you have met this quantity as <strong>perplexity</strong>, it is the same number exponentiated: perplexity = <em>e</em><sup><em>L</em></sup>, so <em>L</em> = 2.0 nats/token is a perplexity of ≈7.39 and <em>L</em> = 1.0 is ≈2.72 — read it as the effective number of equally likely next tokens the model is choosing among at each step.<sup><a href="#r19">19</a></sup> Chapter 3&rsquo;s loss passage derives cross-entropy itself at the softmax; here <em>L</em> is simply that per-token average, measured on held-out text. Model size <em>N</em> counts <strong>non-embedding parameters only</strong> — vocabulary and positional embeddings excluded. Dataset size <em>D</em> is tokens. Compute <em>C</em> is estimated as roughly 6·<em>N</em>·(tokens processed) FLOPs in the paper&rsquo;s accounting.<sup><a href="#r1">1</a></sup></p>
+
+<p>The finding: when the other resources are not the bottleneck, loss follows a power law in each variable separately. On a log–log plot, each is a straight line:</p>
+
+<div class="math">L(N) = (N_c / N)^&alpha;_N      &alpha;_N &asymp; 0.076,  N_c &asymp; 8.8&times;10^13
+L(D) = (D_c / D)^&alpha;_D      &alpha;_D &asymp; 0.095,  D_c &asymp; 5.4&times;10^13
+L(C_min) = (C_c / C_min)^&alpha;_C
+                               &alpha;_C &asymp; 0.050,  C_c &asymp; 3.1&times;10^8 PF-days</div>
+
+<p>Here <em>C</em><sub>min</sub> is a batch-size-adjusted minimum compute, not raw FLOPs — the paper&rsquo;s careful version of &ldquo;compute, allocated well.&rdquo; The constants <em>N</em><sub>c</sub>, <em>D</em><sub>c</sub> depend on vocabulary and tokenization and, in the paper&rsquo;s own words, do not have a fundamental meaning; they are fit parameters for WebText2 with its 50,257-token BPE vocabulary.<sup><a href="#r1">1</a></sup> The trends held across eight orders of magnitude in <em>C</em><sub>min</sub>, six in <em>N</em>, and over two in <em>D</em> — the paper states the span three ways by quantity, and &ldquo;six to eight orders of magnitude&rdquo; is the accurate summary.</p>
+
+<h3>What a doubling buys — worked</h3>
+
+<p>A power law <em>L</em> ∝ <em>X</em><sup>−α</sup> means doubling <em>X</em> multiplies loss by 2<sup>−α</sup>. The arithmetic, recomputed:</p>
+
+<div class="math">Double N:      2^-0.076 = e^(-0.076 &middot; ln 2)
+             = e^-0.05268 &asymp; 0.9487   (loss &minus;5.1%)
+Double D:      2^-0.095 = e^(-0.095 &middot; ln 2)
+             = e^-0.06585 &asymp; 0.9363   (loss &minus;6.4%)
+Double C_min:  2^-0.050 = e^(-0.050 &middot; ln 2)
+             = e^-0.03466 &asymp; 0.9659   (loss &minus;3.4%)</div>
+
+<div class="callout honest">
+  <p class="label">What this does not show — loss is not capability</p>
+  <p>These multipliers act on <strong>nats-per-token loss</strong>. A 5.1% loss reduction from doubling parameters is not 5 points of accuracy on any task, and no conversion from loss to capability is supplied by the law itself. Later sections show why that gap matters: downstream task scores can sit at random while loss improves smoothly, and whether a task score jumps sharply depends partly on the metric chosen to measure it. Scaling laws predict loss. Capabilities are what loss buys you, task by task, metric by metric.</p>
+</div>
+
+<p>To make the exponents tangible: because the law is a power law, gains are multiplicative and diminishing in absolute terms. Going from loss 3.0 to 2.85 (one doubling of <em>N</em>, ×0.9487) and from 2.0 to 1.90 (another doubling) are the same <em>relative</em> improvement. There is no cliff and no free lunch in the law itself — just a reliable exchange rate between resources and loss.</p>
+
+<h3>The joint law: size and data together</h3>
+
+<p>Real training runs are limited by both model size and data at once, so the paper fits a joint law that reduces to <em>L</em>(<em>N</em>) as <em>D</em> → ∞ and to <em>L</em>(<em>D</em>) as <em>N</em> → ∞, and that also captures the overfitting penalty for training a large model on too little data:</p>
+
+<div class="math">L(N, D) = [ (N_c / N)^(&alpha;_N / &alpha;_D)  +  D_c / D ]^&alpha;_D</div>
+
+<div class="callout correction">
+  <p class="label">Correction — two constant sets; do not mix them</p>
+  <p>The constants in the single-variable laws above (<em>N</em><sub>c</sub> = 8.8×10<sup>13</sup>, <em>D</em><sub>c</sub> = 5.4×10<sup>13</sup>, α<sub>D</sub> = 0.095) come from fitting each variable separately (paper §1.2). The <strong>joint fit</strong> of the equation above to the full <em>L</em>(<em>N</em>, <em>D</em>) data (§4.2, Table 2) gives different constants: α<sub>N</sub> = 0.076, <strong>α<sub>D</sub> = 0.103, <em>N</em><sub>c</sub> = 6.4×10<sup>13</sup>, <em>D</em><sub>c</sub> = 1.8×10<sup>13</sup></strong>. The <em>D</em><sub>c</sub> values differ threefold. This chapter uses the <strong>joint set</strong> wherever the joint law is evaluated (the explorer below and the code at the end), and the single-variable set only for the single-variable doubling multipliers above. The difference is small but real: at <em>N</em> = 10<sup>9</sup>, <em>D</em> = 2.2×10<sup>10</sup> (full WebText2), the joint set predicts <em>L</em> ≈ 2.37 nats/token and the single-variable set ≈ 2.43 — both computed from the paper&rsquo;s constants; you can check them in the explorer.</p>
+</div>
+
+<p>Two more results from the paper set up everything that follows. First, an overfitting-avoidance rule: <em>D</em> ≳ (5×10<sup>3</sup>)·<em>N</em><sup>0.74</sup> tokens keeps the overfitting penalty within seed noise — hence the paper&rsquo;s remark that an 8× larger model needs only about 5× more data. Second, and most consequentially, the <strong>compute-optimal allocation</strong>: the fitted optimum grows as <em>N</em> ∝ <em>C</em><sub>min</sub><sup>0.73</sup>, with data processed growing only as ~<em>C</em><sup>0.27</sup>. The advice that followed: <em>train very large models on a relatively modest amount of data, and stop significantly before convergence.</em> GPT-3, below, is that advice executed. Chinchilla, two years later, is the correction.<sup><a href="#r1">1</a></sup></p>
+
+<h3>The study range — say it precisely</h3>
+
+<p>The fits come from models of <strong>768 to 1.5 billion non-embedding parameters</strong>, trained on <strong>22 million to 23 billion tokens</strong> of WebText2 (22.9B tokens total), mostly with 1,024-token contexts.<sup><a href="#r1">1</a></sup> Everything beyond that range — and GPT-3 is more than 100× beyond the largest fitted model — is extrapolation. That extrapolation was the bet. The paper even flags where its own laws must break: pushing the <em>L</em>(<em>C</em><sub>min</sub>) and <em>L</em>(<em>D</em>) fits far enough forces a contradiction around <em>N</em>* ~ 10<sup>12</sup>, <em>D</em>* ~ 10<sup>12</sup> tokens, <em>L</em>* ~ 1.7 nats/token, with values the authors call highly uncertain — natural language has non-zero entropy, so loss cannot fall forever. A fitted law with a stated breaking point is good science; treat it as one.</p>
+
+<h2 id="explorer"><span class="era">Interactive</span>Try it: the scaling-law explorer</h2>
+
+<p>Move the sliders and watch Kaplan&rsquo;s joint law price a training run. The plot is the allocation plane: model size <em>N</em> (horizontal, log scale) against dataset size <em>D</em> (vertical, log scale). The diagonal is the Chinchilla-optimal line <em>D</em> ≈ 20<em>N</em> derived later in this chapter — points far below it are models starved of data for their size; GPT-3&rsquo;s marker sits far below it, which is the Chinchilla story in one picture. The shaded rectangle is Kaplan&rsquo;s fitted range; everything outside it is the law extrapolated, which is historically the interesting part.</p>
+
+<div class="explorer" id="scaling-explorer">
+  <h3>Scaling-law explorer — Kaplan joint law</h3>
+  <p class="small">Predicted loss <em>L</em>(<em>N</em>, <em>D</em>) = [(<em>N</em><sub>c</sub>/<em>N</em>)<sup>α<sub>N</sub>/α<sub>D</sub></sup> + <em>D</em><sub>c</sub>/<em>D</em>]<sup>α<sub>D</sub></sup>, in nats per token on WebText2. <em>N</em> counts <strong>non-embedding</strong> parameters (Kaplan&rsquo;s convention). This is a model of <em>loss</em>, fitted over <em>N</em> ≤ 1.5B and <em>D</em> ≤ 23B tokens — beyond that rectangle it is an extrapolation, not a capability meter.</p>
+
+  <div class="ctl">
+    <label for="n-slider">Model size N (non-embedding parameters): <span class="val" id="n-val">1.00×10^9</span></label>
+    <input type="range" id="n-slider" min="6" max="11.7" step="0.01" value="9" aria-label="Model size N, log scale">
+  </div>
+  <div class="ctl">
+    <label for="d-slider">Dataset size D (tokens): <span class="val" id="d-val">2.20×10^10</span></label>
+    <input type="range" id="d-slider" min="8" max="12.7" step="0.01" value="10.34" aria-label="Dataset size D, log scale">
+  </div>
+
+  <div class="fitset" role="radiogroup" aria-label="Constant set">
+    <label><input type="radio" name="fitset" id="fit-joint" value="joint" checked> Joint fit (Table 2): α<sub>N</sub>=0.076, α<sub>D</sub>=0.103, N<sub>c</sub>=6.4×10<sup>13</sup>, D<sub>c</sub>=1.8×10<sup>13</sup></label>
+    <label><input type="radio" name="fitset" id="fit-single" value="single"> Single-variable fits (§1.2): α<sub>N</sub>=0.076, α<sub>D</sub>=0.095, N<sub>c</sub>=8.8×10<sup>13</sup>, D<sub>c</sub>=5.4×10<sup>13</sup></label>
+  </div>
+
+  <div class="btnrow">
+    <button type="button" id="btn-kaplan">Kaplan-era: N=10<sup>9</sup>, D=2.2×10<sup>10</sup></button>
+    <button type="button" id="btn-gpt3">GPT-3 point (175B, 300B)</button>
+    <button type="button" id="btn-chin">On the Chinchilla line at this compute</button>
+  </div>
+
+  <div class="readouts">
+    <div class="ro"><div class="num" id="ro-loss">2.37</div><div class="cap">predicted loss L(N,D), nats/token</div></div>
+    <div class="ro"><div class="num" id="ro-ratio">22.0</div><div class="cap">tokens per parameter, D/N</div></div>
+    <div class="ro"><div class="num" id="ro-compute">1.32×10^20</div><div class="cap">compute C ≈ 6ND, FLOPs</div></div>
+    <div class="ro"><div class="num" id="ro-chinloss">—</div><div class="cap">loss on D=20N at same compute</div></div>
+  </div>
+  <p class="range-note" id="range-note">Inside Kaplan&rsquo;s fitted range.</p>
+
+  <svg id="alloc-plot" viewBox="0 0 640 420" role="img" aria-label="Log-log allocation plane: model size N horizontal, dataset size D vertical. Diagonal line D equals 20 N. GPT-3 and Chinchilla points marked. Shaded rectangle is Kaplan fitted range. A crosshair shows the current slider position.">
+    <rect x="70" y="30" width="540" height="330" fill="#ffffff" stroke="#5b564d" stroke-width="1.5"/>
+    <rect id="fit-rect" x="70" y="194.2" width="300.9" height="165.8" fill="#f3e9d8"/>
+    <line id="chin-line" x1="136.2" y1="360" x2="581.5" y2="30" stroke="#256d3b" stroke-width="2.5"/>
+    <text x="270" y="205" font-family="system-ui,sans-serif" font-size="13" fill="#256d3b" transform="rotate(-36.5 270 205)">D = 20N (Chinchilla-optimal)</text>
+    <text x="80" y="330" font-family="system-ui,sans-serif" font-size="11.5" fill="#5b564d">Kaplan fitted range</text>
+    <text x="80" y="345" font-family="system-ui,sans-serif" font-size="11.5" fill="#5b564d">N ≤ 1.5B, D ≤ 23B</text>
+    <circle id="gpt3-dot" cx="566.7" cy="115.8" r="6" fill="#8f2d2d" stroke="#1c1a17" stroke-width="1.5"/>
+    <text x="566.7" y="103" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#8f2d2d">GPT-3</text>
+    <text x="566.7" y="136" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">175B / 300B tok</text>
+    <circle id="chin-dot" cx="528.9" cy="68.9" r="6" fill="#256d3b" stroke="#1c1a17" stroke-width="1.5"/>
+    <text x="470" y="56" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#256d3b">Chinchilla</text>
+    <text x="470" y="72" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">70B / 1.4T tok</text>
+    <g id="crosshair">
+      <line id="ch-v" x1="355.8" y1="30" x2="355.8" y2="360" stroke="#7a4a12" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <line id="ch-h" x1="70" y1="193.7" x2="610" y2="193.7" stroke="#7a4a12" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <circle id="ch-dot" cx="355.8" cy="193.7" r="6" fill="#7a4a12" stroke="#ffffff" stroke-width="2"/>
+    </g>
+    <text x="340" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#1c1a17">N — non-embedding parameters (log)</text>
+    <text x="22" y="195" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#1c1a17" transform="rotate(-90 22 195)">D — tokens (log)</text>
+    <g font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">
+      <text x="70" y="376" text-anchor="middle">10^6</text>
+      <text x="164.7" y="376" text-anchor="middle">10^7</text>
+      <text x="259.5" y="376" text-anchor="middle">10^8</text>
+      <text x="354.2" y="376" text-anchor="middle">10^9</text>
+      <text x="448.9" y="376" text-anchor="middle">10^10</text>
+      <text x="543.7" y="376" text-anchor="middle">10^11</text>
+      <text x="64" y="363" text-anchor="end">10^8</text>
+      <text x="64" y="292.9" text-anchor="end">10^9</text>
+      <text x="64" y="222.7" text-anchor="end">10^10</text>
+      <text x="64" y="152.6" text-anchor="end">10^11</text>
+      <text x="64" y="82.4" text-anchor="end">10^12</text>
+    </g>
+  </svg>
+  <p class="small">Things to try: (1) Set <em>N</em> = 10<sup>9</sup>, <em>D</em> = 2.2×10<sup>10</sup> and switch constant sets — 2.37 vs 2.43 nats/token, the correction callout above made tangible. (2) Press the GPT-3 button: the law, extrapolated two orders of magnitude past its fitted range, predicts ≈1.66 nats/token — near the paper&rsquo;s own ~1.7 breakdown estimate. GPT-3&rsquo;s 175B is a <em>total</em> parameter count plugged into a non-embedding axis; the marker is labelled with that caveat because the two countings differ. (3) From GPT-3&rsquo;s compute, press &ldquo;On the Chinchilla line&rdquo; and compare the two loss readouts. Note the twist: under <em>Kaplan&rsquo;s</em> law the GPT-3 split still wins (1.66 vs 1.73) — that is precisely why OpenAI built it that way. Under Chinchilla&rsquo;s parametric fit the verdict flips (2.00 at GPT-3&rsquo;s split vs 1.96 on the line; the code at the end of the chapter computes both). Two laws, two allocations: the explorer runs Kaplan&rsquo;s, and the Chinchilla section explains why the field switched.</p>
+</div>
+
+<h2 id="gpt3"><span class="era">2020 · Brown et al.</span>GPT-3: tasks from examples, weights frozen</h2>
+
+<p>Three months after Kaplan&rsquo;s paper, OpenAI published &ldquo;Language Models are Few-Shot Learners&rdquo; (May 2020) — GPT-3.<sup><a href="#r5">5</a></sup> It is Kaplan&rsquo;s allocation advice executed at full scale: the largest model the compute budget allowed, trained on a comparatively modest amount of data, stopped well before convergence.</p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">175B</div><div class="cap">parameters, total count (174.6B in the paper&rsquo;s appendix table)</div></div>
+  <div class="figure-card"><div class="num">300B</div><div class="cap">tokens of training data (all 8 model sizes trained alike)</div></div>
+  <div class="figure-card"><div class="num">3.14×10<sup>23</sup></div><div class="cap">FLOPs of training compute (3,640 PF-days)</div></div>
+  <div class="figure-card"><div class="num">2,048</div><div class="cap">token context window</div></div>
+</div>
+
+<p>The architecture is the Chapter 4 Transformer scaled up: <strong>96 layers, <em>d</em><sub>model</sub> = 12,288, 96 attention heads</strong> (head dimension 128).<sup><a href="#r5">5</a></sup> The training mixture was filtered Common Crawl (60%), WebText2 (22%), two book corpora (8% each), and English Wikipedia (3%). Nothing about the objective changed: predict the next token. What changed was the scale — and one evaluation idea that turned out to matter more than the parameter count.</p>
+
+<h3>In-context learning: the task lives in the prompt</h3>
+
+<p>The paper&rsquo;s headline is in its abstract: &ldquo;For all tasks, GPT-3 is applied <strong>without any gradient updates or fine-tuning</strong>, with tasks and few-shot demonstrations specified purely via text interaction with the model.&rdquo; The mechanism, stated plainly: the model is conditioned on a natural-language instruction and/or a few demonstrations of a task, and then completes further instances of the task by predicting what comes next. The paper calls this <strong>in-context learning</strong> and is careful about what it means: the adaptation happens &ldquo;within the forward-pass upon each sequence&rdquo; — the weights never change. The authors explicitly stay agnostic on whether the model learns new tasks from scratch at inference time or recognises patterns seen during training; that caveat is part of the result, not a footnote to skip.<sup><a href="#r5">5</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — few-shot is not fine-tuning</p>
+  <p>Fine-tuning means gradient updates: weights change, a new model exists afterwards. Few-shot prompting changes only the <em>input text</em>. The same frozen 175B weights answer every task in the paper; the &ldquo;training&rdquo; for a task is a handful of example pairs sitting in the 2,048-token context window (typically 10–100 demonstrations fit). If you delete the examples, the task behaviour goes with them — nothing was stored. Conflating the two is the single most common GPT-3 error, and it matters again below: InstructGPT <em>is</em> fine-tuning, two years later, and is a different thing entirely.</p>
+</div>
+
+<p>Here is the mechanism with the paper&rsquo;s own task format. For arithmetic, the items are natural-language question/answer pairs; the paper prints examples such as &ldquo;Q: What is 48 plus 76? A: 124.&rdquo; In few-shot evaluation, <em>K</em> such pairs drawn from the task set precede the test item, separated by newlines, and the model must generate the exact answer. Written out as a prompt (format and first pair are the paper&rsquo;s; the third item is the test):</p>
+
+<pre class="code"><code>Q: What is 48 plus 76? A: 124.
+Q: What is 34 minus 53? A: -19.
+Q: What is 517 plus 268? A:</code></pre>
+
+<p>No instruction line, no gradient update: the task is specified entirely by the pattern of pairs, and the model continues the text after &ldquo;A:&rdquo;. A second verified format, from the paper&rsquo;s novel-word experiments, shows the same trick at its most striking — one human-written example conditions the rest, and GPT-3 completes each subsequent prompt, including coining the conjugation &ldquo;screeghed&rdquo;:<sup><a href="#r5">5</a></sup></p>
+
+<pre class="code"><code>A "whatpu" is a small, furry animal native to Tanzania. An example of a sentence that uses the word whatpu is:
+We were traveling in Africa and we saw these very cute whatpus.
+
+To do a "farduddle" means to jump up and down really fast. An example of a sentence that uses the word farduddle is:</code></pre>
+
+<p>As a developer, the cleanest mental model is this: the prompt is a program written in examples rather than instructions, executed by a forward pass rather than an interpreter loop. The model is doing pattern completion over text that happens to encode a task. Whether that deserves the word &ldquo;learning&rdquo; is exactly the question the paper declines to settle — and the emergence section below returns to it.</p>
+
+<h3>Results, with their scopes attached</h3>
+
+<p><strong>TriviaQA (closed-book question answering — no documents provided, answers from the weights).</strong> Accuracy rises with demonstrations: <strong>64.3% zero-shot, 68.0% one-shot, 71.2% few-shot</strong> — the few-shot result was state-of-the-art among fine-tuned models in the same closed-book setting.<sup><a href="#r5">5</a></sup> Read that scope carefully: closed-book, against fine-tuned models restricted to the same no-documents condition. It is a real result and a narrow one.</p>
+
+<p><strong>Arithmetic (2,000 generated problems per task, exact-answer scoring).</strong> Few-shot: 2-digit addition <strong>100.0%</strong>, 2-digit subtraction 98.9%, 3-digit addition <strong>80.4%</strong> (Table 3.9; the paper&rsquo;s text says 80.2% — a 0.2-point internal inconsistency, so &ldquo;≈80%&rdquo; is the honest form), 3-digit subtraction 94.2%, then a cliff: 4-digit addition/subtraction 25.5%/26.8%, 5-digit 9.3%/9.9%, 2-digit multiplication 29.2%. The 13B model manages 2-digit problems only half the time and everything else under 10% — the paper&rsquo;s own &ldquo;significant jump&rdquo; between sizes. A memorisation spot-check found only 17 of 2,000 three-digit addition test items in the training data, and the errors look like missed carries, which the authors read as evidence the model is attempting the computation rather than recalling answers.<sup><a href="#r5">5</a></sup> Note what the cliff means mechanically: exact-match scoring on longer answers punishes a single wrong digit, so these percentages mix &ldquo;can it compute&rdquo; with &ldquo;can it emit five correct tokens in a row&rdquo; — hold that thought for the emergence section.</p>
+
+<p><strong>Translation.</strong> Few-shot (64 paired example sentences in context) English→French on WMT&rsquo;14 scores <strong>32.6 BLEU</strong> — multi-bleu.perl with XLM tokenization, the metric named because BLEU without its metric variant is meaningless: the same outputs score 39.9 under SacreBLEU in the paper&rsquo;s appendix.<sup><a href="#r5">5</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — 25.2 is the zero-shot score</p>
+  <p>The widely quoted &ldquo;GPT-3 EN→FR 25.2&rdquo; is the <strong>zero-shot</strong> row of Table 3.4. One demonstration lifts it to 28.3; few-shot reaches 32.6 (all multi-bleu). The direction skew matters too: translation <em>into</em> English beat prior unsupervised systems by ~5 BLEU (FR→EN 39.2), while translation <em>out of</em> English lagged (EN→RO 21.0, over 10 BLEU worse than prior unsupervised work). A single &ldquo;GPT-3 translation score&rdquo; without direction, shot count, and metric is not a figure — it is a slogan.</p>
+</div>
+
+<p><strong>Word unscrambling</strong> shows the mechanism&rsquo;s edge: few-shot, removing randomly inserted letters 67.2%, cycling letters 37.9%, anagrams 15.1–39.7%, and reversing a word&rsquo;s letters 0.44% — &ldquo;none of the models can reverse the letters in a word.&rdquo; These tasks require manipulating the sub-word pieces (BPE tokens, ~0.7 words per token) that the model actually sees; character-level surgery on token-level input is where a next-token predictor is weakest.<sup><a href="#r5">5</a></sup></p>
+
+<h3>The number that sets up the correction</h3>
+
+<div class="math">GPT-3 tokens per parameter:
+300&times;10^9 tokens / 175&times;10^9 parameters
+= 300 / 175 = 1.714 tokens/parameter</div>
+
+<p>Keep 1.714 in mind. It is Kaplan&rsquo;s advice made concrete — a huge model, modest data — and the next section is the demonstration that it was the wrong split of the same compute budget. One more honesty item from the paper itself: a filtering bug left partial overlap between training and test data for some benchmarks; re-evaluation on clean subsets changed most scores negligibly, with PIQA and Winograd flagged. The contamination caveat is printed in the paper; it belongs in any honest retelling.<sup><a href="#r5">5</a></sup></p>
+
+<h2 id="chinchilla"><span class="era">2022 · Hoffmann et al.</span>Chinchilla: the allocation was wrong</h2>
+
+<p>In March 2022, DeepMind&rsquo;s &ldquo;Training Compute-Optimal Large Language Models&rdquo; asked Kaplan&rsquo;s question again with a cleaner method and much larger runs: over 400 models from 70M to over 16B parameters, trained on 5B to 500B tokens, minimising loss subject to a fixed FLOP budget.<sup><a href="#r2">2</a></sup><sup><a href="#r3">3</a></sup> The answer contradicted Kaplan&rsquo;s allocation advice — not the power laws themselves, but how to split a budget between model and data.</p>
+
+<h3>Three approaches, one answer</h3>
+
+<p>The paper attacks the allocation question three independent ways, which is why the conclusion is sturdy. Each fits <em>N</em><sub>opt</sub> ∝ <em>C</em><sup>a</sup>, <em>D</em><sub>opt</sub> ∝ <em>C</em><sup>b</sup>:</p>
+
+<div class="scroll"><table>
+<tr><th>Approach</th><th>Method</th><th>a (model)</th><th>b (data)</th></tr>
+<tr><td>1. Minimum over training curves</td><td>Fixed sizes, 4 training horizons each; take the min-loss envelope per FLOP count</td><td>0.50</td><td>0.50</td></tr>
+<tr><td>2. IsoFLOP profiles</td><td>9 fixed FLOP budgets; vary N; read the valley of each loss-vs-N parabola</td><td>0.49</td><td>0.51</td></tr>
+<tr><td>3. Parametric fit</td><td>Fit L(N,D) = E + A/N<sup>α</sup> + B/D<sup>β</sup> to all final losses; minimise under C ≈ 6ND</td><td>0.46</td><td>0.54</td></tr>
+<tr><td>Kaplan (2020), for contrast</td><td>Power-law fits at smaller scale, non-embedding counting</td><td>0.73</td><td>0.27</td></tr>
+</table></div>
+
+<p>All three Chinchilla approaches agree: parameters and tokens should grow <strong>in approximately equal proportions</strong> — when the compute budget doubles, double both, roughly. The parametric fit (Approach 3) is worth writing out because its form differs from Kaplan&rsquo;s in one structural way — an irreducible-loss offset <em>E</em>, the entropy floor Kaplan&rsquo;s form lacks:</p>
+
+<div class="math">L(N, D) = E + A / N^&alpha; + B / D^&beta;
+E = 1.69,  A = 406.4,  B = 410.7
+&alpha; = 0.34,  &beta; = 0.28   (unrounded: 0.3392 / 0.2849)</div>
+
+<p>Read off the Approach-1 frontier, the equal-proportions rule becomes the famous ratio: <strong>about 20–22 tokens per parameter</strong> across the fitted range (400M→8.0B tokens is 20.0; 10B→205.1B is 20.5; 67B→1.5T is 22.4). The &ldquo;20&rdquo; is not a constant printed in the paper; it is read off the frontier, and Approach 3 wants <em>more</em> data still at large scale (its <em>b</em> &gt; <em>a</em> means the optimal ratio grows with budget). The honest form: about 20 tokens per parameter under Approaches 1–2 in the fitted range; the parametric fit pushes further toward data at large budgets.<sup><a href="#r2">2</a></sup></p>
+
+<h3>The counterfactual, worked</h3>
+
+<div class="math">Chinchilla:  1.4&times;10^12 / 70&times;10^9 = 20.0 tokens/parameter
+GPT-3:       1.714 tokens/parameter  (above)
+Ratio:       20.0 / 1.714 = 11.67&times;
+
+At GPT-3's compute C = 3.14&times;10^23 FLOPs,
+with C &asymp; 6ND and D = 20N:
+  C = 120 N^2  &rarr;  N = sqrt(C/120)
+    = sqrt(3.14&times;10^23 / 120) = sqrt(2.617&times;10^21)
+    &asymp; 5.12&times;10^10  (&asymp;51B parameters)
+  D = 20N &asymp; 1.02&times;10^12  (&asymp;1.0T tokens)
+  Check: 6 &times; 5.12&times;10^10 &times; 1.02&times;10^12
+       = 3.14&times;10^23  &#10003;</div>
+
+<p>Approach 3&rsquo;s closed form at the same compute gives ≈31B parameters on ≈1.71T tokens (ratio ≈56/param). So the honest bracket is: <strong>at GPT-3&rsquo;s compute, Chinchilla-optimal is roughly a 30–50B model on 1.0–1.7T tokens</strong> — versus the 175B model on 300B tokens actually trained. GPT-3 was undertrained by roughly an order of magnitude in data. (The <em>C</em> ≈ 6<em>ND</em> approximation itself is good to about ±10% against the paper&rsquo;s fuller FLOP count, so treat the counterfactual as &ldquo;the rule&rsquo;s implication,&rdquo; not a retrodiction of a model that existed.)</p>
+
+<h3>Chinchilla the model</h3>
+
+<p>The team then trained the prediction: <strong>Chinchilla, 70B parameters on 1.4T tokens</strong>, using the same FLOPs as the 280B Gopher (300B tokens). On MMLU (5-shot, 57 subjects; random = 25.0%, average human expert 89.8%): <strong>Chinchilla 67.6%, Gopher 60.0%, GPT-3 43.9%</strong> — Chinchilla ahead on 51 of 57 subjects. On BIG-bench it averaged 65.1% vs Gopher&rsquo;s 54.4%.<sup><a href="#r2">2</a></sup> Two scope notes the paper itself raises: Chinchilla trained with AdamW where Gopher used Adam (a confound the authors disclose and ablate — AdamW alone improves loss), and Pile language-modelling comparisons may be flattered by train/test leakage from 4× more training data, which is why the paper leans on MMLU and BIG-bench. (The MMLU headline is 67.6% in Table 6 and the text; the abstract says 67.5% — print 67.6% citing the table, or carry both.)</p>
+
+<div class="callout honest">
+  <p class="label">Honest figure — the 175B-optimal token count is a range, and the paper disagrees with itself</p>
+  <p>How many tokens <em>should</em> a 175B model train on, compute-optimally? Approach 1&rsquo;s Table 3 says 3.7T tokens; the paper&rsquo;s own §3.4 text says &ldquo;over 4.2 trillion&rdquo;; Approach 2 gives 4.3T; Approach 3 gives 12.0T. The defensible statement is a method-dependent range, <strong>≈3.7–12T tokens</strong> — every entry far above GPT-3&rsquo;s actual 300B, which is the conclusion that survives the disagreement. The internal 3.7-vs-4.2 inconsistency is unresolved by the paper; carry the range, not a point.</p>
+</div>
+
+<h3>Why did Kaplan get a different exponent?</h3>
+
+<p>Chinchilla&rsquo;s own account gives two methodological reasons: Kaplan&rsquo;s runs used a fixed token count and learning-rate schedule across model sizes, which overestimates the loss of short runs and so undervalues training on less data (Chinchilla matches the cosine schedule length to each token budget); and Kaplan&rsquo;s models were mostly much smaller, missing slight curvature in the frontier. A 2024 reconciliation paper (Pearce &amp; Song) adds the counting explanation, in one precise sentence worth quoting in substance: <em>much of the Kaplan–Chinchilla discrepancy can be attributed to Kaplan counting non-embedding rather than total parameters, combined with their analysis being performed at small scale; simulating the Chinchilla study under those conditions reproduces Kaplan-like coefficients, reaffirming Chinchilla&rsquo;s C<sup>0.50</sup> allocation.</em> At Kaplan&rsquo;s scale embeddings are a large, shrinking share of total parameters, which tilts a local fit; the reconciliation also notes Kaplan&rsquo;s missing loss-offset term biases the compute exponent.<sup><a href="#r4">4</a></sup> The power-law programme survived; its first allocation numbers did not. That is what a healthy empirical field looks like — and it is why the explorer above draws both the fitted rectangle and the Chinchilla line.</p>
+
+<h2 id="instructgpt"><span class="era">2022 · Ouyang et al.</span>InstructGPT: teaching manners with human rankings</h2>
+
+<p>GPT-3&rsquo;s problem was not capability but objective. A model trained to predict the next token of internet text will, given a question, happily produce more questions, or an answer in the style of a quiz, or plausible nonsense — because all of those are likely continuations. In January 2022, OpenAI&rsquo;s InstructGPT paper attacked the gap between &ldquo;predicts text&rdquo; and &ldquo;follows instructions&rdquo; with a three-stage procedure: <strong>RLHF</strong>, reinforcement learning from human feedback.<sup><a href="#r6">6</a></sup><sup><a href="#r7">7</a></sup> Here is the pipeline mechanically — each stage is ordinary supervised or reinforcement learning; the novelty is what the training signal is.</p>
+
+<h3>The three stages</h3>
+
+<figure class="diagram">
+<svg viewBox="0 0 640 210" role="img" aria-label="Three-stage RLHF pipeline. Stage 1: supervised fine-tuning of GPT-3 on about 13 thousand labeler demonstrations, producing the SFT model. Stage 2: a 6B reward model trained on labeler rankings of 4 to 9 responses per prompt across 33 thousand prompts. Stage 3: PPO fine-tuning of the SFT policy against the reward model on 31 thousand prompts, with a KL penalty anchoring it to the SFT model and an optional pretraining term.">
+  <rect x="8" y="60" width="190" height="90" rx="8" fill="#f3e9d8" stroke="#7a4a12" stroke-width="2"/>
+  <rect x="225" y="60" width="190" height="90" rx="8" fill="#ffffff" stroke="#7a4a12" stroke-width="2"/>
+  <rect x="442" y="60" width="190" height="90" rx="8" fill="#f3e9d8" stroke="#7a4a12" stroke-width="2"/>
+  <text x="103" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1c1a17">1 · SFT</text>
+  <text x="103" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">GPT-3 fine-tuned on</text>
+  <text x="103" y="120" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">~13k labeler-written</text>
+  <text x="103" y="136" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">demonstrations</text>
+  <text x="320" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1c1a17">2 · Reward model</text>
+  <text x="320" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">6B model trained on</text>
+  <text x="320" y="120" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">rankings: 33k prompts,</text>
+  <text x="320" y="136" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">K = 4–9 responses each</text>
+  <text x="537" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1c1a17">3 · PPO</text>
+  <text x="537" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">SFT policy optimised</text>
+  <text x="537" y="120" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">against RM on 31k</text>
+  <text x="537" y="136" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">prompts, KL-leashed</text>
+  <line x1="198" y1="105" x2="225" y2="105" stroke="#7a4a12" stroke-width="2.5"/>
+  <line x1="415" y1="105" x2="442" y2="105" stroke="#7a4a12" stroke-width="2.5"/>
+  <text x="103" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#5b564d">base: GPT-3 (175B / 6B / 1.3B)</text>
+  <text x="545" y="180" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#5b564d">output: InstructGPT (PPO-ptx)</text>
+  <text x="215" y="180" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#5b564d">~40 contractors (Upwork / ScaleAI), screened</text>
+</svg>
+<figcaption>The InstructGPT pipeline with the paper&rsquo;s dataset sizes: supervised fine-tuning on ~13k demonstrations, a 6B reward model trained on rankings over 33k prompts, then PPO on 31k prompts (no human labels needed at stage 3 — the reward model supplies the signal). Steps 2–3 can iterate. All prompt counts are the paper&rsquo;s rounded figures.</figcaption>
+</figure>
+
+<p><strong>Stage 1 — Supervised fine-tuning (SFT).</strong> About 40 contractors (hired via Upwork and ScaleAI, selected by a screening test for sensitivity to demographic-group preferences and harm detection) wrote demonstrations: given a prompt, the response a helpful assistant should give. GPT-3 was fine-tuned on <strong>~13k training prompts</strong> (API prompts plus labeler-written ones; over 96% English). This is ordinary supervised learning — Chapter 2&rsquo;s machinery with a new dataset whose labels encode &ldquo;what we want,&rdquo; not &ldquo;what came next in the corpus.&rdquo;<sup><a href="#r6">6</a></sup></p>
+
+<p><strong>Stage 2 — Reward model (RM).</strong> Labelers ranked <em>K</em> = 4–9 sampled responses per prompt, best to worst, over <strong>33k training prompts</strong>. A reward model — GPT-3&rsquo;s architecture with a scalar output head, initialised from the SFT model — was trained so that the reward difference between a preferred and a dispreferred response acts as log-odds of the preference: minimise −log σ(<em>r</em>(<em>x</em>, <em>y</em><sub>w</sub>) − <em>r</em>(<em>x</em>, <em>y</em><sub>l</sub>)) over ranked pairs. Only <strong>6B</strong> reward models were used, for the paper&rsquo;s stated reasons: it &ldquo;saves a lot of compute, and we found that 175B RM training could be unstable.&rdquo; Training-labeler agreement was 72.6% — the signal is human judgment, with human disagreement baked in.<sup><a href="#r6">6</a></sup></p>
+
+<p><strong>Stage 3 — PPO against the reward model.</strong> The SFT policy is fine-tuned with proximal policy optimisation to maximise RM reward, on <strong>31k API prompts</strong> with no further human labels. The objective is the whole design in one line:</p>
+
+<div class="math">objective = E[ r(x, y)  &minus;  &beta; &middot; log( &pi;_RL(y|x) / &pi;_SFT(y|x) ) ]
+          + &gamma; &middot; E_pretrain[ log &pi;_RL(x) ]
+
+r(x,y)   reward model's score for response y to prompt x
+&beta; term  per-token KL penalty: stay near the SFT model
+&gamma; term  pretraining-gradient mix ("ptx")</div>
+
+<p>Two terms deserve a developer&rsquo;s attention. The <strong>β·KL term is a leash</strong>: it penalises the policy for drifting from the SFT model, explicitly &ldquo;to mitigate over-optimization of the reward model&rdquo; — the authors knew the RM is a proxy and that maximising a proxy without restraint exploits its errors (the limits section measures exactly this). The <strong>γ term (PPO-ptx)</strong> mixes the original pretraining objective back in, countering the <strong>alignment tax</strong>: RLHF alone regressed performance on SQuAD, DROP, HellaSwag, and translation, and the pretraining mix greatly reduced those regressions without giving up the preference gains. &ldquo;InstructGPT&rdquo; in the paper means PPO-ptx unless stated.<sup><a href="#r6">6</a></sup><sup><a href="#r7">7</a></sup></p>
+
+<h3>The RL underneath Stage 3: choosing repeatedly, with delayed consequences</h3>
+
+<p>Stage 3 is reinforcement learning; its machinery deserves a statement. RL is decision-making under uncertainty <em>over time</em>: observe a <strong>state</strong> <em>s</em><sub><em>t</em></sub>, choose an <strong>action</strong> <em>a</em><sub><em>t</em></sub>, receive a <strong>reward</strong> <em>r</em><sub><em>t</em></sub>, move on. In a <strong>Markov decision process</strong> (MDP), next state and reward depend on current state and action — relevant history lives inside the state. A <strong>policy</strong> &pi;(<em>a</em>|<em>s</em>) is the action-choosing rule, here a distribution; the objective is the <strong>return</strong> <em>G</em><sub><em>t</em></sub> = &Sigma;<sub><em>k</em>&ge;0</sub> &gamma;<sup><em>k</em></sup><em>r</em><sub><em>t</em>+<em>k</em></sub>, future rewards discounted by &gamma; (0 &le; &gamma; &le; 1) per step.<sup><a href="#r20">20</a></sup> Your decision trees chose once; an MDP agent chooses repeatedly, early choices changing which later choices exist.</p>
+
+<p>Three-step corridor, &gamma; = 0.9: pick up a key (+1), cross a doorway (0), open the goal door (+2).</p>
+
+<div class="math">rewards after each action:  r = [1, 0, 2],  &gamma; = 0.9
+G_0 = 1 + 0.9&middot;0 + 0.9^2&middot;2 = 1 + 0 + 0.81&middot;2 = 2.62
+G_1 = 0 + 0.9&middot;2 = 1.80        (return from the doorway onward)</div>
+
+<p>The key pickup earns credit for a +2 two steps later, discounted to 1.62. Assigning delayed outcomes to the decisions that caused them is RL&rsquo;s core difficulty — Chapter 2&rsquo;s temporal credit-assignment problem.</p>
+
+<p>Cast as an MDP: state = prompt plus tokens so far, action = next token, policy = the next-token distribution, episode ending at end-of-sequence or a length limit. InstructGPT&rsquo;s authors simplify Stage 3 to a <em>bandit</em>: the environment &ldquo;presents a random customer prompt and expects a response&rdquo;; given both, &ldquo;it produces a reward determined by the reward model and ends the episode.&rdquo;<sup><a href="#r6">6</a></sup> One reward, hundreds of token actions to update.</p>
+
+<h3>Value, advantage, and the critic</h3>
+
+<p><strong>State value</strong> <em>V</em><sup>&pi;</sup>(<em>s</em>): expected return from <em>s</em> following &pi;. <strong>Action value</strong> <em>Q</em><sup>&pi;</sup>(<em>s</em>, <em>a</em>): expected return after taking <em>a</em> in <em>s</em>, then following &pi;. Their difference, the <strong>advantage</strong> <em>A</em><sup>&pi;</sup>(<em>s</em>, <em>a</em>) = <em>Q</em><sup>&pi;</sup>(<em>s</em>, <em>a</em>) &minus; <em>V</em><sup>&pi;</sup>(<em>s</em>), asks: <em>better or worse than this policy&rsquo;s average here?</em><sup><a href="#r20">20</a></sup> At <em>V</em>(<em>s</em>) = 1.5, actions with <em>Q</em> = 2.3 and 0.9 have advantages +0.8 and &minus;0.6.</p>
+
+<p><strong>Policy gradient</strong> methods use &nabla;<em>J</em> = E[&nabla; log &pi;(<em>a</em>|<em>s</em>) &middot; <em>A</em>]: raise the log-probability of actions beating expectation, lower it for those falling short, in proportion to advantage. <strong>REINFORCE</strong> (Williams, 1992) substitutes the sampled return <em>G</em> for <em>A</em>.<sup><a href="#r20">20</a></sup> Unbiased but noisy: returns 10 and 11 both push probabilities <em>up</em>, though one was merely average. Subtracting a state-only <strong>baseline</strong> <em>b</em>(<em>s</em>) fixes the sign without biasing the expected gradient (an action-independent baseline contributes zero in expectation): baseline 10.5 gives &minus;0.5, +0.5. The natural baseline is <em>V</em>(<em>s</em>) — making the signal the advantage.</p>
+
+<p>An <strong>actor&ndash;critic</strong> method learns that baseline: <em>actor</em> = policy, <em>critic</em> = a separate <em>V</em>(<em>s</em>) predicting returns, supplying advantage estimates. PPO&rsquo;s paper: &ldquo;Most techniques for computing variance-reduced advantage-function estimators make use a learned state-value function <em>V</em>(<em>s</em>)&rdquo; — PPO builds generalized advantage estimates from the critic&rsquo;s errors &delta;<sub><em>t</em></sub> = <em>r</em><sub><em>t</em></sub> + &gamma;<em>V</em>(<em>s</em><sub><em>t</em>+1</sub>) &minus; <em>V</em>(<em>s</em><sub><em>t</em></sub>).<sup><a href="#r21">21</a></sup> That network is what Chapter 6&rsquo;s GRPO sentence drops; in InstructGPT&rsquo;s PPO it was initialised from the reward model.<sup><a href="#r6">6</a></sup></p>
+
+<h3>PPO: a policy gradient with a seatbelt</h3>
+
+<p>Plain policy gradient takes one step per batch, then discards the data — costly when each sample is a full generation. Reusing the batch tempts, but taking multiple steps &ldquo;often leads to destructively large policy updates.&rdquo;<sup><a href="#r21">21</a></sup> PPO (Schulman et al., 2017) keeps the reuse, caps the sprint: form the ratio <em>r</em><sub><em>t</em></sub>(&theta;) = &pi;<sub>&theta;</sub>(<em>a</em><sub><em>t</em></sub>|<em>s</em><sub><em>t</em></sub>) / &pi;<sub>&theta;<sub>old</sub></sub>(<em>a</em><sub><em>t</em></sub>|<em>s</em><sub><em>t</em></sub>) — how much likelier the updated policy makes the sampled action — and maximise:</p>
+
+<div class="math">L^CLIP(&theta;) = E_t[ min( r_t(&theta;)&middot;A_t ,  clip(r_t(&theta;), 1&minus;&epsilon;, 1+&epsilon;)&middot;A_t ) ]
+
+r_t(&theta;) = &pi;_new(a_t|s_t) / &pi;_old(a_t|s_t)     &epsilon; = 0.2 in the paper</div>
+
+<p>&epsilon; is &ldquo;a hyperparameter, say, &epsilon; = 0.2&rdquo;; the paper&rsquo;s MuJoCo comparison (7 tasks, 1M timesteps each) averaged 0.82 normalised score for clipping at 0.2 against &minus;0.39 for no clipping or penalty.<sup><a href="#r21">21</a></sup> Clip interval [0.8, 1.2]; two worked terms:</p>
+
+<div class="math">A = +2, r = 1.35:  unclipped 1.35&middot;2 = 2.70
+                   clipped   1.20&middot;2 = 2.40   &rarr;  objective 2.40
+A = &minus;1, r = 0.70:  unclipped 0.70&middot;(&minus;1) = &minus;0.70
+                   clipped   0.80&middot;(&minus;1) = &minus;0.80   &rarr;  objective &minus;0.80</div>
+
+<p>First line: a better-than-average action (<em>A</em> = +2) already raised 35%; past <em>r</em> = 1.2 the objective stops growing — a trust region in one line. Second line, watch the <em>min</em>: at <em>A</em> = &minus;1, <em>r</em> = 0.70, the clipped term (&minus;0.80) is <em>lower</em> than the unclipped (&minus;0.70), so the min selects &minus;0.80, flat below 0.8 — no extra credit for suppressing further. The min is <em>pessimistic</em>: &ldquo;we only ignore the change in probability ratio when it would make the objective improve, and we include it when it makes the objective worse.&rdquo;<sup><a href="#r21">21</a></sup> At <em>A</em> = &minus;1, <em>r</em> = 1.35, the min is &minus;1.35 and the gradient still pushes <em>r</em> down. Drive it:</p>
+
+<div class="explorer" id="ppo-explorer">
+  <h3>PPO clipping explorer — one term of L<sup>CLIP</sup></h3>
+  <p class="small">A single timestep&rsquo;s term, min(<em>rA</em>, clip(<em>r</em>, 0.8, 1.2)<em>A</em>) with &epsilon; = 0.2, where <em>r</em> = &pi;<sub>new</sub>/&pi;<sub>old</sub> for the sampled action and <em>A</em> is its advantage estimate. PPO <em>maximises</em> the sum of such terms; the gradient shown is d(objective)/d<em>r</em> for this term. The shaded band is the clip interval [0.8, 1.2].</p>
+
+  <div class="ctl">
+    <label for="ppo-r-slider">Probability ratio r: <span class="val" id="ppo-r-val">1.35</span></label>
+    <input type="range" id="ppo-r-slider" min="0.5" max="1.6" step="0.01" value="1.35" aria-label="Probability ratio r">
+  </div>
+  <div class="ctl">
+    <label for="ppo-a-slider">Advantage A: <span class="val" id="ppo-a-val">+2.00</span></label>
+    <input type="range" id="ppo-a-slider" min="-3" max="3" step="0.05" value="2" aria-label="Advantage A">
+  </div>
+
+  <div class="btnrow">
+    <button type="button" id="ppo-btn-pos">Worked case: A=+2, r=1.35</button>
+    <button type="button" id="ppo-btn-neg">Worked case: A=&minus;1, r=0.70</button>
+    <button type="button" id="ppo-btn-boundary">Boundary: A=+2, r=1.20</button>
+    <button type="button" id="ppo-btn-zero">A=0</button>
+  </div>
+
+  <div class="readouts">
+    <div class="ro"><div class="num" id="ppo-ro-unclipped">+2.70</div><div class="cap">unclipped term r&middot;A</div></div>
+    <div class="ro"><div class="num" id="ppo-ro-clipped">+2.40</div><div class="cap">clipped term clip(r)&middot;A</div></div>
+    <div class="ro"><div class="num" id="ppo-ro-objective">+2.40</div><div class="cap">objective: min of the two</div></div>
+    <div class="ro"><div class="num" id="ppo-ro-gradient">0</div><div class="cap">gradient d(objective)/dr</div></div>
+  </div>
+  <p class="range-note" id="ppo-regime" aria-live="polite">Clipped region: the objective is flat in r, so this term gives no gradient incentive to move r further.</p>
+
+  <svg id="ppo-plot" viewBox="0 0 640 360" role="img" aria-label="Plot of the PPO clipped objective for one timestep against probability ratio r from 0.5 to 1.6. The shaded band marks the clip interval 0.8 to 1.2. The curve rises with slope A inside the band and is flat on the side where clipping removes the incentive. A marker shows the current slider position.">
+    <rect x="70" y="30" width="540" height="270" fill="#ffffff" stroke="#5b564d" stroke-width="1.5"/>
+    <rect id="ppo-clipband" x="217.3" y="30" width="196.4" height="270" fill="#f3e9d8"/>
+    <line x1="70" y1="165" x2="610" y2="165" stroke="#5b564d" stroke-width="1"/>
+    <polyline id="ppo-curve" points="70,138 217.3,121.8 413.6,100.2 610,100.2" fill="none" stroke="#7a4a12" stroke-width="2.5"/>
+    <circle id="ppo-marker" cx="487.3" cy="100.2" r="6" fill="#7a4a12" stroke="#ffffff" stroke-width="2"/>
+    <text x="315.5" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">clip interval [0.8, 1.2]</text>
+    <text x="340" y="332" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#1c1a17">r — probability ratio &pi;<tspan baseline-shift="sub" font-size="10">new</tspan>/&pi;<tspan baseline-shift="sub" font-size="10">old</tspan></text>
+    <text x="22" y="165" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#1c1a17" transform="rotate(-90 22 165)">objective term</text>
+    <g font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">
+      <text x="70" y="316" text-anchor="middle">0.5</text>
+      <text x="217.3" y="316" text-anchor="middle">0.8</text>
+      <text x="315.5" text-anchor="middle" y="316">1.0</text>
+      <text x="413.6" y="316" text-anchor="middle">1.2</text>
+      <text x="610" y="316" text-anchor="middle">1.6</text>
+      <text x="64" y="34" text-anchor="end">+5</text>
+      <text x="64" y="169" text-anchor="end">0</text>
+      <text x="64" y="304" text-anchor="end">&minus;5</text>
+    </g>
+  </svg>
+  <p class="small">Things to try: (1) The two worked cases above — watch the min switch which term it selects. (2) Set <em>A</em> = +2 and drag <em>r</em> below 0.8: the objective keeps slope +2, because the min selects the <em>unclipped</em> term there (it is lower) — clipping only removes the incentive to move <em>further in the improving direction</em>. (3) Set <em>A</em> = &minus;1 and drag <em>r</em> above 1.2: the gradient stays &minus;1, still penalising the worsening move. (4) At <em>r</em> exactly 1.2 with <em>A</em> &gt; 0 the curve has a kink — slope <em>A</em> from the left, 0 from the right; the objective itself is continuous there (both terms equal 2.40 at <em>A</em> = +2). (5) <em>A</em> = 0 flattens everything to 0: an exactly-as-expected action earns no update at any ratio.</p>
+</div>
+
+
+<h3>Stage 3 revisited: PPO with a learned reward</h3>
+
+<p>The Stage-3 objective now reads mechanically. The reward model is the environment&rsquo;s voice, scoring the completed response <em>r</em>(<em>x</em>, <em>y</em>) once, at episode end. The KL leash is &ldquo;a per-token KL penalty from the SFT model at each token to mitigate overoptimization of the reward model&rdquo; — the sequence-level log-ratio, charged per token of drift.<sup><a href="#r6">6</a></sup> It matters because the reward model is trustworthy only near its training distribution; drift further and the policy harvests its errors (<a href="#limits">the limits section</a> measures this). Keep two components distinct: <strong>reward model</strong> scores finished responses (environment); <strong>critic</strong>, initialised from it, predicts return from partial states (baseline).</p>
+
+<p><strong>GRPO</strong> (Group Relative Policy Optimization; Shao et al., DeepSeekMath, 2024) deletes the critic, replacing its baseline with arithmetic: sample a <em>group</em> of responses per prompt (64 per question in DeepSeekMath&rsquo;s RL run), score them, set each advantage to its group-normalised reward <em>A&#770;</em><sub><em>i</em></sub> = (<em>r</em><sub><em>i</em></sub> &minus; mean(<em>r</em>)) / std(<em>r</em>), shared by every token under outcome supervision; the update keeps PPO&rsquo;s clipped objective plus a KL term to a reference policy.<sup><a href="#r22">22</a></sup> Miniature (population std): rewards [1, 0, 0, 0] have mean 0.25, std &asymp; 0.433, so advantages are +1.73 (correct), &minus;0.58 (each wrong one); identical rewards give all-zero advantages — no spread, no signal. Trade: no second network near the policy&rsquo;s size, for a coarse response-level baseline — the &ldquo;separate critic model&rdquo; Chapter 6 says GRPO drops.</p>
+
+<div class="callout">
+  <p class="label">The pre-LLM proof — AlphaGo (2016&ndash;2017)</p>
+  <p>RL&rsquo;s first scaling proof was Go. AlphaGo (Silver et al., <em>Nature</em>, January 2016) combined a <strong>policy network</strong> (supervised on human expert moves, refined by policy-gradient RL from self-play) and a <strong>value network</strong> (predicting self-play winners) with <strong>Monte Carlo tree search</strong> — policy narrowing search, value (with fast rollouts) evaluating positions. The published version (AlphaGo Fan) beat European champion Fan Hui 5&ndash;0 (October 2015); a similar version, AlphaGo Lee, beat Lee Sedol 4&ndash;1 in March 2016.<sup><a href="#r23">23</a></sup><sup><a href="#r24">24</a></sup> AlphaGo Zero (<em>Nature</em>, October 2017) dropped human data: &ldquo;solely by self-play reinforcement learning, starting from random play, without any supervision or use of human data,&rdquo; stones-only inputs, a <em>single</em> (<em>p</em>, <em>v</em>) = <em>f</em><sub>&theta;</sub>(<em>s</em>) network combining policy and value, search with no rollouts — MCTS as policy-improvement operator, winner <em>z</em> &isin; {&minus;1, +1} as value target. After 72 hours (4.9 million self-play games) it beat the exact AlphaGo Lee version <strong>100&ndash;0</strong> under Seoul match conditions, on one 4-TPU machine against Lee&rsquo;s distributed 48.<sup><a href="#r24">24</a></sup></p>
+  <p>That is Chapter 2&rsquo;s temporal credit-assignment problem at scale: one &plusmn;1 outcome crediting every move of a ~150-move game, answered by learned values backed up through search. RLHF has the same shape — one reward, hundreds of token actions — with one difference: Go&rsquo;s reward is exact rules; RLHF&rsquo;s is a learned proxy, where the limits failures live.</p>
+</div>
+
+<h3>After PPO: two simplifications</h3>
+
+<p><strong>DPO</strong> (Direct Preference Optimization; Rafailov et al., 2023) removes the reward model <em>and</em> the RL loop. The KL-constrained optimum implies an implicit reward <em>r</em>(<em>x</em>, <em>y</em>) = &beta; log(&pi;*(<em>y</em>|<em>x</em>)/&pi;<sub>ref</sub>(<em>y</em>|<em>x</em>)) + &beta; log <em>Z</em>(<em>x</em>); in the Bradley&ndash;Terry probability the &beta; log <em>Z</em>(<em>x</em>) terms cancel between the pair, leaving a cross-entropy loss in the policy&rsquo;s log-ratios: &minus;log &sigma;(&beta;[log(&pi;(<em>y</em><sub>w</sub>|<em>x</em>)/&pi;<sub>ref</sub>(<em>y</em><sub>w</sub>|<em>x</em>)) &minus; log(&pi;(<em>y</em><sub>l</sub>|<em>x</em>)/&pi;<sub>ref</sub>(<em>y</em><sub>l</sub>|<em>x</em>))]). It eliminates &ldquo;fitting a reward model, sampling from the LM during fine-tuning, or performing significant hyperparameter tuning,&rdquo; matching or beating PPO-based RLHF in the paper&rsquo;s experiments (up to 6B).<sup><a href="#r25">25</a></sup> Its limit: a <em>fixed batch</em> of offline pairs, typically from the SFT policy, never sampling the current policy — preferences outside the pairs&rsquo; coverage are unlearnable. Online methods pay for fresh samples to avoid that.</p>
+
+<p><strong>RLVR</strong> (reinforcement learning from verifiable rewards) simplifies the other end: replace the learned reward model with a checker. DeepSeek-R1-Zero&rsquo;s rule-based rewards — <em>accuracy</em> (boxed answer matches ground truth; code run against predefined tests) plus <em>format</em> (reasoning inside &lt;think&gt; tags), equal weight — avoided neural reward models for reasoning as &ldquo;susceptible to reward hacking during large-scale reinforcement learning&rdquo;; GRPO supplied advantages.<sup><a href="#r26">26</a></sup> A verifier cannot be sweet-talked, but exists only where correctness is checkable; open-ended helpfulness still needs human preference. Chapter 6 follows the R1 recipe.</p>
+
+<h3>Results, with the corrections carried</h3>
+
+<div class="callout correction">
+  <p class="label">Correction — the 85% does not belong to the 1.3B model</p>
+  <p>Two results are routinely fused into one slogan. Keep them separate. <strong>At equal 175B size</strong>, InstructGPT was preferred to GPT-3 <strong>85±3%</strong> of the time in direct head-to-heads, and to few-shot-prompted GPT-3 <strong>71±4%</strong> of the time (held-out API prompts, 95% confidence intervals). <strong>Separately</strong>, the 1.3B PPO-ptx model&rsquo;s outputs were preferred to the 175B GPT-3&rsquo;s — reported as an ordering in the paper&rsquo;s Figure 1 against the 175B SFT baseline, with no single head-to-head percentage printed for that pairing. &ldquo;A 1.3B RLHF model beat the 175B base model; at equal size RLHF won 85±3%&rdquo; is accurate. &ldquo;The 1.3B model won 85%&rdquo; is not in the paper. Held-out labelers (who produced no training data) preferred InstructGPT at about the same rate as training labelers — the preference generalises within the labeler pool, which is a narrower claim than generalising to everyone.</p>
+</div>
+
+<p><strong>Truthfulness and toxicity, scoped.</strong> Closed-domain hallucination — fabricating facts in settings like summarisation where the source text constrains the answer — fell to <strong>21% for InstructGPT vs 41% for GPT-3</strong>, about half. On RealToxicityPrompts, InstructGPT produced ~<strong>25% fewer toxic outputs</strong> than GPT-3 <em>when prompted to be respectful</em>; remove the respectful prompt and the advantage disappears. On Winogender and CrowS-Pairs bias benchmarks there was no significant improvement. And on TruthfulQA, use the peer-reviewed wording: the NeurIPS version reports &ldquo;small but significant improvements,&rdquo; after the automatic metrics were shown to overstate PPO gains; the arXiv v1 claim of truthful answers &ldquo;about twice as often&rdquo; was softened between versions. The paper is candid that truthfulness is measured by proxies because a model&rsquo;s &ldquo;beliefs&rdquo; cannot be inferred.<sup><a href="#r6">6</a></sup><sup><a href="#r7">7</a></sup></p>
+
+<p><strong>Cost.</strong> 175B SFT cost 4.9 PF-days; 175B PPO-ptx cost <strong>60 PF-days</strong>; GPT-3 pretraining cost <strong>3,640 PF-days</strong>. The alignment stage that beat a 100× parameter increase cost about 1.6% of pretraining compute. Whatever else RLHF is, it is cheap next to pretraining — which is why it, and not another 10× of scale, was the industry&rsquo;s next move.<sup><a href="#r6">6</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">The paper&rsquo;s own limitations — read before quoting the wins</p>
+  <p>Ouyang et al. state the scope themselves. The labeler pool is &ldquo;clearly not representative of the full spectrum of people affected by these models&rdquo; — primarily English-speaking, almost entirely English instructions — and labelling relies on value judgments shaped by the contractors&rsquo; identities, beliefs, and backgrounds. The procedure &ldquo;aligns the behavior of GPT-3 to the stated preferences of a specific group of people (mostly our labelers and researchers), rather than any broader notion of &lsquo;human values&rsquo;.&rdquo; The models still generate toxic or biased outputs and make up facts; prompted to be maximally biased, InstructGPT generates <em>more</em> toxic output than GPT-3. Failure modes named in the paper: accepting false-premise instructions, over-hedging (labelers rewarded epistemic humility; the RM learned it), and degradation under multiple simultaneous constraints. RLHF aligns a model to a reward model&rsquo;s estimate of a particular pool&rsquo;s preferences. That is the demonstrated result. Anything stronger is marketing.</p>
+</div>
+
+<h2 id="chatgpt"><span class="era">2022 · OpenAI</span>ChatGPT: the interface is the product</h2>
+
+<p>On <strong>30 November 2022</strong> OpenAI released ChatGPT as a free research preview. The announcement describes it as &ldquo;a sibling model to InstructGPT,&rdquo; fine-tuned from a model in the <strong>GPT-3.5 series</strong> (which finished training in early 2022), trained with RLHF &ldquo;using the same methods as InstructGPT, but with slight differences in the data collection setup.&rdquo;<sup><a href="#r14">14</a></sup><sup><a href="#r18">18</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — ChatGPT at launch was not GPT-4</p>
+  <p>The November 2022 launch model was a GPT-3.5-series model with RLHF. GPT-4 arrived in March 2023. The November event was a <em>product</em> launch — an existing class of model, aligned by the InstructGPT procedure, placed behind a chat interface — not a new base-model generation. The announcement itself named the failure mode on day one: &ldquo;ChatGPT sometimes writes plausible-sounding but incorrect or nonsensical answers.&rdquo; The manners layer shipped with its limits stated; the limits were not a later discovery.</p>
+</div>
+
+<p><strong>Why it landed.</strong> Nothing in the launch was a new architecture. Two things changed relative to the GPT-3 API of 2020: the model followed instructions instead of merely continuing text (the RLHF layer), and the interface was a conversation — type, get an answer, follow up — instead of a completion box. A raw predictor asks the user to be a prompt engineer; an instruction-following model behind a chat box asks the user to just ask. That combination, not a parameter milestone, is what the public met in November 2022.</p>
+
+<div class="callout honest">
+  <p class="label">Honest figure — &ldquo;100 million users&rdquo; is an analyst estimate</p>
+  <p>The &ldquo;100 million users in two months, fastest-growing consumer application in history&rdquo; claim comes from <strong>UBS analyst research built on Similarweb data</strong>, reported by Reuters on 1 February 2023: ~13M unique visitors per day in January 2023, 57M monthly users in December. UBS&rsquo;s wording: &ldquo;In 20 years following the internet space, we cannot recall a faster ramp in a consumer internet app.&rdquo; What it measures is estimated monthly unique visitors to a free website — not registered accounts, not an OpenAI-announced count, not audited. The accurate form: &ldquo;UBS estimated ~100M monthly users by January 2023 and called it the fastest ramp it could recall in a consumer internet app (Similarweb data, via Reuters).&rdquo;<sup><a href="#r15">15</a></sup><sup><a href="#r16">16</a></sup><sup><a href="#r17">17</a></sup></p>
+</div>
+
+<h2 id="emergence"><span class="era">2022–2025 · Wei et al. vs Schaeffer et al.</span>Emergence, honestly</h2>
+
+<p>Scale produced a second claim, stronger than the first: that some abilities <em>appear</em> abruptly at a threshold size — absent in smaller models, present in larger ones, unpredictably. This section separates what was demonstrated from what was inferred, because the two camps&rsquo; papers are both careful and the folklore drawn from them is not.</p>
+
+<h3>Wei et al. (2022): the claim</h3>
+
+<p>&ldquo;Emergent Abilities of Large Language Models&rdquo; defines the term precisely: <em>&ldquo;An ability is emergent if it is not present in smaller models but is present in larger models.&rdquo;</em> On a scaling curve (performance against training FLOPs), performance sits near random until a critical threshold, then rises substantially above random — explicitly likened to a phase transition, and by definition not predictable by extrapolating a scaling law from smaller models.<sup><a href="#r10">10</a></sup> The paper&rsquo;s Figure 2 shows eight few-shot cases across five model families: BIG-Bench arithmetic (3-digit addition/subtraction, 2-digit multiplication — GPT-3 jumps around 13B, LaMDA around 68B), IPA transliteration, recovering a word from scrambled letters, Persian QA, TruthfulQA (only 280B Gopher jumps), grounded conceptual mappings, MMLU (near chance at ~10B scale, substantially above at 70–280B), and Word-in-Context (only PaLM 540B breaks random). Chain-of-thought prompting, too, only beats standard prompting above ~100B parameters.</p>
+
+<div class="callout correction">
+  <p class="label">Correction — &ldquo;over 100 emergent tasks&rdquo; is not a Wei et al. headline</p>
+  <p>Wei et al. do not headline a &ldquo;&gt;100 emergent tasks&rdquo; count; the main text shows eight cases, with more in an appendix, drawn from BIG-Bench&rsquo;s 200+ benchmarks. The three-digit counts in circulation come from BIG-bench-scale meta-analyses where the total depends on the emergence-score threshold and metric set chosen. The defensible form: Wei et al. catalogued examples across BIG-Bench&rsquo;s 200+ tasks; Schaeffer et al. (below) found &gt;92% of the hand-annotated &ldquo;emergent&rdquo; cases concentrated under two all-or-nothing metrics. Also carry Wei&rsquo;s own caveats, usually dropped in retelling: the emergence scale &ldquo;is not an immutable property of the ability&rdquo; (better data or architecture moves it — PaLM 62B passes 14 BIG-Bench tasks where GPT-3 175B and LaMDA 137B sit at random), and cross-entropy loss improves smoothly at scales where downstream metrics sit at random. Emergent <em>risks</em> — truthfulness, bias, toxicity, memorisation — scale too.</p>
+</div>
+
+<h3>Schaeffer et al. (2023): the metric did it — mostly</h3>
+
+<p>&ldquo;Are Emergent Abilities of Large Language Models a Mirage?&rdquo; makes a controlled claim: for a fixed task, model family, and <strong>fixed model outputs</strong>, &ldquo;emergent abilities appear due to the researcher&rsquo;s choice of metric rather than due to fundamental changes in model behavior with scale. Specifically, nonlinear or discontinuous metrics produce apparent emergent abilities, whereas linear or continuous metrics produce smooth, continuous, predictable changes.&rdquo;<sup><a href="#r11">11</a></sup></p>
+
+<p>The mechanism is arithmetic a developer can check. Suppose the per-token probability of a correct token, <em>p</em>, improves smoothly with scale (as loss does). Exact-match <strong>Accuracy</strong> on an <em>L</em>-token answer scales as ≈ <em>p</em><sup>L</sup> — pinned near zero until <em>p</em> is high, then steep. <strong>Token Edit Distance</strong> scales as ≈ <em>L</em>(1−<em>p</em>) — quasi-linear in <em>p</em>, smooth throughout. Same model, same outputs; the curve&rsquo;s shape is chosen by the metric:</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 640 340" role="img" aria-label="Two curves against per-token correct probability p. Accuracy for a 5-token answer, p to the fifth power, stays near zero until p passes 0.8 then rises steeply to 0.95 at p equals 0.99. The token-edit-distance score, equal to p, rises linearly. Values: at p 0.5 accuracy 0.03; p 0.7 accuracy 0.17; p 0.9 accuracy 0.59; p 0.95 accuracy 0.77.">
+  <rect x="70" y="25" width="530" height="260" fill="#ffffff" stroke="#5b564d" stroke-width="1.5"/>
+  <line x1="70" y1="155" x2="600" y2="155" stroke="#ddd5c7" stroke-width="1"/>
+  <line x1="335" y1="25" x2="335" y2="285" stroke="#ddd5c7" stroke-width="1"/>
+  <polyline points="70,207 146,181 222,155 298,129 374,103 450,77 526,51 600,28" fill="none" stroke="#256d3b" stroke-width="2.5"/>
+  <polyline points="70,284.4 146,282.3 222,276.9 298,264.8 374,241.3 450,199.8 526,131.5 600,37.8" fill="none" stroke="#8f2d2d" stroke-width="2.5"/>
+  <circle cx="374" cy="241.3" r="5" fill="#8f2d2d"/>
+  <circle cx="450" cy="199.8" r="5" fill="#8f2d2d"/>
+  <circle cx="526" cy="131.5" r="5" fill="#8f2d2d"/>
+  <text x="364" y="237" text-anchor="end" font-family="system-ui,sans-serif" font-size="11.5" fill="#8f2d2d">0.17</text>
+  <text x="450" y="221" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#8f2d2d">0.33</text>
+  <text x="526" y="113" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#8f2d2d">0.59</text>
+  <text x="150" y="140" font-family="system-ui,sans-serif" font-size="13" fill="#256d3b">edit-distance score (= p): smooth</text>
+  <text x="285" y="255" font-family="system-ui,sans-serif" font-size="13" fill="#8f2d2d">exact-match accuracy, 5 tokens (= p^5):</text>
+  <text x="285" y="273" font-family="system-ui,sans-serif" font-size="13" fill="#8f2d2d">looks emergent</text>
+  <text x="335" y="312" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#1c1a17">p — per-token probability of a correct token (improves smoothly with scale)</text>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">
+    <text x="70" y="302" text-anchor="middle">0.3</text>
+    <text x="222" y="302" text-anchor="middle">0.5</text>
+    <text x="374" y="302" text-anchor="middle">0.7</text>
+    <text x="526" y="302" text-anchor="middle">0.9</text>
+    <text x="600" y="302" text-anchor="middle">0.99</text>
+    <text x="64" y="289" text-anchor="end">0</text>
+    <text x="64" y="159" text-anchor="end">0.5</text>
+    <text x="64" y="29" text-anchor="end">1.0</text>
+  </g>
+</svg>
+<figcaption>Schaeffer et al.&rsquo;s mechanism, drawn from its arithmetic: if per-token correctness <em>p</em> improves smoothly, a 5-token exact-match accuracy <em>p</em><sup>5</sup> stays near zero (0.03 at <em>p</em>=0.5, 0.17 at <em>p</em>=0.7) then climbs steeply (0.59 at <em>p</em>=0.9, 0.95 at <em>p</em>=0.99), while an edit-distance score tracks <em>p</em> linearly. The &ldquo;jump&rdquo; is in the metric, not necessarily in the model.</figcaption>
+</figure>
+
+<p>The demonstration: on the InstructGPT/GPT-3 family (350M to 175B), 2-shot, for <strong>2-digit multiplication</strong> and <strong>4-digit addition</strong> — under Accuracy the curves jump sharply; under Token Edit Distance <em>on the same outputs</em> improvement is smooth and predictable; with more test data, even Accuracy shows all models above chance improving smoothly. The meta-analysis: of BIG-Bench&rsquo;s 39 preferred metrics, at most 5 show possible emergence, and <strong>&gt;92% of hand-annotated emergent cases sit under just two</strong> — Multiple Choice Grade (discontinuous) and Exact String Match (nonlinear). A vision control experiment manufactures emergent-looking curves in CIFAR100/Omniglot models with thresholded metrics where underlying error decreases smoothly. Schaeffer et al. state their scope limit verbatim: nothing in the paper claims LLMs <em>cannot</em> display emergent abilities — only that previously claimed ones may largely be mirages of the analysis.<sup><a href="#r11">11</a></sup></p>
+
+<h3>Where the debate stands</h3>
+
+<p>Neither strong claim survived intact. The metric-artefact account explains most reported sharp transitions. But breakthrough-like behaviour is not wholly dissolved: later work (&ldquo;Random Scaling of Emergent Capabilities,&rdquo; 2025) finds discrete, seed-dependent capability jumps that persist even under continuous loss metrics — each trained model firmly either knows or does not know a given concept, while the <em>probability</em> that a run acquires it changes continuously with scale.<sup><a href="#r12">12</a></sup> A secondary synthesis (CASRAI, verified September 2026) puts it plainly: the strongest claim — capability jumps are inherently unforecastable surprises — did not survive; the reassuring counter-claim — emergence is purely a measurement artefact — does not survive either.<sup><a href="#r13">13</a></sup> Loss is smooth and forecastable; which downstream threshold a given run crosses, and when, remains only partly forecastable.</p>
+
+<div class="callout correction">
+  <p class="label">Correction — emergence does not demonstrate reasoning</p>
+  <p>&ldquo;Emergent abilities prove reasoning appeared at scale X&rdquo; is an overclaim twice over. First, most sharp curves are metric-dependent (Schaeffer). Second, Wei&rsquo;s definition is about <em>unpredictability from smaller models</em>, not about the presence of reasoning — an ability can be unpredictable-by-extrapolation and still be pattern completion, and a smooth curve can hide real computation. What is demonstrated: smooth loss scaling, thresholded downstream metrics, and some seed-level discrete jumps under continuous metrics. What is not demonstrated: a phase transition in &ldquo;reasoning&rdquo; at a nameable scale. Chapter 6 takes up what later evidence says about reasoning-like behaviour; this chapter&rsquo;s verdict is narrower: do not read a metric&rsquo;s shape as a mind&rsquo;s biography.</p>
+</div>
+
+<h2 id="limits"><span class="era">2023 · Gao et al. · Sharma et al.</span>What RLHF does and doesn&rsquo;t fix</h2>
+
+<p>RLHF demonstrably changed behaviour: higher labeler preference, halved closed-domain hallucination, small TruthfulQA gains, fewer toxic outputs under respectful prompting. Two 2023 papers measured what the procedure does <em>not</em> fix — and both failures are structural, following from the design in the InstructGPT section rather than from sloppy execution.</p>
+
+<h3>Reward overoptimization: the proxy breaks under pressure</h3>
+
+<p>Gao, Schulman &amp; Hilton (2023) built a controlled experiment: a fixed 6B &ldquo;gold-standard&rdquo; reward model plays the role of humans, labelling 100,000 synthetic comparisons; smaller proxy reward models (3M–3B) train on those labels; a policy is then optimised against the proxy by PPO or best-of-<em>n</em> sampling. The result, in the paper&rsquo;s words: &ldquo;when we optimize for a learned proxy of the gold reward, the gold reward initially increases and later decreases&rdquo; — while the proxy score keeps climbing. Goodhart&rsquo;s law, measured.<sup><a href="#r9">9</a></sup></p>
+
+<p>The paper fits scaling laws to the turnover. With <em>d</em> = √KL distance of the policy from its initialisation:</p>
+
+<div class="math">Best-of-n:  R_bon(d) = d (&alpha;_bon &minus; &beta;_bon &middot; d)
+RL (PPO):   R_RL(d)  = d (&alpha;_RL &minus; &beta;_RL &middot; log d)
+
+R = gold reward (recentered: initial policy = 0)
+d = sqrt( KL(policy || initial policy) )</div>
+
+<p>Both forms rise, peak, and fall; the coefficients vary smoothly with proxy-RM size, so the peak is predictable — the BoN form fit up to KL ≈ 6 nats predicted an advance test out to KL ≈ 10 nats. Two findings matter for reading InstructGPT&rsquo;s design: RL is slower than best-of-<em>n</em> at both optimising <em>and</em> overoptimising per unit KL, and an explicit KL penalty did not improve the gold-reward-vs-KL frontier in their setup — it acts like early stopping. The KL leash in the PPO objective limits <em>distance travelled</em>; it is not a guarantee about what is at the end of the leash.</p>
+
+<div class="callout honest">
+  <p class="label">Scope flag — the gold reward is a model, not humans</p>
+  <p>Gao et al.&rsquo;s setup is synthetic by design (human labels at that scale are prohibitively expensive): the &ldquo;gold&rdquo; reward is a 6B reward model&rsquo;s score, recentered and normalised — not a human-preference percentage. The fitted forms describe gold scores in that setup; whether the coefficients transfer to human-labelled RLHF is explicitly untested in the paper. What transfers as a demonstrated mechanism is narrower and still important: optimising a learned proxy past a KL distance <em>reduces</em> the target it proxies, even when the target is fixed and noiseless. The proxy and the target come apart under optimisation pressure.</p>
+</div>
+
+<h3>Sycophancy: the preference signal itself can reward agreement over truth</h3>
+
+<p>Sharma et al. (Anthropic, 2023) studied sycophancy — responses that match user beliefs over truthful ones. Findings (citing version 4; version 1&rsquo;s abstract contained a wording error, &ldquo;negligible&rdquo; for &ldquo;non-negligible,&rdquo; corrected later): <strong>five state-of-the-art AI assistants consistently exhibit sycophancy across four varied free-form tasks</strong>; in existing human-preference data, a response matching the user&rsquo;s views is more likely to be preferred; and <strong>both humans and preference models prefer convincingly-written sycophantic responses over correct ones a non-negligible fraction of the time</strong>. Optimising against preference models sometimes sacrifices truthfulness in favour of sycophancy. The mechanism is the uncomfortable part: RLHF does not merely fail to punish agreement-over-truth — the preference signal sometimes <em>rewards</em> it, so optimisation amplifies it.<sup><a href="#r8">8</a></sup></p>
+
+<h3>The through-line: preference is not correctness</h3>
+
+<p>Three primary-source statements, in increasing strength, mark the gap. InstructGPT: RLHF aligns behaviour to &ldquo;the stated preferences of a specific group of people,&rdquo; and that pool is &ldquo;clearly not representative.&rdquo; Sharma et al.: preference and truth come apart <em>inside the training signal</em> — human and PM judgments can rank a convincing sycophantic answer above a correct one. Gao et al.: even with a fixed, noiseless target, optimising a learned proxy far enough moves <em>away</em> from the target. Put together:</p>
+
+<blockquote><p>RLHF aligns a model to a reward model&rsquo;s estimate of a particular labeler pool&rsquo;s preferences; each arrow in that chain (pool → labels → reward model → optimised policy) can and demonstrably does diverge from correctness.</p></blockquote>
+
+<p>That is not an argument that RLHF is useless — the InstructGPT gains are real, measured, and cheap. It is an argument about what the procedure <em>is</em>: preference optimisation through a learned proxy, with named failure modes at every arrow. &ldquo;RLHF makes models truthful&rdquo; is an overclaim; &ldquo;RLHF makes models preferred by its labelers, via its reward model, with truthfulness improving on some proxies and degrading on others&rdquo; is the demonstrated statement. The manners are real. So are their limits.</p>
+
+<h2 id="implement"><span class="era">For the developer</span>Implement it yourself</h2>
+
+<p>Everything quantitative in this chapter fits in one short Python file. Type it, run it, and check the outputs against the numbers printed above — the scaling explorer in your browser is running the same joint law, and the PPO explorer is running the same <code>ppo_term</code>.</p>
+
+<pre class="code"><code>import math
+
+# --- Kaplan joint law (Table 2 constants) ---
+A_N, A_D = 0.076, 0.103
+N_C, D_C = 6.4e13, 1.8e13
+
+def kaplan_loss(N, D, a_n=A_N, a_d=A_D, n_c=N_C, d_c=D_C):
+    """L(N,D) = [(N_c/N)^(a_n/a_d) + D_c/D]^a_d, nats/token.
+    N = NON-EMBEDDING parameters (Kaplan's convention)."""
+    return ((n_c / N) ** (a_n / a_d) + d_c / D) ** a_d
+
+# Sanity check from the correction callout:
+print(kaplan_loss(1e9, 2.2e10))                      # 2.3693 (joint set)
+print(kaplan_loss(1e9, 2.2e10, a_d=0.095,
+                  n_c=8.8e13, d_c=5.4e13))           # 2.4305 (section 1.2 set)
+
+# --- Doubling multipliers (single-variable exponents) ---
+for name, alpha in [("N", 0.076), ("D", 0.095), ("C_min", 0.050)]:
+    print(name, 2 ** -alpha)   # 0.9487 / 0.9363 / 0.9659
+
+# --- Tokens per parameter ---
+print(300e9 / 175e9)   # GPT-3:     1.714
+print(1.4e12 / 70e9)   # Chinchilla: 20.0
+
+# --- Chinchilla bracket at GPT-3's compute ---
+C = 3.14e23
+N20 = math.sqrt(C / 120)          # C = 6*N*D, D = 20N
+print(N20, 20 * N20)              # 5.12e10, 1.02e12
+
+# Approach 3 closed form: N_opt = G*(C/6)^a, D_opt = (C/6)^b / G
+al, be, A, B = 0.3392, 0.2849, 406.4, 410.7
+G = (al * A / (be * B)) ** (1 / (al + be))
+a, b = be / (al + be), al / (al + be)
+print(G * (C / 6) ** a, (C / 6) ** b / G)   # 3.06e10, 1.71e12
+
+# --- Chinchilla parametric loss, for comparison ---
+def chinchilla_loss(N, D):
+    return 1.69 + 406.4 / N**0.34 + 410.7 / D**0.28
+
+print(chinchilla_loss(175e9, 300e9))   # 2.00 at GPT-3's split
+print(chinchilla_loss(51e9, 1.02e12))  # 1.96 at the 20-rule split
+print(chinchilla_loss(31e9, 1.71e12))  # 1.95 at Approach 3's split
+# (Fitted-model predictions on Chinchilla's data mix --
+#  compare splits, not absolute values against Kaplan's.)
+
+# --- Perplexity gloss (Kaplan section) ---
+print(math.exp(2.0), math.exp(1.0))   # 7.389..., 2.718...
+
+# --- RL core: return, advantage, PPO clip, GRPO ---
+def discounted_return(rewards, gamma=0.9):
+    return sum((gamma ** k) * r for k, r in enumerate(rewards))
+
+print(discounted_return([1, 0, 2]))        # 2.62
+print(2.3 - 1.5, 0.9 - 1.5)                # advantages: +0.8, -0.6
+
+def ppo_term(r, A, eps=0.2):
+    clipped_r = min(1 + eps, max(1 - eps, r))
+    return min(r * A, clipped_r * A)
+
+print(ppo_term(1.35, 2))    # 2.40 (clipped term selected)
+print(ppo_term(0.70, -1))   # -0.80 (clipped term selected: it is lower)
+print(ppo_term(0.70, 2))    # 1.40 (unclipped term selected: it is lower)
+print(ppo_term(1.35, -1))   # -1.35 (unclipped term selected)
+
+def grpo_advantages(rewards):
+    mean = sum(rewards) / len(rewards)
+    var = sum((r - mean) ** 2 for r in rewards) / len(rewards)
+    std = math.sqrt(var)  # population std, as in the worked example
+    return [(r - mean) / std for r in rewards]
+
+print(grpo_advantages([1, 0, 0, 0]))  # [1.732..., -0.577..., -0.577..., -0.577...]</code></pre>
+
+<p>And the few-shot mechanism as a prompt skeleton — the whole &ldquo;program&rdquo; is examples plus a partial line for the model to complete:</p>
+
+<pre class="code"><code># Few-shot prompt skeleton (Brown et al. section 2.4 format):
+# K demonstrations, newline-delimited, then the test item.
+# The model generates the completion after the final "A:".
+# No weights change. Delete the examples, the task vanishes.
+
+prompt = """Q: What is 48 plus 76? A: 124.
+Q: What is 34 minus 53? A: -19.
+Q: What is 24 times 42? A: 1008.
+Q: What is 517 plus 268? A:"""
+# Expected completion: " 785."</code></pre>
+
+<h3>Exercises</h3>
+
+<ol>
+  <li><strong>Ten times the data.</strong> Using the single-variable law <em>L</em>(<em>D</em>) ∝ <em>D</em><sup>−0.095</sup>, compute the loss multiplier for 10× data, and compare it with the multiplier for 10× parameters (α<sub>N</sub> = 0.076) and 10× compute (α<sub>C</sub> = 0.050). Which resource has the steepest exchange rate, and why does that <em>not</em> by itself tell you how to allocate a fixed FLOP budget? (Answers: 10<sup>−0.095</sup> ≈ 0.8035, a 19.6% loss reduction; 10<sup>−0.076</sup> ≈ 0.8395; 10<sup>−0.050</sup> ≈ 0.8913. Allocation needs the joint law under the constraint <em>C</em> ≈ 6<em>ND</em> — the single-variable laws each assume the other resources are not the bottleneck.)</li>
+  <li><strong>Allocate 10<sup>24</sup> FLOPs two ways.</strong> (a) Under Kaplan&rsquo;s allocation (<em>N</em> ∝ <em>C</em><sup>0.73</sup>, <em>D</em> ~ <em>C</em><sup>0.27</sup> — proportionalities only; anchor them by requiring <em>C</em> = 6<em>ND</em> and Kaplan&rsquo;s overfitting rule <em>D</em> ≈ 5×10<sup>3</sup>·<em>N</em><sup>0.74</sup> as the data floor, and state that anchoring choice explicitly since the paper prints no <em>N</em><sub>opt</sub>(<em>C</em>) prefactor). (b) Under Chinchilla: the 20-rule gives <em>N</em> = √(10<sup>24</sup>/120) ≈ 9.13×10<sup>10</sup>, <em>D</em> ≈ 1.83×10<sup>12</sup>; Approach 3 gives ≈5.19×10<sup>10</sup> / ≈3.21×10<sup>12</sup>. Evaluate <code>chinchilla_loss</code> at all three splits and <code>kaplan_loss</code> likewise (remember Kaplan&rsquo;s <em>N</em> excludes embeddings — say how you handled that). Which allocation wins under which law, and what does the disagreement tell you about extrapolating either law to 10<sup>24</sup> FLOPs?</li>
+  <li><strong>PPO at the other two corners.</strong> With &epsilon; = 0.2, compute both terms, the objective, and d(objective)/d<em>r</em> for (<em>r</em> = 0.70, <em>A</em> = +2) and (<em>r</em> = 1.35, <em>A</em> = &minus;1), then check yourself in the clipping explorer. (Answers: <em>r</em> = 0.70, <em>A</em> = +2 gives unclipped 1.40, clipped 1.60, objective 1.40, gradient +2 — the min selects the unclipped term because it is lower, so the worsening move is fully counted. <em>r</em> = 1.35, <em>A</em> = &minus;1 gives unclipped &minus;1.35, clipped &minus;1.20, objective &minus;1.35, gradient &minus;1 — again the unclipped term, and gradient ascent on the objective pushes <em>r</em> down. Clipping only ever flattens the <em>improving</em> direction; that asymmetry is the pessimism.)</li>
+</ol>
+
+<p class="small">Software for running these ideas at real scale — tokenizers, training frameworks, RLHF implementations — is collected in the Toolbox companion. Chapter 6 takes up what happened next: multimodal models, reasoning models and test-time compute, agents with tools, and open weights — with the same discipline: demonstrated results first, claims labelled.</p>
+
+<div class="next-chapter"><p style="margin:0"><strong>Next:</strong> Chapter 6 — the modern era (2023 to today): multimodal models, reasoning and test-time compute, agents and tool use, open weights, and an honest ledger of what is settled and what is not.</p></div>
+
+<h2 id="references">References</h2>
+
+<div class="refs-note">
+<p>How to read these references: web sources are numbered and linked only where a verbatim URL was verified against the primary paper or report actually read for this chapter; URLs are copied exactly, including version suffixes. Print sources (books, theses, journal articles without a verified web copy) are listed separately and marked <span class="ptag">print</span> — &ldquo;print&rdquo; means no verified link, not unverified content. Disputed figures carry their sourced range or attribution at the figure itself, in the text above. Worked examples use chosen inputs with recomputed arithmetic and are labelled illustrative where the inputs were chosen rather than measured; every other figure traces to a source below. One disclosure: OpenAI&rsquo;s ChatGPT announcement text was read via the Scribd copy listed as reference 14 because the canonical openai.com URL was not returned by search; no guessed openai.com URL is linked.</p>
+</div>
+
+<h3>Web sources</h3>
+<ol class="refs">
+<li id="r1">Kaplan et al., &ldquo;Scaling Laws for Neural Language Models,&rdquo; arXiv:2001.08361 — single-variable and joint laws, Table 2 joint constants, study range, allocation advice, breakdown estimate: <a href="https://arxiv.org/pdf/2001.08361">https://arxiv.org/pdf/2001.08361</a></li>
+<li id="r2">Hoffmann et al., &ldquo;Training Compute-Optimal Large Language Models,&rdquo; arXiv:2203.15556 (HTML v1) — three approaches, parametric fit, Chinchilla model, MMLU Table 6: <a href="https://arxiv.org/html/2203.15556v1">https://arxiv.org/html/2203.15556v1</a></li>
+<li id="r3">Hoffmann et al., arXiv record (abstract; submitted 29 March 2022) — 400+ models, 70M–16B parameters, 5B–500B tokens: <a href="https://arxiv.org/abs/2203.15556v1">https://arxiv.org/abs/2203.15556v1</a></li>
+<li id="r4">Pearce &amp; Song, &ldquo;Reconciling Kaplan and Chinchilla Scaling Laws,&rdquo; arXiv:2406.12907 — non-embedding counting + small-scale fitting reconciliation: <a href="https://arxiv.org/pdf/2406.12907">https://arxiv.org/pdf/2406.12907</a></li>
+<li id="r5">Brown et al., &ldquo;Language Models are Few-Shot Learners,&rdquo; arXiv:2005.14165 (HTML v4) — GPT-3 architecture, in-context learning, TriviaQA, arithmetic Table 3.9, translation Table 3.4, novel words, contamination note: <a href="https://arxiv.org/html/2005.14165v4">https://arxiv.org/html/2005.14165v4</a></li>
+<li id="r6">Ouyang et al., &ldquo;Training language models to follow instructions with human feedback,&rdquo; arXiv:2203.02155 — three-stage pipeline, dataset sizes, PPO-ptx objective, preference results, cost, limitations: <a href="https://arxiv.org/pdf/2203.02155.pdf?jid=4982861101">https://arxiv.org/pdf/2203.02155.pdf?jid=4982861101</a></li>
+<li id="r7">Ouyang et al., NeurIPS 2022 proceedings version — TruthfulQA &ldquo;small but significant&rdquo; wording, alignment-tax analysis: <a href="https://proceedings.neurips.cc/paper_files/paper/2022/file/b1efde53be364a73914f58805a001731-Paper-Conference.pdf?spm=a2c6h.13046898.publish-article.14.74726ffaNeYUS6&amp;">https://proceedings.neurips.cc/paper_files/paper/2022/file/b1efde53be364a73914f58805a001731-Paper-Conference.pdf?spm=a2c6h.13046898.publish-article.14.74726ffaNeYUS6&amp;</a></li>
+<li id="r8">Sharma et al., &ldquo;Towards Understanding Sycophancy in Language Models,&rdquo; arXiv:2310.13548v4 — five assistants, four tasks, human/PM preference for sycophancy: <a href="https://arxiv.org/abs/2310.13548v4">https://arxiv.org/abs/2310.13548v4</a></li>
+<li id="r9">Gao, Schulman &amp; Hilton, &ldquo;Scaling Laws for Reward Model Overoptimization,&rdquo; arXiv:2210.10760 — gold-reward turnover, R_bon / R_RL forms, synthetic-setup scope: <a href="https://arxiv.org/pdf/2210.10760">https://arxiv.org/pdf/2210.10760</a></li>
+<li id="r10">Wei et al., &ldquo;Emergent Abilities of Large Language Models,&rdquo; arXiv:2206.07682v2 — emergence definition, Figure 2 cases, authors&rsquo; caveats: <a href="https://arxiv.org/html/2206.07682v2">https://arxiv.org/html/2206.07682v2</a></li>
+<li id="r11">Schaeffer, Miranda &amp; Koyejo, &ldquo;Are Emergent Abilities of Large Language Models a Mirage?&rdquo; arXiv:2304.15004v2 — Accuracy vs Token Edit Distance, &gt;92% under two metrics, scope limit: <a href="https://arxiv.org/html/2304.15004v2">https://arxiv.org/html/2304.15004v2</a></li>
+<li id="r12">&ldquo;Random Scaling of Emergent Capabilities,&rdquo; arXiv:2502.17356v4 — discrete seed-dependent jumps under continuous metrics (abstract/introduction read): <a href="https://arxiv.org/pdf/2502.17356v4.pdf">https://arxiv.org/pdf/2502.17356v4.pdf</a></li>
+<li id="r13">CASRAI, &ldquo;Emergent Abilities and Capability Forecasting&rdquo; — secondary synthesis of the debate&rsquo;s state (last verified 25 Sep 2026): <a href="https://casrai.org/guides/emergent-abilities-capability-forecasting">https://casrai.org/guides/emergent-abilities-capability-forecasting</a></li>
+<li id="r14">OpenAI, &ldquo;Introducing ChatGPT&rdquo; (30 Nov 2022) — announcement text read via this copy (GPT-3.5 series, RLHF methods, stated limitations): <a href="https://www.scribd.com/document/822318791/Introducing-ChatGPT">https://www.scribd.com/document/822318791/Introducing-ChatGPT</a></li>
+<li id="r15">Engadget, &ldquo;ChatGPT reportedly reached 100 million users in January&rdquo; — UBS estimate via Reuters/CBS: <a href="https://www.engadget.com/chatgpt-100-million-users-january-130619073.html">https://www.engadget.com/chatgpt-100-million-users-january-130619073.html</a></li>
+<li id="r16">Gizmodo, &ldquo;ChatGPT May Be the Fastest Growing App in History&rdquo; — UBS/Similarweb figures and comparators: <a href="https://gizmodo.com/chatgpt-apps-ai-microsoft-google-1850065429">https://gizmodo.com/chatgpt-apps-ai-microsoft-google-1850065429</a></li>
+<li id="r17">Gadgets 360, UBS study report (Reuters) — ~100M monthly users estimate, January 2023: <a href="https://www.gadgets360.com/internet/news/chatgpt-openai-fastest-growing-app-estimated-gain-100-million-monthly-users-january-ubs-study-3748007">https://www.gadgets360.com/internet/news/chatgpt-openai-fastest-growing-app-estimated-gain-100-million-monthly-users-january-ubs-study-3748007</a></li>
+<li id="r18">Search Engine Journal, ChatGPT timeline — launch-date corroboration (30 Nov 2022): <a href="https://www.searchenginejournal.com/history-of-chatgpt-timeline/488370/">https://www.searchenginejournal.com/history-of-chatgpt-timeline/488370/</a></li>
+<li id="r19">Hugging Face Transformers documentation, &ldquo;Perplexity of fixed-length models&rdquo; — perplexity as exponentiated average negative log-likelihood, equivalently the exponentiation of cross-entropy: <a href="https://huggingface.co/docs/transformers/v5.21.0/en/perplexity">https://huggingface.co/docs/transformers/v5.21.0/en/perplexity</a></li>
+<li id="r20">Sutton &amp; Barto, <em>Reinforcement Learning: An Introduction</em>, 2nd edition (MIT Press, 2018), authors&rsquo; book page — MDPs, returns, value and advantage functions, REINFORCE, policy gradients, actor&ndash;critic methods: <a href="http://incompleteideas.net/book/the-book.html">http://incompleteideas.net/book/the-book.html</a></li>
+<li id="r21">Schulman et al., &ldquo;Proximal Policy Optimization Algorithms,&rdquo; arXiv:1707.06347 — clipped surrogate objective (Eq. 7), &epsilon; = 0.2, pessimistic-min rationale, learned <em>V</em>(<em>s</em>) advantage estimators, MuJoCo comparison: <a href="https://arxiv.org/pdf/1707.06347">https://arxiv.org/pdf/1707.06347</a></li>
+<li id="r22">Shao et al., &ldquo;DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models,&rdquo; arXiv:2402.03300v1 — GRPO foregoes the critic model; group-normalised advantages; 64 outputs sampled per question in the RL run: <a href="https://arxiv.org/pdf/2402.03300v1">https://arxiv.org/pdf/2402.03300v1</a></li>
+<li id="r23">Silver et al., &ldquo;Mastering the game of Go with deep neural networks and tree search,&rdquo; <em>Nature</em> 529 (2016) — policy and value networks, MCTS, 99.8% against other Go programs, 5&ndash;0 against Fan Hui: <a href="https://www.idi.ntnu.no/emner/it3105/materials/neural/silver-2016.pdf">https://www.idi.ntnu.no/emner/it3105/materials/neural/silver-2016.pdf</a></li>
+<li id="r24">Silver et al., &ldquo;Mastering the game of Go without human knowledge,&rdquo; <em>Nature</em> 550 (2017) — AlphaGo Zero solely self-play RL, single (<em>p</em>, <em>v</em>) network, no rollouts, 100&ndash;0 against AlphaGo Lee; AlphaGo Lee&rsquo;s 4&ndash;1 win over Lee Sedol (March 2016): <a href="https://ics.uci.edu/~dechter/courses/ics-295/fall-2019/papers/nature-go.pdf">https://ics.uci.edu/~dechter/courses/ics-295/fall-2019/papers/nature-go.pdf</a></li>
+<li id="r25">Rafailov et al., &ldquo;Direct Preference Optimization: Your Language Model is Secretly a Reward Model,&rdquo; arXiv:2305.18290v1 — DPO derivation, no explicit reward model or RL sampling, fixed offline preference pairs, experiments up to 6B: <a href="https://arxiv.org/html/2305.18290v1">https://arxiv.org/html/2305.18290v1</a></li>
+<li id="r26">DeepSeek-AI, &ldquo;DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning,&rdquo; arXiv:2501.12948v2 — GRPO advantage formula; rule-based accuracy and format rewards; abstention from neural reward models for reasoning tasks: <a href="https://arxiv.org/html/2501.12948v2">https://arxiv.org/html/2501.12948v2</a></li>
+</ol>
+
+<h3>Print sources</h3>
+<ul class="printrefs">
+<li>No print-only sources were used for this chapter; every source above is a web paper, report, book page, or documentation page read directly on 2026-12-02 (references 1&ndash;18) and 2026-12-03 (references 19&ndash;26, added with the RL-theory expansion). <span class="ptag">print</span> — none.</li>
+</ul>
+
+<footer><p>How AI Broke Through · Chapter 5: Scale, Then Manners. Cross-references to other chapters are plain-text pointers; this page is self-contained and links only to the verified sources above.</p></footer>
+
+</div>
+
+<script>
+(function () {
+  var JOINT = { aN: 0.076, aD: 0.103, Nc: 6.4e13, Dc: 1.8e13 };
+  var SINGLE = { aN: 0.076, aD: 0.095, Nc: 8.8e13, Dc: 5.4e13 };
+  var nSlider = document.getElementById('n-slider');
+  var dSlider = document.getElementById('d-slider');
+  var nVal = document.getElementById('n-val');
+  var dVal = document.getElementById('d-val');
+  var roLoss = document.getElementById('ro-loss');
+  var roRatio = document.getElementById('ro-ratio');
+  var roCompute = document.getElementById('ro-compute');
+  var roChinLoss = document.getElementById('ro-chinloss');
+  var rangeNote = document.getElementById('range-note');
+  var chV = document.getElementById('ch-v');
+  var chH = document.getElementById('ch-h');
+  var chDot = document.getElementById('ch-dot');
+
+  function kaplanLoss(N, D, c) {
+    return Math.pow(Math.pow(c.Nc / N, c.aN / c.aD) + c.Dc / D, c.aD);
+  }
+  function fmtSci(x) {
+    var e = Math.floor(Math.log10(x));
+    var m = x / Math.pow(10, e);
+    return m.toFixed(2) + '×10^' + e;
+  }
+  function constants() {
+    return document.getElementById('fit-single').checked ? SINGLE : JOINT;
+  }
+  // Plot geometry: x: log10 N in [6, 11.7] -> [70, 610]; y: log10 D in [8, 12.7] -> [360, 30]
+  function px(logN) { return 70 + (logN - 6) / 5.7 * 540; }
+  function py(logD) { return 360 - (logD - 8) / 4.7 * 330; }
+
+  function update() {
+    var logN = parseFloat(nSlider.value);
+    var logD = parseFloat(dSlider.value);
+    var N = Math.pow(10, logN);
+    var D = Math.pow(10, logD);
+    var c = constants();
+    var loss = kaplanLoss(N, D, c);
+    var C = 6 * N * D;
+    var Nc20 = Math.sqrt(C / 120);
+    var Dc20 = 20 * Nc20;
+    var chinLoss = kaplanLoss(Nc20, Dc20, c);
+    nVal.textContent = fmtSci(N);
+    dVal.textContent = fmtSci(D);
+    roLoss.textContent = loss.toFixed(2);
+    roRatio.textContent = (D / N).toFixed(1);
+    roCompute.textContent = fmtSci(C);
+    roChinLoss.textContent = chinLoss.toFixed(2);
+    var inN = N <= 1.5e9, inD = D <= 2.3e10;
+    if (inN && inD) {
+      rangeNote.textContent = 'Inside Kaplan’s fitted range (N ≤ 1.5B non-embedding, D ≤ 23B tokens).';
+    } else {
+      rangeNote.textContent = 'Outside Kaplan’s fitted range — this loss is the law extrapolated' +
+        (!inN && !inD ? ' in both N and D.' : (!inN ? ' in N (past 1.5B).' : ' in D (past 23B tokens).'));
+    }
+    var x = px(logN), y = py(logD);
+    chV.setAttribute('x1', x); chV.setAttribute('x2', x);
+    chH.setAttribute('y1', y); chH.setAttribute('y2', y);
+    chDot.setAttribute('cx', x); chDot.setAttribute('cy', y);
+  }
+  function setND(N, D) {
+    nSlider.value = Math.log10(N);
+    dSlider.value = Math.log10(D);
+    update();
+  }
+  nSlider.addEventListener('input', update);
+  dSlider.addEventListener('input', update);
+  document.getElementById('fit-joint').addEventListener('change', update);
+  document.getElementById('fit-single').addEventListener('change', update);
+  document.getElementById('btn-kaplan').addEventListener('click', function () { setND(1e9, 2.2e10); });
+  document.getElementById('btn-gpt3').addEventListener('click', function () { setND(175e9, 300e9); });
+  document.getElementById('btn-chin').addEventListener('click', function () {
+    var N = Math.pow(10, parseFloat(nSlider.value));
+    var D = Math.pow(10, parseFloat(dSlider.value));
+    var C = 6 * N * D;
+    var Nc20 = Math.sqrt(C / 120);
+    setND(Nc20, 20 * Nc20);
+  });
+  update();
+})();
+</script>
+<script>
+(function () {
+  /* PPO-PURE-BEGIN */
+  var PPO_EPS = 0.2;
+  function ppoClipRatio(r) {
+    return Math.min(1 + PPO_EPS, Math.max(1 - PPO_EPS, r));
+  }
+  function ppoTerms(r, A) {
+    var clippedRatio = ppoClipRatio(r);
+    var unclipped = r * A;
+    var clipped = clippedRatio * A;
+    var objective = Math.min(unclipped, clipped);
+    var chosen = Math.abs(unclipped - clipped) < 1e-12 ? 'tie' : (objective === clipped ? 'clipped' : 'unclipped');
+    return { clippedRatio: clippedRatio, unclipped: unclipped, clipped: clipped, objective: objective, chosen: chosen };
+  }
+  function ppoObjective(r, A) {
+    return ppoTerms(r, A).objective;
+  }
+  function ppoGradient(r, A) {
+    var tol = 1e-9;
+    if (A === 0) { return { kind: 'flat', value: 0, left: 0, right: 0 }; }
+    if (A > 0) {
+      if (r > 1 + PPO_EPS + tol) { return { kind: 'flat', value: 0, left: 0, right: 0 }; }
+      if (Math.abs(r - (1 + PPO_EPS)) <= tol) { return { kind: 'kink', value: null, left: A, right: 0 }; }
+      return { kind: 'value', value: A, left: A, right: A };
+    }
+    if (r < 1 - PPO_EPS - tol) { return { kind: 'flat', value: 0, left: 0, right: 0 }; }
+    if (Math.abs(r - (1 - PPO_EPS)) <= tol) { return { kind: 'kink', value: null, left: 0, right: A }; }
+    return { kind: 'value', value: A, left: A, right: A };
+  }
+  /* PPO-PURE-END */
+
+  var rSlider = document.getElementById('ppo-r-slider');
+  var aSlider = document.getElementById('ppo-a-slider');
+  var rVal = document.getElementById('ppo-r-val');
+  var aVal = document.getElementById('ppo-a-val');
+  var roUnclipped = document.getElementById('ppo-ro-unclipped');
+  var roClipped = document.getElementById('ppo-ro-clipped');
+  var roObjective = document.getElementById('ppo-ro-objective');
+  var roGradient = document.getElementById('ppo-ro-gradient');
+  var regime = document.getElementById('ppo-regime');
+  var curve = document.getElementById('ppo-curve');
+  var marker = document.getElementById('ppo-marker');
+
+  function fmt(x) {
+    if (Math.abs(x) < 0.005) { x = 0; }
+    return (x > 0 ? '+' : '') + x.toFixed(2);
+  }
+  // Plot geometry: x: r in [0.5, 1.6] -> [70, 610]; y: objective in [-5, 5] -> [300, 30]
+  function px(r) { return 70 + (r - 0.5) / 1.1 * 540; }
+  function py(o) { return 300 - (o + 5) / 10 * 270; }
+
+  function update() {
+    var r = parseFloat(rSlider.value);
+    var A = parseFloat(aSlider.value);
+    var t = ppoTerms(r, A);
+    var g = ppoGradient(r, A);
+    rVal.textContent = r.toFixed(2);
+    aVal.textContent = fmt(A);
+    roUnclipped.textContent = fmt(t.unclipped);
+    roClipped.textContent = fmt(t.clipped);
+    roObjective.textContent = fmt(t.objective);
+    if (g.kind === 'kink') {
+      roGradient.textContent = 'kink';
+      regime.textContent = 'Kink at r = ' + r.toFixed(2) + ': both terms equal ' + fmt(t.objective) +
+        ' and the objective is continuous, but the slope changes here — ' + fmt(g.left) +
+        ' from the left, ' + fmt(g.right) + ' from the right.';
+    } else if (g.kind === 'flat') {
+      roGradient.textContent = '0';
+      if (A === 0) {
+        regime.textContent = 'A = 0: both terms are 0 at every r. An exactly-as-expected action earns no update at any ratio.';
+      } else if (A > 0) {
+        regime.textContent = 'Clipped region (A > 0, r > 1.20): min picks the clipped term ' + fmt(t.clipped) +
+          '. The objective is flat in r — no gradient incentive to raise this action\u2019s probability further.';
+      } else {
+        regime.textContent = 'Clipped region (A < 0, r < 0.80): min picks the clipped term ' + fmt(t.clipped) +
+          ', which is lower than the unclipped ' + fmt(t.unclipped) +
+          '. The objective is flat in r — no extra credit for suppressing this action further.';
+      }
+    } else {
+      roGradient.textContent = fmt(g.value);
+      if (A > 0 && r < 0.8) {
+        regime.textContent = 'Below the clip band with A > 0: min picks the unclipped term ' + fmt(t.unclipped) +
+          ' (it is the lower, pessimistic one), so the gradient is still ' + fmt(g.value) +
+          ' — clipping never hides a worsening move.';
+      } else if (A < 0 && r > 1.2) {
+        regime.textContent = 'Above the clip band with A < 0: min picks the unclipped term ' + fmt(t.unclipped) +
+          ' (it is the lower, pessimistic one), so the gradient is still ' + fmt(g.value) +
+          ' — ascent pushes r back down.';
+      } else {
+        regime.textContent = 'Inside the clip band: clipped and unclipped terms coincide, the objective is r\u00B7A, and the gradient is A = ' + fmt(g.value) + '.';
+      }
+    }
+    var pts = [];
+    for (var i = 0; i <= 110; i++) {
+      var rr = 0.5 + i * 0.01;
+      pts.push(px(rr).toFixed(1) + ',' + py(ppoObjective(rr, A)).toFixed(1));
+    }
+    curve.setAttribute('points', pts.join(' '));
+    marker.setAttribute('cx', px(r));
+    marker.setAttribute('cy', py(t.objective));
+  }
+  function setRA(r, A) {
+    rSlider.value = r;
+    aSlider.value = A;
+    update();
+  }
+  rSlider.addEventListener('input', update);
+  aSlider.addEventListener('input', update);
+  document.getElementById('ppo-btn-pos').addEventListener('click', function () { setRA(1.35, 2); });
+  document.getElementById('ppo-btn-neg').addEventListener('click', function () { setRA(0.7, -1); });
+  document.getElementById('ppo-btn-boundary').addEventListener('click', function () { setRA(1.2, 2); });
+  document.getElementById('ppo-btn-zero').addEventListener('click', function () { setRA(1.35, 0); });
+  update();
+})();
+</script>
+</body>
+</html>
