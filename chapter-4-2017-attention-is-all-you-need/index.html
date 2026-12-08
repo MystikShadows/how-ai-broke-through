@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Chapter 4: 2017 — Attention Is All You Need — How AI Broke Through</title>
+<style>
+  :root{
+    color-scheme: light;
+    --ink:#1c1a17; --muted:#5b564d; --paper:#fbf9f5; --card:#ffffff;
+    --line:#ddd5c7; --accent:#7a4a12; --accent-soft:#f3e9d8;
+    --good:#256d3b; --warn:#8a5a00; --bad:#8f2d2d;
+    --code-bg:#1f1d1a; --code-ink:#f2ead9;
+    --diagram-ink:#1c1a17; --diagram-muted:#5b564d; --diagram-grid:#ddd5c7; --diagram-accent:#7a4a12;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme: dark;
+      --ink:#ece7dd; --muted:#b3ab9c; --paper:#171512; --card:#221f1b;
+      --line:#3d3830; --accent:#e0a458; --accent-soft:#33291a;
+      --good:#7fc98f; --warn:#e0b45c; --bad:#e88a8a;
+      --code-bg:#0f0e0c; --code-ink:#f2ead9;
+      --diagram-ink:#ece7dd; --diagram-muted:#b3ab9c; --diagram-grid:#3d3830; --diagram-accent:#e0a458;
+    }
+    figure.diagram svg text{fill:var(--diagram-ink)}
+    figure.diagram svg text[fill="#5b564d"]{fill:var(--diagram-muted)}
+    figure.diagram svg rect{stroke:var(--diagram-grid)}
+    .pg-token[aria-pressed="true"]{color:#171512}
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:17px; line-height:1.65;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:28px 20px 80px}
+  header.chapter{border-bottom:3px double var(--accent); padding-bottom:18px; margin-bottom:10px}
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 6px}
+  h1{font-size:34px; line-height:1.15; margin:0 0 8px}
+  .subtitle{color:var(--muted); font-size:18px; margin:0}
+  h2{font-size:25px; line-height:1.25; margin:44px 0 10px; padding-top:14px; border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:4px}
+  h3{font-size:20px; margin:28px 0 8px}
+  p{margin:0 0 14px}
+  a{color:var(--accent)}
+  sup a{text-decoration:none; font-family:system-ui,sans-serif; font-size:11px}
+  ul,ol{margin:0 0 14px; padding-left:26px}
+  li{margin-bottom:6px}
+  .toc{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 20px; margin:22px 0 6px}
+  .toc h2{border:0; margin:0 0 8px; padding:0; font-size:16px; font-family:system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase}
+  .toc ol{margin:0; padding-left:22px; font-size:15.5px}
+  .toc li{margin-bottom:3px}
+  .callout{background:var(--card); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:6px; padding:14px 18px; margin:18px 0}
+  .callout .label{font-family:system-ui,sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)}
+  .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)}
+  .callout.honest .label{color:var(--warn)}
+  .figures{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:18px 0}
+  .figure-card{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; text-align:center}
+  .figure-card .num{font-size:24px; font-weight:700; color:var(--accent); line-height:1.2}
+  .figure-card .cap{font-size:13px; color:var(--muted); line-height:1.4; margin-top:4px}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0; border:1px solid var(--line); border-radius:6px; background:var(--card)}
+  .scroll table{border-collapse:collapse; width:100%; min-width:440px; font-size:15px}
+  .scroll th,.scroll td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  .scroll th{background:var(--accent-soft); font-family:system-ui,sans-serif; font-size:13px; letter-spacing:.04em}
+  .scroll tr:last-child td{border-bottom:0}
+  .math{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:14.5px; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin:14px 0; overflow-x:auto; white-space:pre; line-height:1.55}
+  pre.code{background:var(--code-bg); color:var(--code-ink); border-radius:6px; padding:14px 16px; margin:14px 0; overflow-x:auto; font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:13.5px; line-height:1.55}
+  code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:.88em; background:var(--accent-soft); padding:1px 5px; border-radius:4px}
+  pre.code code{background:none; padding:0; font-size:inherit}
+  figure.diagram{margin:20px 0; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px}
+  figure.diagram svg{width:100%; height:auto; display:block}
+  figcaption{font-size:14px; color:var(--muted); margin-top:10px; line-height:1.5}
+  .timeline{border-left:3px solid var(--accent); margin:18px 0 18px 6px; padding-left:20px}
+  .timeline p{margin:0 0 10px}
+  .timeline .yr{font-family:system-ui,sans-serif; font-weight:700; color:var(--accent); font-size:14px; letter-spacing:.05em}
+  blockquote{margin:16px 0; padding:10px 18px; border-left:4px solid var(--accent); background:var(--accent-soft); font-style:italic}
+  blockquote p{margin:0}
+  .small{font-size:14.5px; color:var(--muted)}
+  .refs-note{background:var(--accent-soft); border-radius:6px; padding:12px 16px; font-size:15px; margin:12px 0 18px}
+  ol.refs{font-size:14.5px; padding-left:24px}
+  ol.refs li{margin-bottom:9px; overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px; padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,sans-serif; font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:0 4px; white-space:nowrap}
+  .next-chapter{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 20px; margin-top:36px}
+  footer{margin-top:44px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px}
+  /* Chapter 4: attention playground */
+  .playground{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin:18px 0}
+  .playground h3{margin-top:0}
+  .pg-tokens{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+  .pg-token{min-height:44px; min-width:88px; padding:10px 14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; font-size:15px; cursor:pointer}
+  .pg-token[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700}
+  .pg-bar-row{display:grid; grid-template-columns:74px 1fr 64px; gap:8px; align-items:center; margin:8px 0; font-family:system-ui,sans-serif; font-size:14px}
+  .pg-track{height:20px; background:var(--accent-soft); border-radius:4px; overflow:hidden}
+  .pg-fill{height:100%; background:var(--accent); width:0%}
+  .pg-out{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:15px; background:var(--accent-soft); border-radius:6px; padding:10px 14px; margin:12px 0; overflow-x:auto; white-space:nowrap}
+  .pg-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:12px 0}
+  .pg-mat{border:1px solid var(--line); border-radius:6px; padding:10px 12px}
+  .pg-mat h4{margin:0 0 8px; font-family:system-ui,sans-serif; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent)}
+  .pg-row{display:flex; align-items:center; gap:6px; margin:6px 0; font-family:system-ui,sans-serif; font-size:13px}
+  .pg-row span{min-width:52px}
+  .pg-row input{width:76px; min-height:40px; padding:6px 8px; font-size:15px; border:1px solid var(--line); border-radius:4px; background:var(--paper); color:var(--ink)}
+  .pg-reset{min-height:44px; padding:10px 16px; border:1px solid var(--accent); border-radius:6px; background:var(--card); color:var(--accent); font-family:system-ui,sans-serif; font-size:15px; font-weight:700; cursor:pointer; margin-top:8px}
+  .pg-token:disabled{opacity:.45; cursor:default}
+  input[type="range"]{min-height:44px}
+  @media (max-width:480px){
+    body{font-size:16px}
+    .wrap{padding:20px 14px 60px}
+    h1{font-size:27px}
+    h2{font-size:22px}
+    .math{font-size:12px}
+    pre.code{font-size:12px}
+    figure.diagram{padding:10px}
+    .pg-bar-row{grid-template-columns:62px 1fr 56px; font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="chapter">
+  <p class="series">How AI Broke Through</p>
+  <h1>Chapter 4: 2017 — Attention Is All You Need</h1>
+  <p class="subtitle">Chapter 3's networks conquered images. Sequences — language above all — still belonged to recurrent networks that read one token at a time. This chapter follows the bottleneck that created, the attention fix that relieved it, and the architecture that removed recurrence entirely. By the end you will be able to compute scaled dot-product attention by hand, run it in code, and say exactly what query/key/value lookup does and does not have in common with a database.</p>
+</header>
+<nav class="toc" aria-label="Chapter contents">
+  <h2>In this chapter</h2>
+  <ol>
+    <li><a href="#opening">Opening: the sequence problem</a></li>
+    <li><a href="#embeddings">Meaning as geometry: the embeddings bridge</a></li>
+    <li><a href="#tokenization">Tokenization: what a "token" actually is</a></li>
+    <li><a href="#seq2seq">seq2seq: a sentence squeezed into one vector</a></li>
+    <li><a href="#bottleneck">The bottleneck debate, both sides</a></li>
+    <li><a href="#bahdanau">Bahdanau attention: a soft search instead of a single vector</a></li>
+    <li><a href="#transformer">The Transformer: recurrence deleted</a></li>
+    <li><a href="#by-hand">Attention by hand</a></li>
+    <li><a href="#multihead">Multi-head attention and positional encoding</a></li>
+    <li><a href="#block">The rest of the block: residuals, feed-forward, layer norm, Adam</a></li>
+    <li><a href="#playground">Interactive: the attention playground</a></li>
+    <li><a href="#lookup">Query, key, value — and your databases</a></li>
+    <li><a href="#fork">2018: the fork into BERT and GPT</a></li>
+    <li><a href="#decoding">Decoding: from a distribution to text</a></li>
+    <li><a href="#implement">For the developer: implement it yourself</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<h2 id="opening"><span class="era">Opening</span>The sequence problem</h2>
+<p>By 2012, deep networks owned images (Chapter 3). Language was a different shape of problem. A sentence is a <em>sequence</em>: order matters, length varies, and the meaning of word 40 can depend on word 3. The tool the field reached for was the recurrent network — a network with a hidden state that reads one token at a time, updating its state at each step, the way a loop carries an accumulator variable through an iteration. Recurrence works. But it has two structural costs that this chapter is about.</p>
+<p>First, it is <strong>sequential</strong>: step <em>t</em> cannot start until step <em>t</em>−1 finishes, so a GPU's thousands of parallel cores mostly sit idle waiting for a chain of small computations. Second, everything the network knows about the past must fit through the <strong>fixed-size hidden state</strong> — one vector, carried forward, overwritten at every step. That is the bottleneck. In 2014 it was made explicit; also in 2014 it got its fix; in 2017 the fix ate the whole architecture.</p>
+<div class="timeline">
+  <p><span class="yr">2013 · word2vec</span> — words become dense vectors whose geometry carries meaning. The representation every later model inherits.</p>
+  <p><span class="yr">2014 · seq2seq</span> — two recurrent networks translate by squeezing the whole source sentence into one fixed-length vector. It works, and the squeeze is the problem.</p>
+  <p><span class="yr">2014 · Bahdanau attention</span> — replace the single vector with a learned soft search over per-word encoder states. The decoder re-queries the source at every output word.</p>
+  <p><span class="yr">2017 · the Transformer</span> — delete the recurrence. Attention alone, run in parallel over all positions, with order injected by positional encodings.</p>
+  <p><span class="yr">2018 · ELMo, GPT-1, BERT</span> — the Transformer forks: bidirectional encoders that read both ways, and causal decoders that predict the next token. The decoder side becomes the modern language model.</p>
+</div>
+
+<h2 id="embeddings"><span class="era">2013 · Mikolov et al., Google</span>Meaning as geometry: the embeddings bridge</h2>
+<p>Before attention, one bridge from your world to this one. In a database, a word is a discrete key: <code>'bank'</code> is either equal to another <code>'bank'</code> or it is not, and there is no notion of <em>near</em>. Neural language models need the opposite — a representation where similarity is measurable. The answer, standardised by word2vec in 2013, is an <strong>embedding</strong>: each word is assigned a dense vector of real numbers (typically a few hundred dimensions), learned from raw text co-occurrence so that words appearing in similar contexts end up with similar vectors.<sup><a href="#r1">1</a></sup></p>
+<p>Two mirror-image training objectives did the learning. <strong>CBOW</strong> (continuous bag-of-words) predicts a centre word from its surrounding context words; <strong>skip-gram</strong> predicts the surrounding context words from the centre word.<sup><a href="#r1">1</a></sup> Either way, no human labels are involved — the supervision signal is the text itself, which is why the method scales to billions of words.</p>
+<p>The famous consequence is that relationships become directions in the space:</p>
+<div class="math">vec("king") − vec("man") + vec("woman")  ≈  vec("queen")</div>
+<p>Read that carefully: the computed point's <em>nearest neighbour</em> among word vectors is "queen" — the claim is closeness (≈), not equality (=). On the papers' analogy benchmark (8,869 semantic + 10,675 syntactic questions, exact-match scoring where synonyms count as wrong), the best skip-gram model — 1,000 dimensions trained on 6 billion words — scored 65.6% total.<sup><a href="#r1">1</a></sup> That is a hard number under a strict rule, not a soft similarity score.</p>
+<div class="callout">
+  <p class="label">The mechanism</p>
+  <p>An embedding turns a categorical symbol into a point in a continuous space where arithmetic is meaningful. Everything in this chapter operates on such points: attention is, at bottom, a way of <em>blending</em> embedding vectors by learned weights. Without continuous representations there is nothing to blend — which is why this bridge comes first.</p>
+</div>
+<p>Static embeddings have one built-in limit: one vector per word, everywhere. "Bank" the riverbank and "bank" the financial institution share a single point, because the lookup table cannot see context. Hold that thought — the end of this chapter (ELMo, BERT) is largely the story of removing exactly that limit, by making the vector a function of the whole sentence.</p>
+
+<h2 id="tokenization"><span class="era">2016 · Sennrich, Haddow &amp; Birch</span>Tokenization: what a "token" actually is</h2>
+<p>This chapter has used <em>token</em> since its first paragraph without defining it. Time to pay that debt: everything downstream — context windows, API bills, several famous failures — is denominated in tokens. A <strong>token</strong> is the unit a language model reads and writes: not a character, not a word, but a <strong>subword unit</strong> from a fixed vocabulary learned from text. A <strong>tokenizer</strong> converts text to token IDs before the model runs and back afterwards. The model never sees letters or words — it sees integers, each naming a vocabulary entry, which the embeddings bridge above turns into a vector.</p>
+<h3>Why not characters? Why not words?</h3>
+<p>Characters fail on length and meaning: a lone letter carries almost no information, so a character-level model spends its capacity reassembling words before it can reason about them, and every sequence runs four to five times longer than it needs to be — expensive, when attention's cost grows with the square of sequence length (Table 1, below). Words fail at the other end: a word-level vocabulary must list every word the model might ever meet, and names, compounds and coinages are unbounded. The 2014 systems in this chapter already felt it — seq2seq carried 160,000-word input and 80,000-word output vocabularies, and anything outside them was an unknown word, a hole in the input; Cho's group found performance degraded rapidly as unknown words multiplied.<sup><a href="#r2">2</a></sup><sup><a href="#r5">5</a></sup> A fixed word list cannot represent an open vocabulary.</p>
+<p>Subwords are the compromise: frequent words get their own token, rare words are assembled from frequent pieces, and any string can be represented. Sennrich, Haddow and Birch introduced the approach for translation in 2016 — "rare and unknown words as sequences of subword units" — beating a back-off dictionary by up to 1.1 BLEU (EN→DE) and 1.3 BLEU (EN→RU) on WMT15, using <strong>byte-pair encoding (BPE)</strong>, borrowed from a 1994 compression method.<sup><a href="#r25">25</a></sup></p>
+<h3>Byte-pair encoding, from first principles</h3>
+<p>BPE training is one loop. Start from individual characters (modern versions: the 256 UTF-8 bytes, so nothing is unrepresentable). Count every adjacent symbol pair in the corpus, frequency-weighted. Merge the most frequent pair into a new symbol, add it to the vocabulary, repeat to target size. The artefact is an ordered merge list; encoding replays it.</p>
+<p>Here is the loop on a corpus small enough to audit by hand: five words with frequencies — <code>hug</code> ×10, <code>pug</code> ×5, <code>pun</code> ×12, <code>bun</code> ×4, <code>hugs</code> ×5. The starting vocabulary is the seven characters {b, g, h, n, p, s, u}. Pair counts are frequency-weighted: the pair (u,g) occurs in <code>hug</code> (10), <code>pug</code> (5) and <code>hugs</code> (5), so its count is 20.</p>
+<div class="math">Step 1: counts ug=20, pu=17, un=16, hu=15, gs=5, bu=4
+        merge u+g → ug        corpus: h·ug  p·ug  p·u·n  b·u·n  h·ug·s
+Step 2: counts un=16, h·ug=15, pu=12, p·ug=5, ug·s=5, bu=4
+        merge u+n → un        corpus: h·ug  p·ug  p·un  b·un  h·ug·s
+Step 3: counts h·ug=15, p·un=12, p·ug=5, ug·s=5, b·un=4
+        merge h+ug → hug      corpus: hug  p·ug  p·un  b·un  hug·s
+Step 4: counts p·un=12, p·ug=5, hug·s=5, b·un=4
+        merge p+un → pun      corpus: hug  p·ug  pun  b·un  hug·s
+Step 5: counts p·ug=5, hug·s=5, b·un=4   (tie — broken alphabetically here)
+        merge hug+s → hugs    corpus: hug  p·ug  pun  b·un  hugs
+Step 6: counts p·ug=5, b·un=4
+        merge p+ug → pug      corpus: hug  pug  pun  b·un  hugs
+Step 7: counts b·un=4
+        merge b+un → bun      corpus: hug  pug  pun  bun  hugs
+
+Final vocabulary (14): b, g, h, n, p, s, u, ug, un, hug, pun, hugs, pug, bun</div>
+<p>Seven merges in, every corpus word is one token — production tokenizers stop at target size long before, which is why real vocabularies hold pieces like <code>ug</code> beside whole frequent words. Encode an unseen word, <code>bug</code>: b·u·g, replay merges in order — merge 1 joins u+g — then stop, since <code>b+ug</code> was never learned. Two tokens, <code>b</code> and <code>ug</code>: a fixed table, unbounded representable strings. (Step 5 ties at count 5, broken alphabetically here; real implementations break ties by internal order, which can change later merges. The contract is "a most-frequent pair," not a unique outcome.)</p>
+<div class="playground" id="bpe-stepper">
+  <h3>Interactive: run the merges yourself</h3>
+  <p class="small">The worked example above, live. Step forward and back through the seven merges; the corpus segmentation, the winning pair with its count, and the vocabulary update at each step. The final state must match the hand computation: vocabulary of 14, every word one token. Buttons are keyboard-operable; arrow keys work when a button has focus via Tab.</p>
+  <p class="small" id="bpe-status">Step 0 of 7 — starting alphabet. No merges applied yet.</p>
+  <div class="pg-out" id="bpe-corpus">hug ×10: h·u·g · pug ×5: p·u·g · pun ×12: p·u·n · bun ×4: b·u·n · hugs ×5: h·u·g·s</div>
+  <p class="small" id="bpe-pair">Next merge: u+g (count 20).</p>
+  <div class="pg-out" id="bpe-vocab">Vocabulary (7): b, g, h, n, p, s, u</div>
+  <div class="pg-tokens" role="group" aria-label="BPE merge steps">
+    <button type="button" class="pg-token" id="bpe-back">← Previous merge</button>
+    <button type="button" class="pg-token" id="bpe-next">Next merge →</button>
+    <button type="button" class="pg-token" id="bpe-reset">Reset</button>
+  </div>
+  <p class="small" id="bpe-encode">Encoding check: the unseen word "bug" encodes as b·ug under the final merge table.</p>
+</div>
+<h3>Vocabularies in practice</h3>
+<p>Production tokenizers run the same loop at scale, with two refinements: they start from the 256 UTF-8 bytes rather than characters (so any Unicode string is representable, with no unknown token), and a regular expression pre-splits the text into chunks — words with their leading space, digit runs, punctuation — so merges never cross chunk boundaries. The vocabulary sizes, each with its composition:</p>
+<div class="scroll">
+<table>
+  <tr><th>Tokenizer</th><th>Vocabulary</th><th>Composition</th></tr>
+  <tr><td>GPT-2 (2019)</td><td>50,257</td><td>256 byte tokens + 50,000 merges + 1 end-of-text special token</td></tr>
+  <tr><td>GPT-4 / GPT-3.5 Turbo (<code>cl100k_base</code>)</td><td>100,256 ranks</td><td>BPE ranks published in OpenAI's <code>tiktoken</code>; special-token IDs extend the ID space to 100,276</td></tr>
+  <tr><td>Llama 3 (2024)</td><td>128,256 rows</td><td>128,000 regular tokens (100K from <code>tiktoken</code> + 28K added for non-English languages) + 256 reserved special-token IDs</td></tr>
+</table>
+</div>
+<p>GPT-2's 50,257 is exactly 256 + 50,000 + 1.<sup><a href="#r26">26</a></sup> GPT-4's vocabulary is sometimes described as unpublished; it is not — OpenAI ships it as <code>cl100k_base</code> in <code>tiktoken</code>, 100,256 BPE ranks (measured directly for this chapter: special-token IDs extend the ID space to 100,276).<sup><a href="#r27">27</a></sup> Llama 3's 128K is 100K <code>tiktoken</code> tokens plus 28K for non-English languages, improving English compression from 3.17 to 3.94 characters per token over Llama 2's tokenizer, with 256 reserved special IDs making 128,256 embedding rows.<sup><a href="#r28">28</a></sup><sup><a href="#r29">29</a></sup> Bigger vocabularies mean fewer tokens per text — shorter sequences, cheaper attention — paid for with a larger embedding table and output softmax. Vocabulary size is a compute trade-off, not a quality dial.</p>
+<p>BPE's frequency criterion is not the only one. <strong>WordPiece</strong> (BERT's tokenizer, below) merges the pair maximising likelihood gain under a unigram model — roughly count(a,b)/(count(a)·count(b)) — correcting for pairs that are frequent merely because both halves are.<sup><a href="#r26">26</a></sup> The <strong>unigram</strong> approach (Kudo, 2018) works top-down: start from a large candidate set, prune tokens whose removal least reduces corpus likelihood, and segment by highest product of token probabilities. <strong>SentencePiece</strong> (Kudo &amp; Richardson, 2018) is the toolkit implementing BPE and unigram on raw text, spaces escaped as a visible symbol — no language-specific pre-tokenization, which matters for languages without spaces between words.<sup><a href="#r33">33</a></sup> Same problem, three criteria: frequency, likelihood gain, probability.</p>
+<h3>Consequences you can feel</h3>
+<p><strong>Numbers tokenize unevenly.</strong> The <code>cl100k_base</code> pre-tokenizer caps digit runs at three digits, so segmentation depends on total length: measured with <code>tiktoken</code>, <code>2026</code> becomes <code>202</code>·<code>6</code>, <code>1234567</code> becomes <code>123</code>·<code>456</code>·<code>7</code>, and <code>9.11</code> becomes <code>9</code> · <code>.</code> · <code>11</code> — the decimal point its own token, the digits after it arriving as the integer eleven, not "one tenth and one hundredth." Place value is not visible in the token stream; magnitude must be reconstructed from pieces whose boundaries shift with length. GPT-2 cuts differently again (<code>2026</code> → <code>20</code>·<code>26</code>): segmentation is a property of a tokenizer, not of the number.</p>
+<p><strong>Letter counting has no letters to count.</strong> The "how many r's in <em>strawberry</em>?" failure is a token-boundary effect, and the measured splits beat the folklore: bare <code>strawberry</code> is <code>st</code>·<code>raw</code>·<code>berry</code> in GPT-2 and GPT-4o's encoding, <code>str</code>·<code>aw</code>·<code>berry</code> in GPT-4's — but in the actual question the word carries its leading space, and <code> strawberry</code> is a <em>single token</em> in all three. Either way no boundary falls between the letters, and the model receives IDs, not characters: counting r's means recalling the spelling from training, not inspecting the input. A mechanism, not a law — models that spell the word out, or have learned this famous case, answer correctly. Tokenization explains the difficulty; it does not make the task impossible.</p>
+<p><strong>Non-English text costs more tokens per meaning.</strong> Merges are learned from a corpus with a language mix, so under-represented languages fall back to smaller pieces. Petrov et al. measured this on FLORES-200 (the same sentences in 200 languages): GPT-4's tokenizer uses ~1.6× more tokens for Italian than English, 2.6× for Bulgarian, 3× for Arabic, up to 15× for Shan; even byte-level encoding runs over 4× longer for Burmese or Tibetan than Chinese, since UTF-8 spends more bytes per character there.<sup><a href="#r30">30</a></sup> More tokens means higher cost, longer latency, and less content per context window — for identical meaning. Llama 3's extra 28K non-English tokens answer exactly this arithmetic.</p>
+<p><strong>Tokens are the unit of context and of cost.</strong> A context window is a token budget: a "128K context" holds 128,000 tokens of prompt plus generated text, whatever language they are in. API pricing is likewise quoted per million tokens, input and output separately.<sup><a href="#r32">32</a></sup> OpenAI's rule of thumb — one token ≈ 4 characters ≈ ¾ of a word, so 100 tokens ≈ 75 words — is scoped by OpenAI itself to "common English text"; code, numbers, URLs and other languages all run denser, as the measurements above show.<sup><a href="#r31">31</a></sup></p>
+<div class="callout">
+  <p class="label">The mechanism</p>
+  <p>Tokenization is a learned compression into a fixed symbol table, frozen before training: it decides the model's atoms. The embeddings section above embedded whole words; from here on, read "token" as these subword units — the machinery (lookup, geometry, blending by attention) applies unchanged, one vector per entry. The attention arithmetic later uses its own illustrative tokens and is unaffected: attention blends token vectors, whatever the tokenizer chose.</p>
+</div>
+
+<h2 id="seq2seq"><span class="era">2014 · Sutskever, Vinyals &amp; Le</span>seq2seq: a sentence squeezed into one vector</h2>
+<p>In 2014, Sutskever, Vinyals and Le showed that two deep LSTM networks (the gated recurrent network from Chapter 2's lineage) could translate end to end: an <strong>encoder</strong> LSTM reads the source sentence and maps it "to a vector of a fixed dimensionality," and a <strong>decoder</strong> LSTM generates the target sentence from that vector.<sup><a href="#r2">2</a></sup> Stated plainly, because the plain statement is the whole problem: <strong>the entire source sentence reaches the decoder through one fixed-length vector</strong> — formally, the encoder's last hidden state <em>v</em>, which becomes the decoder's initial state. Every word the decoder ever produces is conditioned on that single vector and the words produced so far, and on nothing else.</p>
+<p>The scale was serious for its time. Both encoder and decoder were deep LSTMs of <strong>4 layers with 1,000 cells per layer</strong> and 1,000-dimensional word embeddings — 8,000 real numbers to represent a sentence — totalling <strong>384M parameters</strong>, of which 64M were pure recurrent connections and the rest mostly the 160,000-word input and 80,000-word output vocabularies.<sup><a href="#r2">2</a></sup> Training used a clean subset of <strong>12M sentence pairs</strong> from WMT'14 English–French.<sup><a href="#r2">2</a></sup></p>
+<div class="callout correction">
+  <p class="label">Correction</p>
+  <p>Retellings often say "5-layer LSTMs." The paper used <strong>4 layers</strong>. The "5" is the <em>ensemble size</em> behind the headline score — five separately trained models whose predictions were combined. Five models, four layers; the two fives are easy to conflate.<sup><a href="#r2">2</a></sup></p>
+</div>
+<p>On WMT'14 English–French, a single LSTM trained on reversed source sentences scored <strong>30.59 BLEU</strong> (BLEU is the standard automatic translation-quality metric; higher is better), and an <strong>ensemble of 5 such models with beam search of width 12 reached 34.81</strong> — beating the phrase-based statistical machine translation (SMT) baseline of 33.30, the first time a pure neural system beat phrase-based SMT on a large-scale task.<sup><a href="#r2">2</a></sup></p>
+<h3>The reversal trick, mechanically</h3>
+<p>The paper's neatest discovery was free: <strong>reverse the word order of the source sentence</strong> (not the target). Test perplexity dropped from 5.8 to 4.7 and decoded BLEU rose from 25.9 to 30.6.<sup><a href="#r2">2</a></sup> Why would that help? Think about what the encoder must do. It reads left to right, and its final state — the vector <em>v</em> — is most strongly influenced by the words it read <em>last</em>. The decoder then starts generating from the <em>beginning</em> of the target sentence, whose first words usually correspond to the <em>first</em> source words — exactly the ones the encoder read longest ago and has had the most steps to forget. Reversing the source puts those early source words last in the encoder's reading order, so they are freshest in <em>v</em> when decoding begins. In the paper's terms, reversal introduces short-term dependencies between corresponding early words and makes optimisation easier.<sup><a href="#r2">2</a></sup> It is a hack that works by shortening the distance information must survive — and it is also a confession: distance through the recurrent state is the enemy.</p>
+
+<h2 id="bottleneck"><span class="era">2014 · Cho et al.; Cho, van Merriënboer, Bahdanau &amp; Bengio</span>The bottleneck debate, both sides</h2>
+<p>Independently, Cho and colleagues proposed the same encoder–decoder shape in 2014 — "one RNN encodes a sequence of symbols into a fixed-length vector representation, and the other decodes the representation into another sequence" — along with a new gated unit using a reset gate and an update gate, the unit later universally called the <strong>GRU</strong>.<sup><a href="#r3">3</a></sup> Their model was not a standalone translator: its phrase-pair scores were added as one feature inside a phrase-based SMT system, lifting test BLEU from 33.30 to 33.87, and to 34.64 together with a neural language model.<sup><a href="#r4">4</a></sup></p>
+<p>Cho's group then published the critique this chapter turns on. Their properties paper states it in the abstract: neural machine translation "performs relatively well on short sentences without unknown words, but its performance degrades rapidly as the length of the sentence and the number of unknown words increase."<sup><a href="#r5">5</a></sup> The analysis repeats it: both models studied "perform relatively well on short sentences, but suffer significantly as the length of the sentences increases," with BLEU plotted against sentence length.<sup><a href="#r5">5</a></sup> The fixed size of the vector is the design feature under indictment: a 10-word sentence and a 60-word sentence get exactly the same number of real numbers to live in, and the decoder cannot go back and look at the source again.</p>
+<p>But the other side deserves its hearing, because Sutskever's team reported the opposite experience: "Surprisingly, the LSTM did not suffer on very long sentences," with "no degradation on sentences with less than 35 words" and only minor degradation on the longest — which they attributed to source reversal improving memory use.<sup><a href="#r2">2</a></sup> These are not a direct contradiction: different depths, different training, different handling of the data. Flattening them into "fixed vectors always collapse on long sentences" would be wrong.</p>
+<div class="callout honest">
+  <p class="label">Honest figure</p>
+  <p>The length-degradation evidence is qualitative-plus-graphical: Cho et al. plot BLEU against sentence length, but no per-length BLEU table was extracted from the paper text, so this page prints no numeric "cliff" (no "BLEU halves by 30 words"). The verified claim is the direction and the word "rapidly" — plus Sutskever's counter-claim under reversal training. What settled the argument was not rhetoric but a mechanism that removed the length sensitivity outright. That is the next section.<sup><a href="#r5">5</a></sup><sup><a href="#r2">2</a></sup></p>
+</div>
+
+<h2 id="bahdanau"><span class="era">2014 · Bahdanau, Cho &amp; Bengio</span>Bahdanau attention: a soft search instead of a single vector</h2>
+<p>Bahdanau, Cho and Bengio (arXiv 1 September 2014, ICLR 2015) started from the conjecture that "the use of a fixed-length vector is a bottleneck" and proposed to remove it.<sup><a href="#r6">6</a></sup> The mechanism, precisely:</p>
+<ul>
+  <li>The encoder is a <strong>bidirectional RNN</strong> producing one <strong>annotation</strong> h<sub>j</sub> per source word — the concatenation of a forward and a backward state, so each annotation summarises the whole sentence with a focus near word <em>j</em>.</li>
+  <li>For each target position <em>i</em>, an <strong>alignment score</strong> is computed against every source annotation: e<sub>ij</sub> = v<sup>T</sup> tanh(W s<sub>i−1</sub> + U h<sub>j</sub>), where s<sub>i−1</sub> is the previous decoder state and the whole expression is a small learned feedforward network (this form is called <em>additive attention</em>).</li>
+  <li>Scores become <strong>soft alignment weights</strong> by softmax over source positions: α<sub>ij</sub> = exp(e<sub>ij</sub>) / Σ<sub>k</sub> exp(e<sub>ik</sub>). Read α<sub>ij</sub> as the probability that target word <em>i</em> aligns to source word <em>j</em>.</li>
+  <li>The decoder gets a <strong>fresh context vector per output word</strong>: c<sub>i</sub> = Σ<sub>j</sub> α<sub>ij</sub> h<sub>j</sub> — a weighted sum over <em>all</em> source annotations.</li>
+</ul>
+<div class="math">e_ij  = vᵀ tanh(W s_{i−1} + U h_j)        alignment score
+α_ij  = exp(e_ij) / Σ_k exp(e_ik)          soft alignment weights
+c_i   = Σ_j α_ij h_j                       context for target word i</div>
+<p>Two properties matter. First, the information available per decoding step now <em>grows with sentence length</em> — one annotation per source word — instead of being constant. Second, because the alignment is a softmax rather than a hard choice, the whole thing is <strong>differentiable</strong>: the alignment model is trained jointly with the translator by backpropagation, with no word-level alignment supervision. The authors called it a (soft-)search over the source sentence.<sup><a href="#r6">6</a></sup><sup><a href="#r7">7</a></sup> If you have written a fuzzy-matching routine, you already know the shape of this: score every candidate, normalise the scores into weights, blend. The difference — and it is the deep one — is that here the scoring function itself is learned from the end task.</p>
+<h3>Results, with the framing kept honest</h3>
+<div class="scroll">
+<table>
+  <tr><th>Model (WMT'14 EN–FR)</th><th>All sentences</th><th>No unknown words</th></tr>
+  <tr><td>RNNencdec-50 (fixed vector)</td><td>17.82</td><td>26.71</td></tr>
+  <tr><td>RNNsearch-50 (attention)</td><td>26.75</td><td>34.16</td></tr>
+  <tr><td>RNNsearch-50⋆ (attention, trained longer)</td><td>28.45</td><td>36.15</td></tr>
+  <tr><td>Moses (phrase-based SMT)</td><td>33.30</td><td>35.63</td></tr>
+</table>
+</div>
+<p>Attention beat the matched fixed-vector model in every configuration (17.82 → 26.75 at the same training length), and on the subset of sentences with no unknown words the longer-trained attention model (36.15) edged past Moses (35.63).<sup><a href="#r7">7</a></sup> But on the full test set Moses still led, 33.30 to 28.45 — and Moses had an advantage the neural models did not: an extra 418M-word monolingual corpus for its language model.<sup><a href="#r7">7</a></sup> The 2014 breakthrough claim is therefore the <em>mechanism</em> and the length robustness — the attention model's quality held up on sentences of 50 or more words where the fixed-vector model's fell sharply — not a full-test-set win.<sup><a href="#r7">7</a></sup> Note also that 28.45 is the longer-trained variant (⋆); the base attention model scored 26.75.<sup><a href="#r7">7</a></sup></p>
+<div class="callout">
+  <p class="label">The mechanism</p>
+  <p>Attention replaces "compress the source into one vector and hope" with "keep every per-word state, and at each output step compute a weighted blend of them." The decoder no longer unpacks an entire sentence from a vector it cannot revisit; it re-queries the source for every word it produces. Keep that sentence — the Transformer is what happens when you apply the same trick <em>inside</em> a single sequence and then delete everything else.</p>
+</div>
+
+<h2 id="transformer"><span class="era">2017 · Vaswani et al., Google</span>The Transformer: recurrence deleted</h2>
+<p>"Attention Is All You Need" (arXiv 12 June 2017, 1706.03762) proposed an encoder–decoder model built from stacked self-attention and position-wise feed-forward layers, with <strong>no recurrence and no convolution</strong>.<sup><a href="#r8">8</a></sup> The encoder is a stack of N = 6 identical layers, each containing a multi-head self-attention sub-layer and a feed-forward sub-layer, each wrapped in a residual connection and layer normalisation. The decoder has the same structure plus a third sub-layer attending over the encoder's output, and its self-attention is masked so position <em>i</em> can only see positions up to <em>i</em>.<sup><a href="#r8">8</a></sup> The headline numbers:</p>
+<div class="figures">
+  <div class="figure-card"><div class="num">65M / 213M</div><div class="cap">parameters, base / big model</div></div>
+  <div class="figure-card"><div class="num">28.4 BLEU</div><div class="cap">big model, WMT 2014 EN–DE</div></div>
+  <div class="figure-card"><div class="num">12 hours</div><div class="cap">base model training, 8 P100 GPUs</div></div>
+  <div class="figure-card"><div class="num">8 heads</div><div class="cap">parallel attention heads, base model</div></div>
+</div>
+<p>The base configuration: N = 6 layers, d<sub>model</sub> = 512, feed-forward width d<sub>ff</sub> = 2048, h = 8 attention heads, with per-head key/value dimension d<sub>k</sub> = d<sub>v</sub> = 64. The big configuration scales to d<sub>model</sub> = 1024, d<sub>ff</sub> = 4096, h = 16.<sup><a href="#r8">8</a></sup> Results on WMT 2014: English–German <strong>27.3 BLEU (base)</strong> and <strong>28.4 (big)</strong> — more than 2 BLEU above the best previously reported models including ensembles; English–French <strong>38.1 (base)</strong> and <strong>41.0 (big)</strong>.<sup><a href="#r8">8</a></sup> Training used Adam with a warmup schedule — learning rate rising linearly for the first <strong>4,000 steps</strong>, then decaying as the inverse square root of the step number — plus label smoothing of 0.1, which "hurts perplexity, as the model learns to be more unsure, but improves accuracy and BLEU."<sup><a href="#r8">8</a></sup> Estimated training cost: base 3.3×10<sup>18</sup> FLOPs over 100K steps; big 2.3×10<sup>19</sup> over 300K steps (estimates from training time × GPUs × assumed throughput, not hardware counters).<sup><a href="#r8">8</a></sup></p>
+<div class="callout correction">
+  <p class="label">Correction</p>
+  <p>"28.4 BLEU trained in 12 hours" merges two different runs. <strong>28.4 is the big model</strong> (213M parameters, 3.5 days). The <strong>base model scored 27.3 in 12 hours</strong> — and that 27.3 already beat every previously published model and ensemble. Keep the pairings straight: base 27.3 / 12 hours / 3.3×10<sup>18</sup> FLOPs; big 28.4 / 3.5 days / 2.3×10<sup>19</sup> FLOPs.<sup><a href="#r8">8</a></sup></p>
+</div>
+<p class="small">Version note: the EN–FR big-model figure drifts across arXiv revisions — 41.0 in the peer-reviewed proceedings text (printed here), 41.2 in arXiv v2's abstract, and 41.8 in v5's abstract and table while v5's own body text still says 41.0.<sup><a href="#r9">9</a></sup><sup><a href="#r10">10</a></sup><sup><a href="#r11">11</a></sup></p>
+<h3>Why deleting recurrence changed the scaling game</h3>
+<p>The paper's Table 1 compares layer types on three axes: total compute per layer, the minimum number of <em>sequential</em> operations (what limits parallelism), and the maximum path length between any two positions (shorter paths make long-range dependencies easier to learn, because signals traverse fewer steps).<sup><a href="#r8">8</a></sup></p>
+<div class="scroll">
+<table>
+  <tr><th>Layer type</th><th>Complexity per layer</th><th>Sequential operations</th><th>Maximum path length</th></tr>
+  <tr><td>Self-attention</td><td>O(n²·d)</td><td>O(1)</td><td>O(1)</td></tr>
+  <tr><td>Recurrent</td><td>O(n·d²)</td><td>O(n)</td><td>O(n)</td></tr>
+  <tr><td>Convolutional</td><td>O(k·n·d²)</td><td>O(1)</td><td>O(log<sub>k</sub>(n))</td></tr>
+  <tr><td>Self-attention (restricted)</td><td>O(r·n·d)</td><td>O(1)</td><td>O(n/r)</td></tr>
+</table>
+</div>
+<p>Here n is sequence length, d the representation dimension, k the convolution kernel size, r a restricted-attention neighbourhood. A self-attention layer "connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations."<sup><a href="#r8">8</a></sup> That O(1) in the sequential column is the scaling story: every position's computation can run at the same time on parallel hardware, so training time stops growing with sequence length in the way it must for a recurrent chain. Two honest caveats, both stated in the paper: self-attention is faster than recurrence when n &lt; d ("which is most often the case" for sentence representations), and total compute per layer is O(n²·d) — <strong>quadratic in sequence length</strong>. O(1) describes path length and sequential steps, not total work.<sup><a href="#r8">8</a></sup> The quadratic term is the price tag later chapters keep paying.</p>
+<p>The attention operation itself also changed form. Where Bahdanau used a small feedforward network to score compatibility (additive attention), the Transformer uses <strong>scaled dot-product attention</strong>: score by dot product, divide by √d<sub>k</sub>, softmax, blend. The paper notes the two have similar theoretical complexity, but dot-product attention is "much faster and more space-efficient in practice, since it can be implemented using highly optimized matrix multiplication code."<sup><a href="#r8">8</a></sup> All queries are processed simultaneously as one matrix multiplication — which is exactly the kind of dense linear algebra GPUs were built for.</p>
+
+<h2 id="by-hand"><span class="era">Worked example · illustrative inputs</span>Attention by hand</h2>
+<p>Here is the whole mechanism on numbers small enough to check with a pencil. Three tokens, key dimension d<sub>k</sub> = 2. The inputs are chosen (illustrative) so the pattern is readable: token 2's query points the same way as token 1's key, so token 2 should attend mostly to token 1. The formula is the Transformer's:<sup><a href="#r8">8</a></sup></p>
+<div class="math">Attention(Q, K, V) = softmax(QKᵀ / √d_k) V
+
+Q = [[1, 0], [2, 0], [0, 1]]     queries, one row per token
+K = [[2, 0], [0, 2], [1, 1]]     keys
+V = [[1, 0], [0, 1], [1, 1]]     values
+√d_k = √2 ≈ 1.414214</div>
+<p><strong>Step 1 — scores S = QK<sup>T</sup></strong>, where S<sub>ij</sub> = q<sub>i</sub> · k<sub>j</sub>:</p>
+<div class="math">Row 1 (q₁=[1,0]):  1·2+0·0 = 2;   1·0+0·2 = 0;   1·1+0·1 = 1
+Row 2 (q₂=[2,0]):  2·2+0·0 = 4;   2·0+0·2 = 0;   2·1+0·1 = 2
+Row 3 (q₃=[0,1]):  0·2+1·0 = 0;   0·0+1·2 = 2;   0·1+1·1 = 1
+
+S = [[2, 0, 1], [4, 0, 2], [0, 2, 1]]</div>
+<p><strong>Step 2 — scale by √2</strong> (divide every entry by 1.414214):</p>
+<div class="math">Row 1: [1.414214, 0.000000, 0.707107]
+Row 2: [2.828427, 0.000000, 1.414214]
+Row 3: [0.000000, 1.414214, 0.707107]</div>
+<p><strong>Step 3 — softmax each row</strong> (exponentiate, divide by the row sum):</p>
+<div class="math">Row 1: exp = [4.113250, 1.000000, 2.028115]; sum = 7.141365
+       weights = [0.575975, 0.140029, 0.283995]
+Row 2: exp = [16.918829, 1.000000, 4.113250]; sum = 22.032079
+       weights = [0.767918, 0.045388, 0.186694]
+Row 3: exp = [1.000000, 4.113250, 2.028115]; sum = 7.141365
+       weights = [0.140029, 0.575975, 0.283995]</div>
+<p><strong>Step 4 — outputs = weights × V</strong> (each output is the weighted sum of the three value vectors):</p>
+<div class="math">out₁ = 0.575975·[1,0] + 0.140029·[0,1] + 0.283995·[1,1] = [0.859971, 0.424025]
+out₂ = 0.767918·[1,0] + 0.045388·[0,1] + 0.186694·[1,1] = [0.954612, 0.232082]
+out₃ = 0.140029·[1,0] + 0.575975·[0,1] + 0.283995·[1,1] = [0.424025, 0.859971]</div>
+<p>Read row 2: token 2 puts <strong>76.79%</strong> of its weight on token 1, 18.67% on token 3, 4.54% on itself — as designed, since q<sub>2</sub> = [2,0] aligns with k<sub>1</sub> = [2,0]. Its output [0.954612, 0.232082] is therefore mostly token 1's value [1,0], pulled toward token 3's [1,1]. Token 3 symmetrically favours token 2 (57.60%). Note also what the √2 scaling did: without it, row 2's raw scores [4, 0, 2] would give weights [0.866813, 0.015876, 0.117310] — noticeably sharper. Scaling softens the distribution. That softening is the √d<sub>k</sub> effect in miniature, and the next subsection shows why it matters at real dimensions.</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 360" role="img" aria-label="Attention weight heatmap for the three-token worked example">
+  <text x="320" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#1c1a17">Attention weights (rows = query token, columns = key token)</text>
+  <text x="220" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">key 1</text>
+  <text x="320" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">key 2</text>
+  <text x="420" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">key 3</text>
+  <text x="150" y="110" text-anchor="end" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">query 1</text>
+  <text x="150" y="190" text-anchor="end" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">query 2</text>
+  <text x="150" y="270" text-anchor="end" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">query 3</text>
+  <rect x="170" y="70" width="100" height="70" fill="#7a4a12" fill-opacity="0.576" stroke="#ddd5c7"/>
+  <rect x="270" y="70" width="100" height="70" fill="#7a4a12" fill-opacity="0.140" stroke="#ddd5c7"/>
+  <rect x="370" y="70" width="100" height="70" fill="#7a4a12" fill-opacity="0.284" stroke="#ddd5c7"/>
+  <rect x="170" y="150" width="100" height="70" fill="#7a4a12" fill-opacity="0.768" stroke="#ddd5c7"/>
+  <rect x="270" y="150" width="100" height="70" fill="#7a4a12" fill-opacity="0.045" stroke="#ddd5c7"/>
+  <rect x="370" y="150" width="100" height="70" fill="#7a4a12" fill-opacity="0.187" stroke="#ddd5c7"/>
+  <rect x="170" y="230" width="100" height="70" fill="#7a4a12" fill-opacity="0.140" stroke="#ddd5c7"/>
+  <rect x="270" y="230" width="100" height="70" fill="#7a4a12" fill-opacity="0.576" stroke="#ddd5c7"/>
+  <rect x="370" y="230" width="100" height="70" fill="#7a4a12" fill-opacity="0.284" stroke="#ddd5c7"/>
+  <text x="220" y="110" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#1c1a17">57.60%</text>
+  <text x="320" y="110" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#1c1a17">14.00%</text>
+  <text x="420" y="110" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#1c1a17">28.40%</text>
+  <text x="220" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#1c1a17">76.79%</text>
+  <text x="320" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#1c1a17">4.54%</text>
+  <text x="420" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#1c1a17">18.67%</text>
+  <text x="220" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#1c1a17">14.00%</text>
+  <text x="320" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#1c1a17">57.60%</text>
+  <text x="420" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#1c1a17">28.40%</text>
+  <text x="320" y="330" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">Darker = larger weight. Each row sums to 100%.</text>
+</svg>
+<figcaption>The worked example's attention weights. Token 2 attends 76.79% to token 1; token 3 attends 57.60% to token 2; token 1 attends 57.60% to itself. Cell shading is proportional to the weight (0.767918, 0.575975, 0.283995, 0.186694, 0.140029, 0.045388).</figcaption>
+</figure>
+<h3>Why divide by √d<sub>k</sub>? The saturation demo</h3>
+<p>The paper's rationale is stated with a hedge worth preserving: "We suspect that for large values of d<sub>k</sub>, the dot products grow large in magnitude, pushing the softmax function into regions where it has extremely small gradients."<sup><a href="#r8">8</a></sup> The supporting footnote: if the components of q and k are independent with mean 0 and variance 1, their dot product has mean 0 and <strong>variance d<sub>k</sub></strong> — so typical score magnitudes grow like √d<sub>k</sub>. At d<sub>k</sub> = 64, unscaled scores spread about 8× wider than at d<sub>k</sub> = 1. Dividing by √d<sub>k</sub> restores unit variance.<sup><a href="#r8">8</a></sup> Here is what "extremely small gradients" means numerically. Take two score vectors with the same ordering at different scales:</p>
+<div class="math">softmax([1, 2, 3]):
+  exp = [2.718282, 7.389056, 20.085537]; sum = 30.192875
+  weights = [0.090031, 0.244728, 0.665241]
+
+softmax([10, 20, 30]):
+  weights = [0.000000002061, 0.000045398, 0.999954602]
+  (first weight ≈ 2.06×10⁻⁹)</div>
+<p>The first distribution is graded: the top entry wins but the others still carry 9% and 24%, so changing any score still moves the output. The second is effectively one-hot: the top entry takes 99.9955%. Now measure learnability. The softmax's response of weight p<sub>i</sub> to its own score is p<sub>i</sub>(1−p<sub>i</sub>). For the top entry: case 1 gives 0.665241 × 0.334759 ≈ <strong>0.222695</strong>; case 2 gives 0.999955 × 0.000045 ≈ <strong>0.0000454</strong> (4.54×10<sup>−5</sup>) — about <strong>4,900× smaller</strong>. Once scores are large, the output barely responds to score changes, so backpropagation has almost nothing to learn from. (Softmax is shift-invariant — softmax([10,20,30]) equals softmax([−20,−10,0]) — so only score <em>gaps</em> matter, and scaling scores up widens the gaps.) The √d<sub>k</sub> division keeps rows in the graded, learnable regime. You can watch this happen live in the playground below: multiply a query row by 10 and see its weights collapse toward one-hot.</p>
+
+<h2 id="multihead"><span class="era">2017 · Vaswani et al.</span>Multi-head attention and positional encoding</h2>
+<h3>Many lookups in parallel</h3>
+<p>One attention operation computes one weighted blend per token. But a token may need to relate to others in several different ways at once — syntactically to its verb, semantically to its topic, positionally to its neighbour. <strong>Multi-head attention</strong> runs h attention operations in parallel, each with its own learned projections W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>, so each head looks up in a different representation subspace; the head outputs are concatenated and projected back by W<sup>O</sup>.<sup><a href="#r8">8</a></sup> The paper's rationale: "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this." Because each head works at reduced dimension (d<sub>k</sub> = d<sub>model</sub>/h = 64 in the base model), the total cost stays similar to single-head attention at full dimensionality. The ablation is concrete: single-head attention scored 0.9 BLEU worse on the EN–DE development set (24.9 vs 25.8), and too many heads also hurt (32 heads: 25.4).<sup><a href="#r8">8</a></sup></p>
+<p>The Transformer uses attention in three places: <strong>encoder self-attention</strong> (queries, keys and values all from the previous encoder layer — every position attends to every position); <strong>masked decoder self-attention</strong> (each position attends only to itself and earlier positions, future scores set to −∞ before the softmax); and <strong>encoder–decoder attention</strong> (queries from the decoder, keys and values from the encoder output — the direct descendant of Bahdanau's mechanism).<sup><a href="#r8">8</a></sup> Between attention layers sits a position-wise feed-forward network, FFN(x) = max(0, xW<sub>1</sub>+b<sub>1</sub>)W<sub>2</sub>+b<sub>2</sub>, applied identically and separately at each position — attention mixes information <em>across</em> positions; the feed-forward layer processes it <em>within</em> each position.<sup><a href="#r8">8</a></sup></p>
+<h3>Order must be injected</h3>
+<p>Deleting recurrence deletes something else: any sense of order. Self-attention as defined so far is <strong>permutation-equivariant</strong> — shuffle the input tokens and the outputs shuffle identically, because dot products do not know which token came first. "Dog bites man" and "man bites dog" would produce the same set of blends. Order therefore has to be injected explicitly, and the Transformer does it by <em>adding</em> a positional encoding vector to each token embedding at the bottom of the encoder and decoder stacks:<sup><a href="#r8">8</a></sup></p>
+<div class="math">PE(pos, 2i)   = sin(pos / 10000^(2i/d_model))
+PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model))</div>
+<p>Each dimension pair is a sinusoid; wavelengths form a geometric progression from 2π to 10000·2π, so fast dimensions distinguish neighbouring positions and slow dimensions distinguish distant regions. Worked at d<sub>model</sub> = 4 (two frequency pairs: denominators 10000<sup>0</sup> = 1 and 10000<sup>0.5</sup> = 100):</p>
+<div class="scroll">
+<table>
+  <tr><th>pos</th><th>PE(pos,0)=sin(pos)</th><th>PE(pos,1)=cos(pos)</th><th>PE(pos,2)=sin(pos/100)</th><th>PE(pos,3)=cos(pos/100)</th></tr>
+  <tr><td>0</td><td>0.000000</td><td>1.000000</td><td>0.000000</td><td>1.000000</td></tr>
+  <tr><td>1</td><td>0.841471</td><td>0.540302</td><td>0.010000</td><td>0.999950</td></tr>
+  <tr><td>2</td><td>0.909297</td><td>−0.416147</td><td>0.019999</td><td>0.999800</td></tr>
+</table>
+</div>
+<p>Position 0 is [0, 1, 0, 1]. The fast pair swings from [0, 1] to [0.841, 0.540] to [0.909, −0.416] in two steps; the slow pair barely moves: [0, 1] → [0.010, 0.999950] → [0.019999, 0.999800]. That spread of wavelengths makes every position's vector unique, and the paper observes that for any fixed offset k, PE<sub>pos+k</sub> can be expressed as a linear function of PE<sub>pos</sub> — chosen in the hypothesis that this lets the model learn to attend by <em>relative</em> position.<sup><a href="#r8">8</a></sup></p>
+<div class="callout correction">
+  <p class="label">Correction</p>
+  <p>"Positional encoding is learned" is false for this paper. The Transformer uses <strong>fixed sinusoids</strong>; learned positional embeddings were the ablation, and they performed nearly identically (dev BLEU 25.7 vs 25.8, same perplexity). The authors chose sinusoids because they "may allow the model to extrapolate to sequence lengths longer than the ones encountered during training" — a hope, stated as "may." GPT-1 and BERT later did use learned position embeddings, which is where the confusion comes from.<sup><a href="#r8">8</a></sup></p>
+</div>
+
+<h2 id="block"><span class="era">2015–2020 · He et al.; Ba et al.; Kingma &amp; Ba; Xiong et al.</span>The rest of the block: residuals, feed-forward, layer norm, Adam</h2>
+<p>The Implement section below calls everything around the fifteen lines of attention "engineering." That undersells four mechanisms without which those lines do not train at depth: attention and a feed-forward network, each wrapped in a residual connection and layer normalisation, all trained by Adam. Each piece answers a failure this project has already met.</p>
+<h3>Residual connections: the gradient highway</h3>
+<p>Every sub-layer in the Transformer is wrapped the same way: the output is the input <em>plus</em> what the sub-layer computed,</p>
+<div class="math">y = x + Sublayer(x)</div>
+<p>so each block learns a <em>correction</em> to its input, not a replacement. The mechanism comes from ResNets (He et al., 2015): layers learn a residual F(x) := H(x) − x, recast as F(x)+x through identity shortcuts that "add neither extra parameter nor computational complexity" — with which He et al. trained 152-layer ImageNet networks and won ILSVRC 2015.<sup><a href="#r34">34</a></sup> Two things make it work. The optimisation framing: if identity is near-optimal for a block, pushing its residual toward zero is easier than constructing an identity from nonlinear layers — a block with nothing to add can learn to add nothing. And the gradient path: ∂y/∂x = I + ∂F/∂x, so the loss gradient reaches every earlier layer through a direct additive route passing through <em>no</em> sub-layer. Without residuals, the gradient to layer 1 is a product of every Jacobian — the multiplicative chain whose shrinkage is Chapters 2–3's vanishing-gradient blocker. With residuals that product still exists, but it is no longer the only route. That is what makes Chapter 5's 96-layer GPT-3 trainable: the residual stream — the running sum x, refined block by block — is the highway; each block is an on-ramp adding its correction.</p>
+<h3>The feed-forward block: where the parameters live</h3>
+<p>Between attention layers sits the position-wise feed-forward network already stated above: FFN(x) = max(0, xW<sub>1</sub>+b<sub>1</sub>)W<sub>2</sub>+b<sub>2</sub> — two linear layers with a ReLU (in the 2017 paper; many later models use GELU or gated variants) between them, applied identically and separately to each token's vector. Attention mixes information <em>across</em> positions; the FFN computes <em>within</em> each position, expanding the vector from d<sub>model</sub> = 512 to d<sub>ff</sub> = 2048 and back.<sup><a href="#r8">8</a></sup> Count the parameters for the base model:</p>
+<div class="math">FFN weights:        2 × 512 × 2048  = 2,097,152   (W1 and W2)
+Attention weights:  4 × 512²        = 1,048,576   (W^Q, W^K, W^V, W^O)
+FFN share:          2,097,152 / 3,145,728 = 0.6667  → two-thirds of the block
+
+With biases: FFN 2,099,712 vs attention 1,050,624 → share 0.6665.
+Embeddings and the output projection are vocabulary-sized and excluded here.</div>
+<p>Two-thirds of the block's parameters sit in the feed-forward layers, not attention — Geva et al.'s model-level phrasing is the same ratio at typical configurations.<sup><a href="#r37">37</a></sup> What does that capacity do? An interpretation, attributed: Geva et al. (2021) showed the first matrix behaves like <em>keys</em> correlating with textual patterns and the second like <em>values</em> inducing output-vocabulary distributions — "key-value memories," lower layers shallow, upper layers semantic, each output a composition of hundreds of active memories refined through the residual stream.<sup><a href="#r37">37</a></sup> Evidence-backed interpretation, not design specification (2017 specifies two matrices and a nonlinearity) — but it locates the stored knowledge: attention routes, the FFN remembers.</p>
+<h3>Layer normalisation: per token, across features</h3>
+<p>Each sub-layer's output is normalised by <strong>layer normalisation</strong> (Ba, Kiros &amp; Hinton, 2016): per token vector, subtract the feature mean, divide by the standard deviation, rescale with learned gain and bias.<sup><a href="#r35">35</a></sup> Against batch norm (Chapter 3) the contrast is one line: batch norm averages <em>across the mini-batch</em> per feature; layer norm averages <em>across features</em> per token. So layer norm needs no batch, is identical at train and test time, and works per position at any sequence length.<sup><a href="#r35">35</a></sup></p>
+<p>Placement relative to the residual matters. The 2017 paper uses <strong>post-norm</strong>: y = LayerNorm(x + Sublayer(x)) — normalising on the highway itself. Xiong et al. (2020) showed that at initialisation this gives large expected gradients near the output layer, hence the original recipe's careful warm-up; <strong>pre-norm</strong> — y = x + Sublayer(LayerNorm(x)) — leaves the residual stream unnormalised, gradients well-behaved, and trained without warm-up to comparable results in their experiments.<sup><a href="#r36">36</a></sup> Modern stacks are predominantly pre-norm for this stability at depth. Scope it as Xiong et al. do: the analysis is at initialisation, and production training still commonly warms up for other reasons — pre-norm is "easier to optimise deeply," not "warm-up abolished."</p>
+<h3>Adam: a step size per parameter</h3>
+<p>The Transformer was trained with <strong>Adam</strong> (Kingma &amp; Ba, 2014) — the warm-up schedule quoted earlier in this chapter (linear rise for 4,000 steps, then inverse-square-root decay) is the schedule wrapped around it.<sup><a href="#r8">8</a></sup> Adam keeps two exponentially decaying averages per parameter: m, the mean of recent gradients (momentum — a smoothed direction), and v, the mean of recent <em>squared</em> gradients (a per-parameter scale estimate). The update divides the first by the square root of the second, so each parameter's step is roughly α in size when its gradients are consistent, and shrinks automatically when they are noisy. Because both averages start at zero, they are biased toward zero early; dividing by (1−β<sup>t</sup>) corrects that cold start:<sup><a href="#r38">38</a></sup></p>
+<div class="math">m_t = β1·m_{t−1} + (1−β1)·g_t          v_t = β2·v_{t−1} + (1−β2)·g_t²
+m̂_t = m_t / (1−β1^t)                  v̂_t = v_t / (1−β2^t)
+θ_t = θ_{t−1} − α · m̂_t / (√v̂_t + ε)
+
+Worked first step: g=0.5, β1=0.9, β2=0.999, ε=1e-8, α=0.001, t=1, m0=v0=0
+m1 = 0.1×0.5 = 0.05          v1 = 0.001×0.25 = 0.00025
+m̂1 = 0.05/0.1 = 0.5          v̂1 = 0.00025/0.001 = 0.25
+step = 0.001 × 0.5/(0.5+1e-8) ≈ 0.0010000000   → θ decreases by 0.001</div>
+<p>With bias correction, the first update is exactly α·sign(g): every parameter moves by the learning rate, whatever its gradient's magnitude. Without it, the same step is 0.001 × 0.05/√0.00025 ≈ 0.00316 — over three times too large, because v's zero start shrinks the denominator. So: m supplies a denoised direction, √v̂ per-parameter scaling (rescaling the whole loss leaves Adam's updates nearly unchanged), and bias correction makes early steps the size α promises. In a 96-layer network with wildly different gradient scales per layer, one global step size is a poor fit; Adam's per-parameter normalisation is, with residuals, the other half of why depth trains.</p>
+<div class="callout">
+  <p class="label">The mechanism</p>
+  <p>Attention is the routing; the block makes routing trainable and worth routing to. Residuals give gradients a bypass highway. The FFN holds two-thirds of the parameters and, on the key–value reading, most stored pattern knowledge. Layer norm keeps token vectors on a stable scale, pre-norm so the highway stays clean. Adam gives each parameter its own step size. Remove any one: the fifteen lines still run — they just stop learning at depth.</p>
+</div>
+
+<h2 id="playground"><span class="era">Interactive</span>The attention playground</h2>
+<p>This is the worked example, live. Pick a query token to see its attention weights and output vector; edit any Q, K or V entry and everything recomputes. At the defaults it must reproduce the hand calculation exactly: token 2 → 76.79% on token 1, outputs [0.859971, 0.424025], [0.954612, 0.232082], [0.424025, 0.859971]. Try multiplying token 2's query [2, 0] by 10 (enter 20, 0) and watch the weights saturate toward one-hot — the √d<sub>k</sub> lesson from the demo above, in your hands.</p>
+<div class="playground" id="pg">
+  <h3>Scaled dot-product attention — 3 tokens, d<sub>k</sub> = 2</h3>
+  <p class="small">Query token (whose weights and output are shown):</p>
+  <div class="pg-tokens" role="group" aria-label="Choose query token">
+    <button type="button" class="pg-token" id="pg-tok-0" aria-pressed="false">Token 1</button>
+    <button type="button" class="pg-token" id="pg-tok-1" aria-pressed="true">Token 2</button>
+    <button type="button" class="pg-token" id="pg-tok-2" aria-pressed="false">Token 3</button>
+  </div>
+  <p class="small" id="pg-scores-label">Scaled scores for token 2 (QK<sup>T</sup>/√2):</p>
+  <div class="pg-out" id="pg-scores">[2.828427, 0.000000, 1.414214]</div>
+  <div class="pg-bar-row"><span>→ token 1</span><div class="pg-track"><div class="pg-fill" id="pg-fill-0"></div></div><span id="pg-w-0">76.79%</span></div>
+  <div class="pg-bar-row"><span>→ token 2</span><div class="pg-track"><div class="pg-fill" id="pg-fill-1"></div></div><span id="pg-w-1">4.54%</span></div>
+  <div class="pg-bar-row"><span>→ token 3</span><div class="pg-track"><div class="pg-fill" id="pg-fill-2"></div></div><span id="pg-w-2">18.67%</span></div>
+  <p class="small" id="pg-out-label">Output vector for token 2 (weights × V):</p>
+  <div class="pg-out" id="pg-output">[0.954612, 0.232082]</div>
+  <p class="small" id="pg-all-label">All outputs:</p>
+  <div class="pg-out" id="pg-all">out1 [0.859971, 0.424025] · out2 [0.954612, 0.232082] · out3 [0.424025, 0.859971]</div>
+  <div class="pg-grid">
+    <div class="pg-mat"><h4>Q — queries</h4>
+      <div class="pg-row"><span>q1</span><input type="number" step="0.5" id="q00" value="1" aria-label="Q row 1 column 1"><input type="number" step="0.5" id="q01" value="0" aria-label="Q row 1 column 2"></div>
+      <div class="pg-row"><span>q2</span><input type="number" step="0.5" id="q10" value="2" aria-label="Q row 2 column 1"><input type="number" step="0.5" id="q11" value="0" aria-label="Q row 2 column 2"></div>
+      <div class="pg-row"><span>q3</span><input type="number" step="0.5" id="q20" value="0" aria-label="Q row 3 column 1"><input type="number" step="0.5" id="q21" value="1" aria-label="Q row 3 column 2"></div>
+    </div>
+    <div class="pg-mat"><h4>K — keys</h4>
+      <div class="pg-row"><span>k1</span><input type="number" step="0.5" id="k00" value="2" aria-label="K row 1 column 1"><input type="number" step="0.5" id="k01" value="0" aria-label="K row 1 column 2"></div>
+      <div class="pg-row"><span>k2</span><input type="number" step="0.5" id="k10" value="0" aria-label="K row 2 column 1"><input type="number" step="0.5" id="k11" value="2" aria-label="K row 2 column 2"></div>
+      <div class="pg-row"><span>k3</span><input type="number" step="0.5" id="k20" value="1" aria-label="K row 3 column 1"><input type="number" step="0.5" id="k21" value="1" aria-label="K row 3 column 2"></div>
+    </div>
+    <div class="pg-mat"><h4>V — values</h4>
+      <div class="pg-row"><span>v1</span><input type="number" step="0.5" id="v00" value="1" aria-label="V row 1 column 1"><input type="number" step="0.5" id="v01" value="0" aria-label="V row 1 column 2"></div>
+      <div class="pg-row"><span>v2</span><input type="number" step="0.5" id="v10" value="0" aria-label="V row 2 column 1"><input type="number" step="0.5" id="v11" value="1" aria-label="V row 2 column 2"></div>
+      <div class="pg-row"><span>v3</span><input type="number" step="0.5" id="v20" value="1" aria-label="V row 3 column 1"><input type="number" step="0.5" id="v21" value="1" aria-label="V row 3 column 2"></div>
+    </div>
+  </div>
+  <button type="button" class="pg-reset" id="pg-reset">Reset to worked example</button>
+</div>
+
+<h2 id="lookup"><span class="era">For the developer</span>Query, key, value — and your databases</h2>
+<p>You have spent years with a precise meaning for these three words. A query arrives; an index is probed; a key matches; a value — a row — comes back. The Transformer paper defines attention in strikingly similar vocabulary: "An attention function can be described as mapping a query and a set of key-value pairs to an output… The output is computed as a weighted sum of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key."<sup><a href="#r8">8</a></sup> The standard textbook treatment makes the bridge explicit: a database stores records verbatim and decides what to retrieve when a query arrives, but exact lookup is discontinuous — query 5 returns the value for key 5, query 4 matches nothing — so attention replaces hard lookup with a <strong>soft lookup</strong> that scores every key, converts scores to convex weights via softmax, and returns a weighted sum of values, interpolating between exact lookup (one-hot weights) and average pooling (uniform weights).<sup><a href="#r23">23</a></sup> The working mnemonic: the query is what this token is looking for; the key is what each token advertises for matching; the value is the content each token contributes if matched. Separate learned projections (W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>) make the three roles distinct and allow asymmetric attention — token A can seek what token B advertises without B seeking A back.<sup><a href="#r8">8</a></sup></p>
+<p>Now the differences, because they are load-bearing:</p>
+<ul>
+  <li><strong>Soft weights vs exact match.</strong> A database returns one row. Attention returns a blend of <em>all</em> values; exact one-hot retrieval exists only as the saturated limit you saw in the softmax demo.</li>
+  <li><strong>Learned projections vs stored keys.</strong> Queries, keys and values are recomputed every layer from the sequence's own representations by learned matrices. Nothing is stored ahead of the query in the database sense, and a "key" is not an identifier — two tokens can have near-identical keys, and a key means whatever training found useful for reducing loss.</li>
+  <li><strong>All-to-all vs index probe.</strong> Attention scores every key against every query — dense n×n scoring at O(n²·d) compute. No index structure is built or consulted. That is precisely the quadratic cost in Table 1.</li>
+</ul>
+<p>The honest bridge, for someone with your database years, is one sentence: <em>attention is what a lookup becomes when you need it differentiable</em> — replace "find the matching row" with "score every row, normalise the scores into weights, return the weighted blend," so gradients can flow through the choice. That is an analogy with a precise mechanism behind it. It is not a claim that attention implements indexing.</p>
+<div class="callout honest">
+  <p class="label">Honest figure</p>
+  <p>No primary source read for this chapter attributes the query/key/value naming deliberately to retrieval systems or databases, and none claims a formal equivalence between attention and database indexing. The paper uses the terms without citation to databases; the soft-lookup reading is the standard <em>later</em> explanation. So: the resemblance is structural and genuinely useful for understanding the mechanism — but "Vaswani et al. named them after database lookups" is not a verified fact and this page does not print it as one.<sup><a href="#r8">8</a></sup><sup><a href="#r23">23</a></sup></p>
+</div>
+<div class="callout correction">
+  <p class="label">Correction</p>
+  <p>"The Transformer invented attention" is false twice over. Attention for translation is Bahdanau et al., September 2014 (above). And <em>self</em>-attention within a single sequence also predates June 2017: Cheng, Dong &amp; Lapata (2016) used intra-attention inside an LSTM for machine reading, and Lin et al. (9 March 2017) put a structured self-attentive mechanism over a bidirectional LSTM for sentence embedding.<sup><a href="#r12">12</a></sup><sup><a href="#r13">13</a></sup> The Transformer paper itself cites prior self-attention uses and claims only: "the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using RNNs or convolution."<sup><a href="#r8">8</a></sup> First <em>entirely</em> — that word is the claim, and it is enough.</p>
+</div>
+
+<h2 id="fork"><span class="era">2018 · Peters et al.; Radford et al.; Devlin et al.</span>2018: the fork into BERT and GPT</h2>
+<p>Within eighteen months, the Transformer split into the two lineages that still organise the field. In order:</p>
+<h3>ELMo — context arrives, wearing LSTM clothes (February 2018)</h3>
+<p>ELMo (Peters et al., arXiv 15 February 2018; NAACL proceedings June 2018) trained a deep <strong>bidirectional language model</strong> — forward and backward LSTMs — and computed each token's representation as a task-specific learned combination of <em>all</em> the biLM's internal layers.<sup><a href="#r14">14</a></sup><sup><a href="#r15">15</a></sup> (The common "NAACL February 2018" dating conflates the two: February is the arXiv posting, June the conference.) ELMo broke word2vec's one-vector-per-word limit — the same word gets different vectors in different sentences, computed by reading the sentence in both directions — but as frozen, feature-based vectors bolted onto existing task models, and built from LSTMs rather than attention. It improved the state of the art on six NLP problems and proved the demand for contextual representations.<sup><a href="#r14">14</a></sup></p>
+<h3>GPT-1 — the causal decoder (June 2018)</h3>
+<p>GPT-1 (Radford et al., OpenAI, June 2018) is a <strong>12-layer decoder-only Transformer</strong> with masked self-attention: 768-dimensional states, 12 attention heads, 512-token context, and — note the switch from the 2017 paper — <em>learned</em> position embeddings.<sup><a href="#r16">16</a></sup> Pre-training is plain left-to-right language modelling: maximise the log-probability of each token given the previous ones, on BooksCorpus — "over 7,000 unique unpublished books," chosen for long stretches of contiguous text — reaching token-level perplexity 18.4.<sup><a href="#r16">16</a></sup> The recipe: unsupervised generative pre-training, then supervised fine-tuning per task. It set the state of the art on 9 of 12 tasks studied, with a GLUE score of <strong>72.8</strong> against a previous best of 68.9.<sup><a href="#r16">16</a></sup><sup><a href="#r17">17</a></sup> Its size is commonly quoted as ~117M parameters; the BERT paper describes its own 110M base as "the same model size as OpenAI GPT," so carry GPT-1 as roughly <strong>110–117M</strong> depending on counting.<sup><a href="#r17">17</a></sup><sup><a href="#r18">18</a></sup></p>
+<h3>BERT — the bidirectional encoder (October 2018)</h3>
+<p>BERT (Devlin et al., arXiv October 2018) is a multi-layer bidirectional Transformer <strong>encoder</strong>: BASE has 12 layers, 768 hidden units, 12 heads, 110M parameters; LARGE has 24 layers, 1024 hidden, 16 heads, 340M parameters.<sup><a href="#r18">18</a></sup> An encoder cannot train by next-token prediction — bidirectional conditioning would let each word see itself — so BERT trains by <strong>masked language modelling</strong>: 15% of tokens are chosen at random for prediction; of those, 80% are replaced with [MASK], 10% with a random token, 10% left unchanged, and the model predicts the original token from context on both sides. (Derived: 12% of all tokens become [MASK], 1.5% random, 1.5% unchanged targets — and only the 15% chosen positions contribute loss.) A second objective, <strong>next-sentence prediction</strong>, asks whether sentence B truly follows sentence A (50% IsNext, 50% random) — a task the final model solved at 97–98% accuracy, i.e. nearly trivially.<sup><a href="#r18">18</a></sup> RoBERTa (2019) later found "BERT was significantly undertrained," removed the next-sentence objective entirely, and trained longer on more data.<sup><a href="#r19">19</a></sup><sup><a href="#r20">20</a></sup></p>
+<p>On the official GLUE leaderboard, BERT_LARGE scored <strong>80.5</strong> against GPT's 72.8 — a 7.7-point absolute improvement.<sup><a href="#r18">18</a></sup></p>
+<div class="callout honest">
+  <p class="label">Honest figure</p>
+  <p>BERT's paper carries two GLUE scorings; do not mix them. Official leaderboard: BERT_LARGE 80.5 vs GPT 72.8. The paper's Table 1 average (which excludes the WNLI set): BERT_LARGE 82.1, BERT_BASE 79.6, GPT 75.1. Printing "82.1 vs 72.8" would compare two different scorings. This page uses the official pair, 80.5 vs 72.8.<sup><a href="#r18">18</a></sup></p>
+</div>
+<h3>Encoder vs decoder — and what "won" means</h3>
+<p>The distinction, in BERT's own terms: BERT "uses bidirectional self-attention, while the GPT Transformer uses constrained self-attention where every token can only attend to context to its left" — the bidirectional version is the "Transformer encoder," the left-context-only version the "Transformer decoder" since it can generate text.<sup><a href="#r18">18</a></sup> Chronology matters: <strong>GPT-1 (June 2018) precedes BERT (October 2018)</strong>, and neither is a chatbot — both are pre-train-then-fine-tune research systems, fine-tuned separately per task. ChatGPT is November 2022, four years later (Chapter 5).</p>
+<p>You will often hear that "decoder-only won." That is a retrospective outcome, not a 2018 result, and it needs scoping. The structural reasons later accounts give: a causal decoder produces a training signal at <em>every</em> position in one forward pass (where masked modelling supervises only 15% of positions); generation is native to the causal mask, where an encoder needs a task head per task; and one stack with no cross-attention wiring simplifies scaling and serving.<sup><a href="#r21">21</a></sup><sup><a href="#r22">22</a></sup> The counterweight: in 2019 the encoder was winning the understanding benchmarks — BERT was the event — and encoder-only and encoder–decoder models remain in wide use for embeddings, classification, retrieval and translation.<sup><a href="#r21">21</a></sup> The accurate claim is scoped: <strong>for open-ended text generation and chat-style language models, the decoder-only line is the one that scaled.</strong> Chapter 5 follows that line to GPT-3 and beyond.</p>
+
+<h2 id="decoding"><span class="era">2019 · Holtzman et al.</span>Decoding: from a distribution to text</h2>
+<p>Everything so far produces, at each position, a vector. A final projection turns it into a <strong>logit</strong> — a score — for every vocabulary token, and a softmax turns the logits into a probability distribution over what comes next. The model stops there. Turning that distribution into text is a separate choice, made by a <strong>decoding</strong> rule; different rules produce visibly different behaviour from the same model. Five are worth knowing.</p>
+<ul>
+  <li><strong>Greedy decoding</strong> always takes the highest-probability token (argmax). Deterministic and cheap; its failure mode is loops — once a phrase starts repeating, greedy keeps choosing it, because the repeated continuation is exactly what the model rates most likely.</li>
+  <li><strong>Temperature scaling</strong> divides the logits by a temperature T before the softmax. T &lt; 1 sharpens the distribution toward the argmax; T &gt; 1 flattens it toward uniform. Temperature changes the distribution itself; the rules below then choose from it.</li>
+  <li><strong>Top-k sampling</strong> keeps only the k highest-probability tokens, renormalises, and samples. Fixed k regardless of confidence: wasteful when the model is sure, permissive when it is not.</li>
+  <li><strong>Top-p (nucleus) sampling</strong> keeps the smallest set of tokens whose cumulative probability reaches p, renormalises, and samples — the candidate set grows when the model is uncertain and shrinks when it is confident.</li>
+  <li><strong>Beam search</strong> keeps the b highest-probability partial sequences alive and extends each by one token per step, maximising total sequence probability. It is the maximiser of the family, and its home turf is directed generation — translation and summarisation, where one output is correct. The seq2seq ensemble earlier in this chapter decoded with beam width 12.<sup><a href="#r2">2</a></sup></li>
+</ul>
+<p>Here is the arithmetic on one distribution. Four candidate tokens with logits [2.0, 1.0, 0.5, 0.1]:</p>
+<div class="scroll">
+<table>
+  <tr><th>Token</th><th>Logit</th><th>T = 0.5</th><th>T = 1.0</th><th>T = 2.0</th></tr>
+  <tr><td>A</td><td>2.0</td><td>0.828162</td><td>0.574522</td><td>0.405575</td></tr>
+  <tr><td>B</td><td>1.0</td><td>0.112080</td><td>0.211355</td><td>0.245993</td></tr>
+  <tr><td>C</td><td>0.5</td><td>0.041232</td><td>0.128193</td><td>0.191580</td></tr>
+  <tr><td>D</td><td>0.1</td><td>0.018527</td><td>0.085930</td><td>0.156852</td></tr>
+</table>
+</div>
+<p>At T = 1 the softmax gives A 57.45%, B 21.14%, C 12.82%, D 8.59%. Greedy always emits A. Top-k with k = 2 keeps {A, B} and renormalises to [0.731059, 0.268941]. Top-p with p = 0.9 accumulates 0.574522, then 0.785876, then 0.914070 — crossing 0.9 at C — so the nucleus is {A, B, C}, renormalised to [0.628532, 0.231224, 0.140244], and D is excluded however the sample falls. Temperature reshapes before any of that: at T = 0.5, A takes 82.82% and sampling is nearly greedy; at T = 2.0 the distribution flattens to [0.405575, 0.245993, 0.191580, 0.156852] and D, the least likely token, is chosen about one time in six. Try it:</p>
+<div class="playground" id="decoding-pg">
+  <h3>Interactive: temperature over a fixed distribution</h3>
+  <p class="small">Logits fixed at [2.0, 1.0, 0.5, 0.1] for tokens A–D. Drag the temperature; bars show softmax(logits/T). Tokens inside the top-p = 0.9 nucleus are marked. At T = 1.0 the probabilities must read 57.45%, 21.14%, 12.82%, 8.59%.</p>
+  <div class="pg-row"><span><label for="dec-temp">Temperature</label></span><input type="range" id="dec-temp" min="0.1" max="3" step="0.1" value="1" style="flex:1"><span id="dec-temp-val">1.0</span></div>
+  <div class="pg-bar-row"><span>A</span><div class="pg-track"><div class="pg-fill" id="dec-fill-0"></div></div><span id="dec-p-0">57.45%</span></div>
+  <div class="pg-bar-row"><span>B</span><div class="pg-track"><div class="pg-fill" id="dec-fill-1"></div></div><span id="dec-p-1">21.14%</span></div>
+  <div class="pg-bar-row"><span>C</span><div class="pg-track"><div class="pg-fill" id="dec-fill-2"></div></div><span id="dec-p-2">12.82%</span></div>
+  <div class="pg-bar-row"><span>D</span><div class="pg-track"><div class="pg-fill" id="dec-fill-3"></div></div><span id="dec-p-3">8.59%</span></div>
+  <div class="pg-out" id="dec-nucleus">Top-p 0.9 nucleus: A, B, C (cumulative 91.41%)</div>
+</div>
+<p>Why not always maximise? Holtzman et al. (2019), "The Curious Case of Neural Text Degeneration," showed the maximisers fail specifically at open-ended generation: beam search output is "bland, incoherent, or gets stuck in repetitive loops," because a language model's highest-probability continuations are generic, self-reinforcing text — while raw sampling fails the other way, drifting into incoherence through the distribution's unreliable tail. Their conclusion, scoped to open-ended generation with GPT-2 Large over 5,000 passages: "maximization is an inappropriate decoding objective for open-ended text generation"; truncating the tail (nucleus sampling) came closest to human writing on their measures.<sup><a href="#r39">39</a></sup> Directed tasks invert the verdict: for translation, where this chapter's BLEU scores were earned, beam search's maximisation is exactly right — there is a correct answer to maximise toward.</p>
+<p>Decoding choices also decide what later chapters' numbers mean. A benchmark score reported as pass@1 (one sampled attempt, greedy or near-greedy) and one reported as cons@64 (majority vote over 64 samples) are measurements of different decoding protocols applied to the same distribution — Chapter 6's reasoning results turn on exactly this distinction. When a result says "the model can solve X," the decoding rule is part of the claim.</p>
+
+<h2 id="implement"><span class="era">For the developer</span>Implement it yourself</h2>
+<p>Scaled dot-product attention is about fifteen lines. This runs the chapter's worked example and prints the weights and outputs you computed by hand:</p>
+<pre class="code"><code>import math
+
+Q = [[1, 0], [2, 0], [0, 1]]
+K = [[2, 0], [0, 2], [1, 1]]
+V = [[1, 0], [0, 1], [1, 1]]
+d_k = 2
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+def softmax(xs):
+    m = max(xs)  # shift-invariance: subtract max for stability
+    exps = [math.exp(x - m) for x in xs]
+    total = sum(exps)
+    return [e / total for e in exps]
+
+for i, q in enumerate(Q):
+    scores = [dot(q, k) / math.sqrt(d_k) for k in K]
+    weights = softmax(scores)
+    out = [sum(weights[j] * V[j][d] for j in range(len(V)))
+           for d in range(len(V[0]))]
+    print(f"token {i+1}: weights "
+          + ", ".join(f"{w:.6f}" for w in weights)
+          + f"  -&gt;  [{out[0]:.6f}, {out[1]:.6f}]")
+
+# token 1: weights 0.575975, 0.140029, 0.283995  -&gt;  [0.859971, 0.424025]
+# token 2: weights 0.767918, 0.045388, 0.186694  -&gt;  [0.954612, 0.232082]
+# token 3: weights 0.140029, 0.575975, 0.283995  -&gt;  [0.424025, 0.859971]</code></pre>
+<p>Two exercises, in the spirit of predicting before running:</p>
+<ol>
+  <li><strong>Add a fourth token.</strong> Give it q<sub>4</sub> = [1, 1], k<sub>4</sub> = [0, 0], v<sub>4</sub> = [2, 0]. Before running anything, predict: which existing token's output changes most, and roughly how much weight does token 4 collect from token 2? (Hint: k<sub>4</sub> = [0, 0] scores 0 against every query — but softmax still gives it exp(0) = 1 in every denominator.) Then extend the code and check. Notice that adding a token changes <em>every</em> output, because every row's denominator grows — attention is all-to-all, and there is no such thing as a purely local edit.</li>
+  <li><strong>Remove the √d<sub>k</sub> scaling.</strong> Change the score line to skip the division, and rerun. Row 2's weights should sharpen from [0.767918, 0.045388, 0.186694] to [0.866813, 0.015876, 0.117310]. Then scale the whole Q matrix by 8 (simulating d<sub>k</sub> = 64 score spread) with and without the division, and watch the unscaled weights collapse toward one-hot while the scaled ones stay graded — the saturation demo's gradient factor, 0.2227 falling to 4.54×10<sup>−5</sup>, is what your training loop would feel.</li>
+</ol>
+<p>What you have built is one attention head over three tokens with hand-set projections. A real Transformer layer learns the projections (W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>, W<sup>O</sup>), runs 8–16 heads in parallel, adds positional encodings, residual connections, layer normalisation and a feed-forward block, and stacks 6–96+ such layers. Every one of those additions is engineering around the fifteen lines above — the mechanism itself does not get more complicated than what you just ran.</p>
+
+<div class="next-chapter"><p style="margin:0"><strong>Next:</strong> Chapter 5 takes the decoder-only line from GPT-1 to GPT-3 — scaling laws, few-shot learning, and the RLHF turn that produced ChatGPT in November 2022. The Toolbox companion carries runnable versions of this chapter's attention code alongside the software from the earlier chapters.</p></div>
+
+<h2 id="references">References</h2>
+<div class="refs-note">
+<p>Links appear only where a verbatim URL was verified against the source during research. Print sources are books, papers and theses cited from the research record, not unverified claims — they are marked <span class="ptag">print</span> and carry no link. Disputed or version-dependent figures (such as the EN–FR 41.0/41.2/41.8 drift and GPT-1's 110–117M parameter count) carry their ranges and attributions at the figure itself, in the text above. The worked examples (attention by hand, positional encoding at d<sub>model</sub> = 4, the softmax saturation demo) use chosen, illustrative inputs with arithmetic recomputed from the formulas shown; the interactive playground recomputes the same arithmetic live.</p>
+</div>
+<h3>Web sources</h3>
+<ol class="refs">
+  <li id="r1">word2vec embeddings bridge — CBOW/skip-gram, analogy arithmetic, 65.6% benchmark: <a href="https://arxiv.org/html/1310.4546v1">https://arxiv.org/html/1310.4546v1</a></li>
+  <li id="r2">Sutskever, Vinyals &amp; Le, seq2seq — 4 layers, 384M parameters, 34.81 ensemble, reversal trick, length counter-claim: <a href="https://arxiv.org/pdf/1409.3215">https://arxiv.org/pdf/1409.3215</a></li>
+  <li id="r3">Cho et al., RNN Encoder–Decoder and the gated unit later called GRU: <a href="https://www.alphaxiv.org/abs/1406.1078v1">https://www.alphaxiv.org/abs/1406.1078v1</a></li>
+  <li id="r4">Cho et al. 2014 as SMT feature — BLEU 33.30 → 33.87 → 34.64: <a href="https://www.chriswirz.com/reviews/rnn-encoder-decoder-statistical-machine-translation/index.html">https://www.chriswirz.com/reviews/rnn-encoder-decoder-statistical-machine-translation/index.html</a></li>
+  <li id="r5">Cho, van Merriënboer, Bahdanau &amp; Bengio — "degrades rapidly" length critique: <a href="https://arxiv.org/pdf/1409.1259">https://arxiv.org/pdf/1409.1259</a></li>
+  <li id="r6">Bahdanau, Cho &amp; Bengio — attention mechanism and bottleneck conjecture: <a href="http://arxiv.org/abs/1409.0473?context=stat">http://arxiv.org/abs/1409.0473?context=stat</a></li>
+  <li id="r7">Bahdanau Table 1 values, Moses monolingual corpus, length analysis: <a href="https://computervisiononline.com/explains/bahdanau-attention-paper/">https://computervisiononline.com/explains/bahdanau-attention-paper/</a></li>
+  <li id="r8">Vaswani et al., "Attention Is All You Need" (arXiv v4, primary source) — architecture, Table 1, results, √d<sub>k</sub> rationale, positional encoding: <a href="https://arxiv.org/html/1706.03762v4">https://arxiv.org/html/1706.03762v4</a></li>
+  <li id="r9">Transformer arXiv v2 — EN–FR 41.2 abstract (version drift): <a href="https://arxiv.org/html/1706.03762v2">https://arxiv.org/html/1706.03762v2</a></li>
+  <li id="r10">Transformer arXiv v5 record — EN–FR 41.8 abstract (version drift): <a href="https://arxiv.org/abs/1706.03762v5">https://arxiv.org/abs/1706.03762v5</a></li>
+  <li id="r11">Transformer explainer — version-drift documentation: <a href="https://computervisiononline.com/explains/attention-is-all-you-need-paper/">https://computervisiononline.com/explains/attention-is-all-you-need-paper/</a></li>
+  <li id="r12">Lin et al., structured self-attentive sentence embedding (9 March 2017): <a href="https://arxiv.org/pdf/1703.03130">https://arxiv.org/pdf/1703.03130</a></li>
+  <li id="r13">Self-attention history — Cheng et al. 2016 intra-attention; Lin et al. 2017: <a href="https://vivarium.sh/wiki/wiki/Self-attention.html">https://vivarium.sh/wiki/wiki/Self-attention.html</a></li>
+  <li id="r14">Peters et al., ELMo — biLM, feature-based representations (NAACL June 2018): <a href="https://aclanthology.org/N18-1202.pdf">https://aclanthology.org/N18-1202.pdf</a></li>
+  <li id="r15">2018 pretraining history — ELMo arXiv 15 Feb 2018; GPT-1 June 2018 dates: <a href="https://bowonkwon.github.io/AI-History-in-Papers/en/chapters/E6.html">https://bowonkwon.github.io/AI-History-in-Papers/en/chapters/E6.html</a></li>
+  <li id="r16">Radford et al., GPT-1 — decoder-only architecture, BooksCorpus, perplexity 18.4: <a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf?jid=4802651101">https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf?jid=4802651101</a></li>
+  <li id="r17">GPT-1 summary — June 2018, ~117M parameters, GLUE 72.8: <a href="http://aiwiki.ai/wiki/gpt-1">http://aiwiki.ai/wiki/gpt-1</a></li>
+  <li id="r18">Devlin et al., BERT — sizes, MLM 80/10/10, NSP 97–98%, both GLUE scorings: <a href="https://ar5iv.labs.arxiv.org/html/1810.04805v2">https://ar5iv.labs.arxiv.org/html/1810.04805v2</a></li>
+  <li id="r19">Liu et al., RoBERTa — NSP removal, "BERT was significantly undertrained": <a href="https://arxiv.org/pdf/1907.11692.pdf?spm=a2c6h.13046898.publish-article.31.12366ffaqGiuyx&amp;file=1907.11692.pdf">https://arxiv.org/pdf/1907.11692.pdf?spm=a2c6h.13046898.publish-article.31.12366ffaqGiuyx&amp;file=1907.11692.pdf</a></li>
+  <li id="r20">RoBERTa reference summary — NSP ablation detail: <a href="https://www.computationallinguistics.com/RoBERTa">https://www.computationallinguistics.com/RoBERTa</a></li>
+  <li id="r21">Encoder vs decoder retrospective — decoder-only convergence and encoder counterweight: <a href="https://www.llms.blog/posts/what-is-an-encoder-vs-a-decoder-the-two-transformer-designs-and-why-one-won">https://www.llms.blog/posts/what-is-an-encoder-vs-a-decoder-the-two-transformer-designs-and-why-one-won</a></li>
+  <li id="r22">Decoder-only structural account — dense per-position training signal: <a href="https://ai-math-theory.vercel.app/session/ch8-modern-llm-architectures/8.1-decoder-only">https://ai-math-theory.vercel.app/session/ch8-modern-llm-architectures/8.1-decoder-only</a></li>
+  <li id="r23"><em>Dive into Deep Learning</em>, §10.1 — attention as differentiable key–value (soft) lookup: <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-pooling.html">https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-pooling.html</a></li>
+  <li id="r24">"Attention Is All You Need" overview — 12 June 2017 submission, citation count context: <a href="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">https://en.wikipedia.org/wiki/Attention_Is_All_You_Need</a></li>
+  <li id="r25">Sennrich, Haddow &amp; Birch, subword units and BPE for NMT — open-vocabulary translation, +1.1/+1.3 BLEU on WMT15: <a href="https://ar5iv.labs.arxiv.org/html/1508.07909v5">https://ar5iv.labs.arxiv.org/html/1508.07909v5</a></li>
+  <li id="r26">Hugging Face, tokenization algorithms — GPT-2's 50,257 = 256 bytes + 50,000 merges + 1 special; BPE/WordPiece/Unigram criteria: <a href="https://huggingface.co/docs/transformers/v5.12.0/en/tokenizer_summary">https://huggingface.co/docs/transformers/v5.12.0/en/tokenizer_summary</a></li>
+  <li id="r27">tiktoken encodings — cl100k_base (GPT-4, GPT-3.5 Turbo) 100,256 regular ranks; token splits on this page measured directly with tiktoken, 2026-12-03: <a href="https://docs.rs/tiktoken/3.8.2/tiktoken/encoding/index.html">https://docs.rs/tiktoken/3.8.2/tiktoken/encoding/index.html</a></li>
+  <li id="r28">Llama 3 paper — 128K vocabulary (100K tiktoken + 28K non-English), 3.17 → 3.94 characters per token: <a href="https://arxiv.org/html/2407.21783v2">https://arxiv.org/html/2407.21783v2</a></li>
+  <li id="r29">Llama 3 tokenizer detail — 128,256 = 128,000 regular + 256 reserved special IDs: <a href="https://www.ginsberg.si/blog/transformers/part-7">https://www.ginsberg.si/blog/transformers/part-7</a></li>
+  <li id="r30">Petrov et al., tokenizer unfairness between languages (NeurIPS 2023) — Italian 1.6×, Bulgarian 2.6×, Arabic 3×, Shan up to 15× vs English on FLORES-200: <a href="https://proceedings.neurips.cc/paper_files/paper/2023/file/74bb24dca8334adce292883b4b651eda-Paper-Conference.pdf">https://proceedings.neurips.cc/paper_files/paper/2023/file/74bb24dca8334adce292883b4b651eda-Paper-Conference.pdf</a></li>
+  <li id="r31">OpenAI tokenizer — rule of thumb: 1 token ≈ 4 characters ≈ ¾ word for common English text (100 tokens ≈ 75 words): <a href="https://platform.openai.com/tokenizer">https://platform.openai.com/tokenizer</a></li>
+  <li id="r32">OpenAI pricing — API prices quoted per 1M tokens: <a href="https://platform.openai.com/pricing">https://platform.openai.com/pricing</a></li>
+  <li id="r33">Kudo &amp; Richardson, SentencePiece — BPE and unigram on raw text, no pre-tokenization: <a href="https://aclanthology.org/D18-2012.pdf">https://aclanthology.org/D18-2012.pdf</a></li>
+  <li id="r34">He et al., deep residual learning — F(x)+x identity shortcuts, 152-layer ImageNet nets, ILSVRC 2015: <a href="https://ar5iv.labs.arxiv.org/html/1512.03385">https://ar5iv.labs.arxiv.org/html/1512.03385</a></li>
+  <li id="r35">Ba, Kiros &amp; Hinton, layer normalization — statistics across features of a single case, same computation at train and test time: <a href="https://arxiv.org/pdf/1607.06450">https://arxiv.org/pdf/1607.06450</a></li>
+  <li id="r36">Xiong et al., layer normalization placement — Post-LN gradients and warm-up; Pre-LN trains without warm-up in their experiments: <a href="https://arxiv.org/abs/2002.04745?context=cs.LG">https://arxiv.org/abs/2002.04745?context=cs.LG</a></li>
+  <li id="r37">Geva et al., feed-forward layers as key-value memories — two-thirds of parameters; keys as patterns, values as output distributions: <a href="https://aclanthology.org/2021.emnlp-main.446/">https://aclanthology.org/2021.emnlp-main.446/</a></li>
+  <li id="r38">Kingma &amp; Ba, Adam — moment estimates, bias correction, defaults α=0.001, β<sub>1</sub>=0.9, β<sub>2</sub>=0.999, ε=1e-8: <a href="https://arxiv.org/abs/1412.6980v6">https://arxiv.org/abs/1412.6980v6</a></li>
+  <li id="r39">Holtzman et al., the curious case of neural text degeneration — beam-search degeneration in open-ended generation; nucleus sampling: <a href="https://arxiv.org/html/1904.09751v2">https://arxiv.org/html/1904.09751v2</a></li>
+</ol>
+<h3>Print sources</h3>
+<ul class="printrefs">
+  <li>Vaswani, A. et al., "Attention Is All You Need," <em>Advances in Neural Information Processing Systems 30</em> (NeurIPS 2017), proceedings version — EN–FR 41.0 as printed here. <span class="ptag">print</span></li>
+  <li>Devlin, J. et al., "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding," <em>NAACL-HLT 2019</em>, pp. 4171–4186. <span class="ptag">print</span></li>
+  <li>Peters, M. E. et al., "Deep Contextualized Word Representations," <em>NAACL-HLT 2018</em>, pp. 2227–2237. <span class="ptag">print</span></li>
+</ul>
+<footer><p>How AI Broke Through · Chapter 4: 2017 — Attention Is All You Need. Cross-references to other chapters are plain-text pointers; this page is self-contained and links only to the verified sources above.</p></footer>
+</div>
+<script>
+(function () {
+  var DEFAULTS = {
+    Q: [[1, 0], [2, 0], [0, 1]],
+    K: [[2, 0], [0, 2], [1, 1]],
+    V: [[1, 0], [0, 1], [1, 1]]
+  };
+  var selected = 1;
+  var ids = { Q: 'q', K: 'k', V: 'v' };
+
+  function readMatrix(name) {
+    var m = [];
+    for (var i = 0; i < 3; i++) {
+      var row = [];
+      for (var j = 0; j < 2; j++) {
+        var el = document.getElementById(ids[name] + i + j);
+        var val = el ? parseFloat(el.value) : 0;
+        if (!isFinite(val)) val = 0;
+        row.push(val);
+      }
+      m.push(row);
+    }
+    return m;
+  }
+
+  function fmt(x) { return x.toFixed(6); }
+  function pct(x) { return (x * 100).toFixed(2) + '%'; }
+
+  function compute() {
+    var Q = readMatrix('Q'), K = readMatrix('K'), V = readMatrix('V');
+    var scale = Math.sqrt(2);
+    var allScores = [], allWeights = [], allOutputs = [];
+    for (var i = 0; i < 3; i++) {
+      var scores = [];
+      for (var j = 0; j < 3; j++) {
+        scores.push((Q[i][0] * K[j][0] + Q[i][1] * K[j][1]) / scale);
+      }
+      var mx = Math.max(scores[0], scores[1], scores[2]);
+      var exps = scores.map(function (s) { return Math.exp(s - mx); });
+      var total = exps[0] + exps[1] + exps[2];
+      var weights = exps.map(function (e) { return e / total; });
+      var out = [0, 0];
+      for (var k = 0; k < 3; k++) {
+        out[0] += weights[k] * V[k][0];
+        out[1] += weights[k] * V[k][1];
+      }
+      allScores.push(scores); allWeights.push(weights); allOutputs.push(out);
+    }
+    return { scores: allScores, weights: allWeights, outputs: allOutputs };
+  }
+
+  function render() {
+    var r = compute();
+    var i = selected;
+    for (var t = 0; t < 3; t++) {
+      document.getElementById('pg-tok-' + t).setAttribute('aria-pressed', t === i ? 'true' : 'false');
+    }
+    document.getElementById('pg-scores-label').textContent = 'Scaled scores for token ' + (i + 1) + ' (QK\u1d40/\u221a2):';
+    document.getElementById('pg-scores').textContent = '[' + r.scores[i].map(fmt).join(', ') + ']';
+    for (var j = 0; j < 3; j++) {
+      document.getElementById('pg-w-' + j).textContent = pct(r.weights[i][j]);
+      document.getElementById('pg-fill-' + j).style.width = (r.weights[i][j] * 100).toFixed(2) + '%';
+    }
+    document.getElementById('pg-out-label').textContent = 'Output vector for token ' + (i + 1) + ' (weights \u00d7 V):';
+    document.getElementById('pg-output').textContent = '[' + fmt(r.outputs[i][0]) + ', ' + fmt(r.outputs[i][1]) + ']';
+    document.getElementById('pg-all').textContent =
+      'out1 [' + fmt(r.outputs[0][0]) + ', ' + fmt(r.outputs[0][1]) + '] \u00b7 ' +
+      'out2 [' + fmt(r.outputs[1][0]) + ', ' + fmt(r.outputs[1][1]) + '] \u00b7 ' +
+      'out3 [' + fmt(r.outputs[2][0]) + ', ' + fmt(r.outputs[2][1]) + ']';
+  }
+
+  for (var t = 0; t < 3; t++) {
+    (function (idx) {
+      document.getElementById('pg-tok-' + idx).addEventListener('click', function () {
+        selected = idx;
+        render();
+      });
+    })(t);
+  }
+  ['Q', 'K', 'V'].forEach(function (name) {
+    for (var i = 0; i < 3; i++) {
+      for (var j = 0; j < 2; j++) {
+        document.getElementById(ids[name] + i + j).addEventListener('input', render);
+      }
+    }
+  });
+  document.getElementById('pg-reset').addEventListener('click', function () {
+    ['Q', 'K', 'V'].forEach(function (name) {
+      for (var i = 0; i < 3; i++) {
+        for (var j = 0; j < 2; j++) {
+          document.getElementById(ids[name] + i + j).value = String(DEFAULTS[name][i][j]);
+        }
+      }
+    });
+    selected = 1;
+    render();
+  });
+  render();
+})();
+</script>
+<script>
+/* BPE-CORE-BEGIN */
+var BPE_CORE = (function () {
+  var CORPUS = [["hug", 10], ["pug", 5], ["pun", 12], ["bun", 4], ["hugs", 5]];
+  function pairCounts(words) {
+    var counts = {};
+    words.forEach(function (entry) {
+      var toks = entry[1], freq = entry[2];
+      for (var i = 0; i < toks.length - 1; i++) {
+        var key = toks[i] + "\u0001" + toks[i + 1];
+        counts[key] = (counts[key] || 0) + freq;
+      }
+    });
+    return counts;
+  }
+  function bestPair(counts) {
+    var best = null, bestCount = -1;
+    Object.keys(counts).forEach(function (key) {
+      var c = counts[key];
+      if (c > bestCount || (c === bestCount && (best === null || key < best))) {
+        best = key; bestCount = c;
+      }
+    });
+    if (best === null) return null;
+    var parts = best.split("\u0001");
+    return { a: parts[0], b: parts[1], count: bestCount };
+  }
+  function applyMerge(words, a, b) {
+    return words.map(function (entry) {
+      var toks = entry[1], out = [], i = 0;
+      while (i < toks.length) {
+        if (i < toks.length - 1 && toks[i] === a && toks[i + 1] === b) { out.push(a + b); i += 2; }
+        else { out.push(toks[i]); i += 1; }
+      }
+      return [entry[0], out, entry[2]];
+    });
+  }
+  function computeStates() {
+    var words = CORPUS.map(function (e) { return [e[0], e[0].split(""), e[1]]; });
+    var vocab = ["b", "g", "h", "n", "p", "s", "u"];
+    var states = [{ words: words, vocab: vocab.slice(), merge: null, next: bestPair(pairCounts(words)) }];
+    var merges = [];
+    while (true) {
+      var bp = bestPair(pairCounts(words));
+      if (!bp) break;
+      merges.push(bp);
+      words = applyMerge(words, bp.a, bp.b);
+      vocab.push(bp.a + bp.b);
+      states.push({ words: words, vocab: vocab.slice(), merge: bp, next: bestPair(pairCounts(words)) });
+    }
+    return { states: states, merges: merges };
+  }
+  function encode(word, merges) {
+    var toks = word.split("");
+    merges.forEach(function (m) {
+      var out = [], i = 0;
+      while (i < toks.length) {
+        if (i < toks.length - 1 && toks[i] === m.a && toks[i + 1] === m.b) { out.push(m.a + m.b); i += 2; }
+        else { out.push(toks[i]); i += 1; }
+      }
+      toks = out;
+    });
+    return toks;
+  }
+  return { computeStates: computeStates, encode: encode, pairCounts: pairCounts, bestPair: bestPair };
+})();
+/* BPE-CORE-END */
+(function () {
+  if (typeof document === "undefined" || !document.getElementById("bpe-stepper")) return;
+  var result = BPE_CORE.computeStates();
+  var states = result.states, merges = result.merges;
+  var step = 0;
+  function render() {
+    var s = states[step];
+    var status = document.getElementById("bpe-status");
+    var corpusEl = document.getElementById("bpe-corpus");
+    var pairEl = document.getElementById("bpe-pair");
+    var vocabEl = document.getElementById("bpe-vocab");
+    if (step === 0) {
+      status.textContent = "Step 0 of " + merges.length + " — starting alphabet. No merges applied yet.";
+    } else {
+      var m = s.merge;
+      status.textContent = "Step " + step + " of " + merges.length + " — merged " + m.a + "+" + m.b + " → " + m.a + m.b + " (count " + m.count + ").";
+    }
+    corpusEl.textContent = s.words.map(function (e) { return e[0] + " ×" + e[2] + ": " + e[1].join("·"); }).join("  ·  ");
+    if (s.next) {
+      pairEl.textContent = "Next merge: " + s.next.a + "+" + s.next.b + " (count " + s.next.count + ").";
+    } else {
+      pairEl.textContent = "No pairs remain — every corpus word is a single token. Production BPE stops at a target vocabulary size long before this point.";
+    }
+    vocabEl.textContent = "Vocabulary (" + s.vocab.length + "): " + s.vocab.join(", ");
+    document.getElementById("bpe-back").disabled = step === 0;
+    document.getElementById("bpe-next").disabled = step === merges.length;
+    var enc = BPE_CORE.encode("bug", merges);
+    document.getElementById("bpe-encode").textContent = "Encoding check: the unseen word \"bug\" encodes as " + enc.join("·") + " under the final merge table.";
+  }
+  document.getElementById("bpe-next").addEventListener("click", function () { if (step < merges.length) { step++; render(); } });
+  document.getElementById("bpe-back").addEventListener("click", function () { if (step > 0) { step--; render(); } });
+  document.getElementById("bpe-reset").addEventListener("click", function () { step = 0; render(); });
+  render();
+})();
+</script>
+<script>
+/* DEC-CORE-BEGIN */
+var DEC_CORE = (function () {
+  var LOGITS = [2.0, 1.0, 0.5, 0.1];
+  var NAMES = ["A", "B", "C", "D"];
+  function softmaxT(logits, T) {
+    var scaled = logits.map(function (x) { return x / T; });
+    var mx = Math.max.apply(null, scaled);
+    var exps = scaled.map(function (x) { return Math.exp(x - mx); });
+    var total = exps.reduce(function (a, b) { return a + b; }, 0);
+    return exps.map(function (e) { return e / total; });
+  }
+  function nucleus(probs, p) {
+    var order = probs.map(function (v, i) { return i; }).sort(function (a, b) { return probs[b] - probs[a]; });
+    var keep = [], cum = 0;
+    for (var i = 0; i < order.length; i++) {
+      keep.push(order[i]); cum += probs[order[i]];
+      if (cum >= p) break;
+    }
+    return { keep: keep, cum: cum };
+  }
+  return { LOGITS: LOGITS, NAMES: NAMES, softmaxT: softmaxT, nucleus: nucleus };
+})();
+/* DEC-CORE-END */
+(function () {
+  if (typeof document === "undefined" || !document.getElementById("decoding-pg")) return;
+  var slider = document.getElementById("dec-temp");
+  function render() {
+    var T = parseFloat(slider.value);
+    if (!isFinite(T) || T <= 0) T = 1;
+    document.getElementById("dec-temp-val").textContent = T.toFixed(1);
+    var probs = DEC_CORE.softmaxT(DEC_CORE.LOGITS, T);
+    for (var i = 0; i < 4; i++) {
+      document.getElementById("dec-p-" + i).textContent = (probs[i] * 100).toFixed(2) + "%";
+      document.getElementById("dec-fill-" + i).style.width = (probs[i] * 100).toFixed(2) + "%";
+    }
+    var nuc = DEC_CORE.nucleus(probs, 0.9);
+    var names = nuc.keep.map(function (i) { return DEC_CORE.NAMES[i]; }).join(", ");
+    document.getElementById("dec-nucleus").textContent = "Top-p 0.9 nucleus: " + names + " (cumulative " + (nuc.cum * 100).toFixed(2) + "%)";
+  }
+  slider.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+
+</html>
