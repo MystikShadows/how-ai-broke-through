@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Stephane&rsquo;s Earlier Take (2014): Artificial Intelligence Technology Overview</title>
+<meta name="description" content="Companion to How AI Broke Through: Stephane&rsquo;s own 2014 overview of twelve AI technologies, written while researching AI for his Memorium project — the AI he already knew, preserved as written, before the breakthroughs this project traces.">
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --surface2:#f4efe4;
+    --ink:#1d1a15; --muted:#655d4f; --faint:#8a8172;
+    --line:#e2dac8; --line-strong:#cbbfa3;
+    --accent:#8a5410; --accent-ink:#6f420b; --accent-soft:#f3e8d2;
+    --good:#1e6b3a; --good-bg:#e6f2e9;
+    --bad:#9b2c2c; --bad-bg:#f9e8e8;
+    --warn:#7a5a00; --warn-bg:#f7eed3;
+    --code-bg:#211d18; --code-ink:#f2ead6;
+    --shadow:0 1px 3px rgba(30,25,15,.07),0 8px 28px rgba(30,25,15,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110; --surface:#1e1b18; --surface2:#26221d;
+      --ink:#ece6d8; --muted:#b3a996; --faint:#8d8474;
+      --line:#38322a; --line-strong:#524a3c;
+      --accent:#e3a44e; --accent-ink:#eec27e; --accent-soft:#2f2716;
+      --good:#6fce8d; --good-bg:#1c2f22;
+      --bad:#e88a8a; --bad-bg:#331e1e;
+      --warn:#e0c06a; --warn-bg:#2f2a16;
+      --code-bg:#0c0b09; --code-ink:#f2ead6;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  a:hover{text-decoration-thickness:2px}
+  sup a{text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700}
+  button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;cursor:pointer}
+  .wrap{max-width:800px;margin:0 auto;padding:28px 20px 72px}
+  /* header */
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  header.chapter{padding-bottom:20px;border-bottom:3px double var(--accent);margin-bottom:8px}
+  h1{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:18.5px;line-height:1.5;margin:0}
+  .chapter-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+  .chip strong{color:var(--ink)}
+  /* toc */
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0 8px;box-shadow:var(--shadow)}
+  .toc h2{border:0;margin:0 0 10px;padding:0;font-size:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{margin:0;padding-left:22px;font-size:15.5px;columns:2;column-gap:32px}
+  .toc li{margin-bottom:5px;break-inside:avoid}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:560px){.toc ol{columns:1}}
+  /* headings */
+  h2{font-size:26px;line-height:1.25;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+  h3{font-size:20.5px;margin:30px 0 8px;line-height:1.3}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 15px;padding-left:26px}
+  li{margin-bottom:6px}
+  strong{font-weight:700}
+  blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+  blockquote p{margin:0}
+  .small{font-size:14.5px;color:var(--muted)}
+  /* callouts */
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:15px 18px;margin:20px 0}
+  .callout .label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)} .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)} .callout.honest .label{color:var(--warn)}
+  .callout.good{border-left-color:var(--good)} .callout.good .label{color:var(--good)}
+  .callout.wall{border-left-color:var(--bad);background:var(--bad-bg)} .callout.wall .label{color:var(--bad)}
+  /* figures */
+  .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .figure-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .figure-card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.15}
+  .figure-card .cap{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+  /* math + code */
+  .math{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 16px;margin:15px 0;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:15px 17px;margin:15px 0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+  pre.code code{background:none;padding:0;font-size:inherit;color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.87em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  /* tables */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:15px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .scroll table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+  .scroll th,.scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .scroll th{background:var(--surface2);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll tr:last-child td{border-bottom:0}
+  /* diagrams — the SVGs carry fixed print colors, so in dark mode the plate stays paper-light */
+  figure.diagram{margin:22px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  figure.diagram svg{width:100%;height:auto;display:block}
+  figcaption{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.55}
+  @media (prefers-color-scheme: dark){
+    figure.diagram{background:#f6f1e6}
+    figure.diagram figcaption{color:#5b564d}
+  }
+  /* timeline */
+  .timeline{border-left:3px solid var(--accent);margin:20px 0 20px 6px;padding-left:22px}
+  .timeline p{margin:0 0 11px}
+  .timeline .yr{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.04em}
+  /* triad */
+  .triad{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+  .triad .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px}
+  .triad .box b{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  /* playground */
+  .play{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .play h3{margin-top:0}
+  .play .hint{font-size:15px;color:var(--muted)}
+  .ctl{margin:14px 0}
+  .ctl label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .ctl label output{font-variant-numeric:tabular-nums;color:var(--accent-ink);font-weight:700}
+  .ctl input[type="range"]{width:100%;min-height:36px;accent-color:var(--accent);cursor:pointer}
+  .play-out{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-top:14px}
+  .fan-result{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .fan-result .big{font-size:40px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+  .fan-result .cap{font-size:14.5px;color:var(--muted)}
+  .play svg{width:100%;height:auto;display:block;margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+  /* refs */
+  .refs-note{background:var(--accent-soft);border-radius:8px;padding:13px 17px;font-size:15px;margin:12px 0 18px;line-height:1.6}
+  ol.refs{font-size:14.5px;padding-left:24px}
+  ol.refs li{margin-bottom:9px;overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px;padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;white-space:nowrap}
+  .next-chapter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;margin-top:38px;box-shadow:var(--shadow)}
+  footer{margin-top:46px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+  @media(max-width:480px){
+    body{font-size:16.5px}
+    .wrap{padding:20px 15px 60px}
+    h1{font-size:29px} h2{font-size:23px}
+    .math{font-size:12px} pre.code{font-size:12px}
+    figure.diagram{padding:11px}
+    .play{padding:15px}
+    .fan-result .big{font-size:32px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  /* --- page-specific additions (Decision-Making Samples) --- */
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .btn{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;background:var(--surface2);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;min-height:44px}
+  .btn:hover{border-color:var(--accent)}
+  .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#1d1a15}}
+  .badge{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.05em;border-radius:4px;padding:2px 7px;white-space:nowrap}
+  .badge.pass{background:var(--good-bg);color:var(--good)}
+  .badge.fail{background:var(--bad-bg);color:var(--bad)}
+  .badge.warnb{background:var(--warn-bg);color:var(--warn)}
+  .dt-controls{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
+  .dt-controls table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+  .dt-controls th,.dt-controls td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .dt-controls th{background:var(--surface);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .dt-controls select,.dt-controls input[type="number"]{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;min-height:40px;padding:4px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)}
+  .dt-controls input[type="number"]{width:90px}
+  .dt-controls .rm{min-height:40px;padding:4px 10px}
+  .tree-list,.tree-list ul{list-style:none;padding-left:22px;margin:8px 0}
+  .tree-list{padding-left:0}
+  .tree-list li{margin:6px 0}
+  .tnode{display:inline-block;background:var(--surface2);border:1px solid var(--line-strong);border-radius:8px;padding:7px 11px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}
+  .tnode.leaf{background:var(--good-bg);border-color:var(--good)}
+  .tnode.impure{background:var(--warn-bg);border-color:var(--warn)}
+  .tnode .rows{color:var(--muted);font-size:12.5px;display:block}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;margin:8px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+  .bar-track{background:var(--surface2);border:1px solid var(--line);border-radius:6px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent);min-width:0}
+  .bar-fill.win{background:var(--good)}
+  .bar-val{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .mini{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+  .mini h4{margin:0 0 8px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .mini p:last-child{margin-bottom:0}
+  .matrix-block{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0;background:var(--surface2)}
+  .matrix-block h4{margin:0 0 4px;font-size:16px}
+  .matrix-block .mres{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.65;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+  .win-cell{background:var(--good-bg);font-weight:700}
+  .ctl label{flex-wrap:wrap}
+  .ctl label output{overflow-wrap:anywhere}
+  @media (prefers-color-scheme: dark){ .play svg{background:#f6f1e6} }
+  .exbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0}
+  .exbox h3{margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="chapter">
+  <p class="series">How AI Broke Through &middot; A learning project</p>
+  <h1>Stephane&rsquo;s Earlier Take (2014): Artificial Intelligence Technology Overview</h1>
+  <p class="subtitle">The starting point, in his own words — twelve AI technologies as he understood them in 2014, written while researching AI for his Memorium project, a decade before the breakthroughs this project traces.</p>
+  <div class="chapter-meta">
+    <span class="chip">Companion to: <strong>Chapter 1</strong></span>
+    <span class="chip">Written: <strong>2014</strong></span>
+    <span class="chip">Status: <strong>typos corrected Dec 2026</strong></span>
+  </div>
+</header>
+<nav class="toc" aria-label="Page contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#framing">Why this page exists</a></li>
+    <li><a href="#knowledge-tree">Knowledge Tree Architecture</a></li>
+    <li><a href="#learning-machines">Learning Machine Architecture</a></li>
+    <li><a href="#process-of-elimination">Process Of Elimination</a></li>
+    <li><a href="#decision-making">Decision Making System</a></li>
+    <li><a href="#expert-systems">Expert System</a></li>
+    <li><a href="#fuzzy-systems">Fuzzy Systems</a></li>
+    <li><a href="#case-based-reasoning">Case Based Reasoning Systems</a></li>
+    <li><a href="#support-vector-machines">Support Vector Machines</a></li>
+    <li><a href="#neural-networks">Neural Networks</a></li>
+    <li><a href="#bayesian-networks">Bayesian Networks</a></li>
+    <li><a href="#behavior-based">Behavior Based Artificial Intelligence</a></li>
+    <li><a href="#evolutionary-computation">Evolutionary Computation</a></li>
+    <li><a href="#conclusion">In conclusion</a></li>
+    <li><a href="#references">References &amp; provenance</a></li>
+  </ol>
+</nav>
+
+<section id="framing">
+<h2><span class="era">Before the story &middot; 2014</span>Why this page exists</h2>
+<p>This project began with a question Stephane asked on 2026-12-02: how and when did the big breakthroughs come in AI — the ones good enough to make an assistant like Mica? He had learned the basics years earlier — expert systems, behavioral programming, some fuzzy logic, decision-making software — and never followed the field through what came after. <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> reconstructs that starting point from the history. This page shows it in his own words.</p>
+<p>He wrote <strong>&ldquo;Artificial Intelligence Technology Overview&rdquo;</strong> in 2014, while researching AI technologies for his Memorium project, and published it on his Symbiotic Software Creations site under Writings. It is an overview, not a textbook: twelve technologies, each described in plain language with links to learn more, aimed at a working programmer wondering where each one might fit in a project. The twelve are the ones this project keeps coming back to — the expert systems, fuzzy systems, behavior-based AI and decision-making software of <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a>; the learning machines, neural networks, support vector machines and Bayesian networks whose thread <a href="../chapter-2-the-neural-thread/">Chapter 2</a> follows; and the knowledge trees, case-based reasoning and evolutionary computation that sit beside them. The <a href="../the-toolbox-learn-it-run-it/">Toolbox companion</a> carries the living software for most of these techniques today — including the Prolog line he points to in the Process of Elimination section.</p>
+<p>Read it as a time capsule. In 2014, neural networks were &ldquo;among the newest A.I. engines&rdquo; and pattern recognition was their headline use; there is no mention of deep learning, transformers, or language models, because the breakthroughs had not happened yet. What he got right — that learning machines would keep pushing forward, that fuzzy logic would live in appliances and error correction, that case-based reasoning is how a support desk actually works — reads, twelve years on, as a working programmer&rsquo;s judgment holding up well.</p>
+<div class="callout">
+  <p class="label">Preserved as written — typos corrected at his request</p>
+  <p>Everything below the framing is Stephane&rsquo;s article, reproduced as he wrote it: his spelling, his phrasing, his section titles, and his reference links. Nothing has been rewritten or modernized. In December 2026 he asked for the typos corrected, and ten small ones were fixed — they are listed in the <a href="#references">References &amp; provenance</a> section below, so the original wording stays on record. One structural fix was unavoidable: in the Case Based Reasoning section the source file had an unclosed <code>&lt;h4&gt;</code> tag (<code>Where you can learn more:&lt;h4&gt;</code> where the closing tag belonged), which was closed so the page renders. No other words were changed.</p>
+</div>
+<div class="callout honest">
+  <p class="label">A note on the 2014 links</p>
+  <p>His reference links are preserved exactly as written, not re-verified. Some destinations will have moved, changed hands, or gone dark in the twelve years since — a Wikipedia article may have been renamed, a university PDF may have moved, a personal site may be gone. That is part of what makes this a 2014 document rather than a current one. Where a link is dead, the <a href="../the-toolbox-learn-it-run-it/">Toolbox</a> usually carries the living equivalent.</p>
+</div>
+<p>Artificial Intelligence is still a fast growing science. Today, more and more applications of A.I. are created and there's just no telling what the future holds for it. No matter how you slice and dice it, Artificial intelligence has evolved greatly over the past 20 years or so. Today you can find highly specialized fields of A.I. that have very specific applications. This brought me to writing this article which aims at giving you the most widespread A.I. technologies with their descriptions along with some reference links for each of them so you can learn more about them and see where they might fit in your projects. Here is the list of technologies we will be covering in this article.</p>
+<ul>          
+<li>Knowledge Tree Architecture</li>
+<li>Learning Machine Architecture</li>
+<li>Process Of Elimination</li>
+<li>Decision Making Engine</li>
+<li>Expert Systems</li>
+<li>Fuzzy Systems</li>
+<li>Case Based Reasoning System</li>
+<li>Support Vector Machines</li>
+<li>Neural Networks</li>
+<li>Bayesian Networks</li>
+<li>Behavior Based Artificial Intelligence</li>
+<li>Evolutionary Computation</li>
+</ul>
+<p>As you'll see here, there's at least one good purpose for each of these A.I. systems I'll describe here. These fields can be used in anything from games to real simulations to anything in between as well as domain specific applications. So have a read, you just might find something interesting here.</p>
+
+</section>
+
+<section id="knowledge-tree">
+<h2><span class="era">2014 · Technology 1 of 12</span>Knowledge Tree Architecture</h2>
+<h3>What It Is:</h3>
+<p>Knowledge Trees are, as the name says, more of a data structure than an actual A.I. Engine per se. However, when such a structure is devised and implemented, it makes it easy, with minimal code, to interrogate the knowledge in such a way to answer questions. The general idea behind this structure is that you go up the hierarchy to determine the knowledge element's classification and go down the hierarchy to determine a knowledge element's information contents. You can say that a knowledge tree and it's functionality is more of a search algorithm than an A.I. specific engine however if the tree is organized the right way, the responses you may get might surprise you.</p>
+<p>One of the classic examples of this type of organization is of course the Life classification tree (the Taxonomy chart) where plant, insect and animal life are grouped under their species groups in order to make the information about a specific life form easy to follow down the hierarchy towards the specific details of the given life form. With this type of structure you can easily know that a dog barks, has 4 legs, by going down the tree right down to a dog's specific information. Going up the tree will tell you such things that a dog is a canine which is a mammal, which is an animal life form, and so on and so forth. It's one of the oldest form of knowledge organization for the purpose of later retrieval of that information there is. It's also one of the best one when it comes to organizing a vast amount of knowledge.</p>
+<h3>Where you can learn more:</h3>
+<ul>          
+    <li><p><a href="http://en.wikipedia.org/wiki/Tree_search_algorithm"><b>Tree Search Algorithms</b></a><br> 
+        This reference has information on the many ways you can search a knowledge tree. There are more than one way to do so. For example: The * A* search, Best-first search, Bidirectional search, Breadth-first search, Depth-first search, Depth-limited search, Floyd-Warshall algorithm, Iterative deepening depth-first search and the Uniform-cost search. Find out more by clicking on the link above.</p></li>
+    <li><p><a href="http://tolweb.org/tree/"><b>The Tree Of Life</b></a><br> 
+        Here's a complete example of the classic life taxonomy chart classification system. From there you can gain access to all information about any specific life form be it plants, insects, humans, apes, reptiles, you name it.</p></li>
+</ul>
+</section>
+<section id="learning-machines">
+<h2><span class="era">2014 · Technology 2 of 12</span>Learning Machine Architecture</h2>
+<h3>What It Is:</h3>
+<p>Another one of the classic A.I. fields. One of the first Learning Machines applications was a program that could "learn" to play chess and get better at it with every game it played by somehow saving moves and strategies that it tried that worked. Today, this field pushed itself quite forward where this knowledge can also be statistically and mathematically evaluated to determine the best possible moves based on the current position of the player's pieces and the location of the enemy pieces. Today, a real A.I. based Chess program is quite hard to beat as it can anticipate the player's actions a lot more accurately.</p>
+<p>Chess playing is not the only field where machine learning can be useful. This technique is still used in many simulation based projects to anticipate reactions to decisions/moves made by one of the elements of the equation. All in all, learning machines are probably the most widespread older A.I. engines you can find.</p>
+<h3>Where you can learn more:</h3>
+<ul>          
+    <li><p><a href="http://en.wikipedia.org/wiki/Machine_learning"><b>The Wikipedia on Machine Learning</b></a><br> 
+        You'll find that Wikipedia is your friend when it comes to A.I. research. This is where Machine Learning is detailed along with a wide range of information and links.</p></li>
+    <li><p><a href="http://www.ics.uci.edu/~mlearn/Machine-Learning.html"><b>The UCI Machine Learning Group</b></a><br>
+        This group has great information on the subject of machine learning as well as a derived field of application called data mining. More links are available at the Wikipedia link above.</p></li>
+</ul>
+</section>
+<section id="process-of-elimination">
+<h2><span class="era">2014 · Technology 3 of 12</span>Process Of Elimination</h2>
+<h3>What It Is:</h3>
+<p>This Technique is based on the classic detective Sherlock Holmes. Essentially you define a conclusion by defining all possible exceptions and alternatives and proving them wrong. Once all of the alternatives have been proven wrong, the one and only remaining alternative therefore must absolutely be right. Of course, in such a system, the more alternatives you can prove wrong (hence enter in the system) the more valid you make the right alternative. Depending on the domain in which you elaborate the system, making sure all alternatives are present and accounted for can become tedious due to the amount of data you need to enter for the alternative.</p>
+<p>One of the best system to use to implement this type of A.I. application is of course Prolog (also known today as Visual Prolog). Prolog is just the language to implement process of elimination systems of all types. Whether it's a very small system or a big complex one. Just keep in mind that this specific type of A.I. application can only be as accurate as the data it works with. The more complete data set the more precise the conclusion the system will arrive at.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+    <li><p><a href="http://www.visual-prolog.com/"><b>The Visual Prolog Website</b></a><br>
+        If you're curious about Prolog, this website offers a personal edition of Visual Prolog that you can download. It is a complete I.D.E. that allows you to edit, test and compile your Prolog based applications.</p></li>
+    <li><p><a href="http://www.magicseyer.com/prolog_links.htm"><b>The Prolog learning Resources</b></a><br> 
+        Since learning Prolog is an experience on its own. here's a link with a lot of learning material of all types to help you get started the right way.</p></li>
+</ul>
+</section>
+<section id="decision-making">
+<h2><span class="era">2014 · Technology 4 of 12</span>Decision Making System</h2>
+<h3>What It Is:</h3>
+<p>We can define a decision making system as an application that can come to a decision, a choice between two or more alternatives (conclusions). The means by which the system can arrive at that decision is where the science lies in this type of A.I. application. The main idea behind decision making can be pushed all the way to actually making a decision. It seems however that Decision Support Systems are the most used types of decision making systems. Basically help the user arrive at his own conclusions based on what the support systems yields as results.</p>
+<p>One of the most widespread of these tools is of course the "Monte Carlo Method". This method is often used in business when evaluating risks of failure of projects and/or investments strategies. But it doesn't stop there. Monte Carlo excels when the need to calculate results based on many variables (that are hard to calculate) are involved. For example, Integral calculations. But there are also other fields where the Monte Carlo Method can be applied. As you'll see when you take a look at the links below.</p>
+<h3>Where you can learn more:</h3>
+<ul>          
+    <li><p><a href="http://en.wikipedia.org/wiki/Decision_making"><b>The Wikipedia on Decision Making</b></a><br> 
+        As you'll see here, the Wikipedia has a wide range of information and links on the subject. Take the time to see what is in there, decision making can really be used in a wide range of fields, some of which you might not have thought about.</p></li>
+    <li><p><a href="http://en.wikipedia.org/wiki/Monte_Carlo_method"><b>The Monte Carlo Method</b></a><br> 
+        The Monte Carlo Method was and is so used that a whole Wikipedia page has been created. Still today, Monte Carlo is one of the most general purpose analysis method used and as you'll see when you read up on it, there's many reasons why.</p></li>
+</ul>
+</section>
+<section id="expert-systems">
+<h2><span class="era">2014 · Technology 5 of 12</span>Expert System</h2>
+<h3>What It Is:</h3>
+<p>Expert System is a class of A.I. that has been developed back in the 70s by researchers in artificial intelligence. This concept serves to simulate how an expert in a given field would act or react to a given situation that requires his expertise in the field. Contrary to popular beliefs, Expert Systems are not meant to replace the experts but rather work with the expert on a given situation. It's common practice that the expert be present to change and adapt the expert system depending on what new technologies and theories arise in his particular field of expertise.</p>
+<p>Expert systems are used all over the place in car diagnostics, medical field, and so many other fields. Expert Systems are designed to work with a wide range of domain specific data in the field. As such, and because of the vast amount of related data needed by an Expert System, it's usability is usually restrained to a very specific area of expertise. If it wasn't, the amount of research, analysis, calculations and processing needed would become quickly overwhelming.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+          <li><p><a href="http://en.wikipedia.org/wiki/Expert_system"><b>The Wikipedia on Expert System</b></a><br> 
+              Always the best first place to look for information on Expert Systems. You'll find a wealth of information and links there to help you get an even bigger understanding of the this specific A.I. field of application.</p></li>
+          <li><p><a href="http://www.ruleworks.co.uk/"><b>RuleWorks Knowledge Management</b></a><br>
+              This website offers a complete cross-platform rule based development system combined with one of the most powerful high level rules-based languages and fastest inference engine.</p></li>
+</ul>
+</section>
+<section id="fuzzy-systems">
+<h2><span class="era">2014 · Technology 6 of 12</span>Fuzzy Systems</h2>
+<h3>What It Is:</h3>
+<p>Fuzzy Systems (Fuzzy Logic itself) is a science that deals with uncertainty. It is designed to reason approximately rather than precisely. Fuzzy systems are probably the most wide spread of the A.I. systems yet it is also one of the most controversial. For example, statisticians reject it because they claim that probability is the only sure means of defining uncertainty. Nonetheless, Fuzzy logic has it's share of user base and so far has proven itself among all the uncertainty based domains.</p>
+<p>Fuzzy logic is widely used to control household applications like a washing machine (to determine the load size and adjust the washing cycle accordingly) or even a refrigerator. The best area where fuzzy logic is used is in high-performance error correction to improve information reception over a limited-bandwidth communication link affected by data-corrupting noise. For example Two decoders may analyse the data in parallel, arriving at different results for the values intended by the sender. Each can then use as additional data the other's likelihood results, and repeats the process to improve the results until a consensus is reached as to the most likely values.</p>
+<h3>Where you can learn more:</h3>
+<ul>    
+        <li><p><a href="http://en.wikipedia.org/wiki/Fuzzy_logic"><b>Wikipedia - Fuzzy Logic</b></a><br>
+            This will explain, in even more details, what exactly this technology is. It also offers many links to other places with plenty examples of application on this A.I. field.</p></li>
+        <li><p><a href="http://www.isprs.org/istanbul2004/comm6/papers/685.pdf"><b>Image Classification Based On Fuzzy Logic</b></a><br> 
+            A 6 page PDF that defines how fuzzy logic is used in G.I.S. (Geographical Information Systems) applications. And what it actually helps determine from the image.</p></li>
+          <li><p><a href="http://www3.sympatico.ca/alawnicz/PAGE0212.PDF"><b>Application Of Fuzzy Logic in CA/LGCA Models</b></a><br> 
+              CA/LGCA (Cellular Automata/Lattice Gas Cellular Automata) Models are used in the medical field to analyse models of epidemic spreading for example.</p></li>
+          </ul>
+</section>
+<section id="case-based-reasoning">
+<h2><span class="era">2014 · Technology 7 of 12</span>Case Based Reasoning Systems</h2>
+<h3>What It Is:</h3>
+<p>Case Based Reasoning Systems are applications designed to solve situations and problems based on similar past problems. For example, a computer technical support that fixed a printer that won't print based on other printers that weren't printing that he fixed is using case based reasoning. There are many other fields that use case based reasoning as well. Anything that can be solved based on other solutions to the same kind of problem that worked before can be thought of as case based reasoning.</p>
+<p>In essence, Case Based Reasoning Systems are based on a four step analysis method. The first step is "Retrieve" which means that when a situation occurs the first thing to do is to recall any and all past experiences that was of a similar nature that pertain to the current situation. The second step is "Reuse" which means that if the past situations were solved using a given suggestion, they should be applied here first to see if they will solve the current situation as it did the past one. The third one is "Revise" which is apply the past solution to the current situation to see if it worked or not. The last step is "Retain" which means when the solution has been applied (adjusted if needed) to the situation and it worked, save it as a new case to add to the arsenal of past experiences to work with.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+    <li><p><a href="http://en.wikipedia.org/wiki/Case_based_reasoning"><b>The Wikipedia On Case Based Reasoning</b></a><br>
+        Where would we be without our trusted Wikipedia pages. As you'll see in this page, there's alot of situations and fields of expertise that can definitely truly benefit from case based reasoning.</p></li>
+        <li><p><a href="http://www.cs.indiana.edu/~leake/papers/p-02-03.pdf"><b>Managing Multiple Case Bases: Dimensions and Issues</b></a><br>
+            Here is a paper that explains a derived science called Multiple Case Based Reasoning (a technique that gives a standard Case Base reasoning system the facilities for problem dispatching. See how this can be useful.</p></li>
+        <li><p><a href="http://www.comp.rgu.ac.uk/staff/smc/papers/eccbr04-ws-massie.pdf"><b>Visualization of Case Based Reasoning for Explanation</b></a><br>
+            This is a PDF file that explains in detailed an application of Case Based Reasoning. It is about 10 pages long and I think you'll find it quite interesting to see how and where Case based reasoning is used in this document.</p></li>
+</ul>
+</section>
+<section id="support-vector-machines">
+<h2><span class="era">2014 · Technology 8 of 12</span>Support Vector Machines</h2>
+<h3>What It Is:</h3>
+<p>Support Vector Machines are defined as a set of related learning machine used mainly for classification and regression. A vector means that it works with a list of related elements or items that have to do with the give system to analyze. For example, sets of data that may need some form of classification before it can be processed in some way. SVMs are typically used in combination with other A.I. methods as their main purpose is to organize data (much like the knowledge Tree Architecture) but in lists of related classified items rather than a hierarchy or tree of items.</p>
+<p>One of the fields that this method can be used for is G.I.S. systems where perhaps longitudes and latitudes may need to be geographically sorted out before one can apply any geographic based calculations or apply a data set of elements over a specific geographical set of longitude and latitudes. In that respect, there are of course many mathematical fields where such a technique can be applied for example to analyse the graph of a mathematical function or specific formula.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+    <li><p><a href="http://en.wikipedia.org/wiki/Support_vector_machine"><b>The Wikipedia On Support Vector Machine</b></a><br>
+        Once again the Wikipedia has good information on Support Vector Machines. You'll see a very detailed explaining of what SVNs really are and how they are used.</p></li>
+    <li><p><a href="http://www.ghastlyfop.com/blog/2005/10/support-vector-machines-quick-tutorial.html"><b>Support Vector Machines A Quick Tutorial</b></a><br>
+        This website is a tutorial on Support Vector Machines. It explains very well how to use this technique as well as gives you other ideas of application usage.</p></li>
+</ul>
+</section>
+<section id="neural-networks">
+<h2><span class="era">2014 · Technology 9 of 12</span>Neural Networks</h2>
+<h3>What It Is:</h3>
+<p>This techniques was inspired entirely by the way neurons work in our brains. A Neural Network is nothing more than a much of neurons (nodes) interconnected to each other (exchanging information) in order to seemingly work as a group towards a final result. Each of these Units are so simple that their states are represented by a single numeric value. Each of the units generate their results based on their activation value. In the network, some of these units can weigh more than others (influence the outcome) and that influence is also represented by a numerical value. Needless to say that Neural networks since they start as very simple elements need to be trained into their application so to speak. Hence before a neural network can be used, it must be "educated" into what it is dealing with, how it will deal with it and what the output should be based on what they should do with these values.</p>
+<p>One of the major fields of applications of neural networks is pattern recognition. For example, the ability to recognize a person in a photograph based on the evaluation of the distance between the eyes, the width of the mouth and nose, facial characteristics like scars (if any) and the likes. Needless to say that Finger Print recognition would be a good application of a neural network system. It's among the newest A.I. engines and more and more fields of application of neural networks are discovered as it's usages evolves and progresses.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+    <li><p><a href="http://en.wikipedia.org/wiki/Neural_network"><b>The Wikipedia On Neural Networks</b></a><br>
+        This Wikipedia page explains Neural Networks in greater details and offers a vast amount of other readings and links to where you can see Neural Networks and how the are used.</p></li>
+    <li><p><a href="https://cilib.net/"><b>COmputational Intelligence Library</b></a><br>
+        This link gives you a complete, GPL'ed library for neural networks that you can of course freely use in your A.I. projects. Looking at how it was implemented (the source code) should give you a good idea of how it can be useful for you I believe.</p></li>
+    </ul>
+</section>
+<section id="bayesian-networks">
+<h2><span class="era">2014 · Technology 10 of 12</span>Bayesian Networks</h2>
+<h3>What It Is:</h3>
+<p>Bayesian Networks are best described as graphs. Calculated graphs that give you 2 types of information. The points (or nodes) on the graphs represents the variables themselves while the curves on those same graphs represent the dependence relations between the variables of the graph. Learning the structure of a graph, in the case of Bayesian Networks, is just as important as the data (nodes and curves) that were generated as it also describes the recipe, so to speak, that was used to generate the graph.</p>
+<p>Bayesian Networks are used for modelling knowledge in such fields as gene regulatory networks, medicine, engineering, text analysis, image processing, data fusion, and decision support systems. with this wide range of applications, it goes without saying that like neural networks, a Bayesian networks need to be trained into it's field, however, the training principles differ from the list of numerical values needed by a neural network because numbers, formulas and rules can be used to train a Bayesian network.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+    <li><p><a href="http://en.wikipedia.org/wiki/Bayesian_networks"><b>The Wikipedia On Bayesian Networks</b></a><br>
+        Even reading about it in the Wikipedia is somewhat mind boggling, it seems Bayesian networks are definitely best explained by using examples rather than theory and definitions. Luckily, this Wikipedia link offers some examples of them.</p></li>
+        <li><p><a href="http://www.idi.ntnu.no/~helgel/slides/ESREL98.pdf"><b>Analysis of Survival Times Using Bayesian Networks</b></a><br>
+            Here is a PDF file that clearly describes a good usage of Bayesian Network implementations. This is basically a PDF version of a power-point presentation. Therefore it is rather simple in its contents which makes it easy to read even if it is about Bayesian networks.</p></li>
+        </ul>
+</section>
+<section id="behavior-based">
+<h2><span class="era">2014 · Technology 11 of 12</span>Behavior Based Artificial Intelligence</h2>
+<h3>What It Is:</h3>
+<p>This is a process by which a character (in a given scene) is predetermined to follow a specific set of rules as far as it's environment is concerned. The oldest of such example is the classic game of life where a dot lives as long as there isn't too many neighbors in which case it will die. But today things have evolved a whole lot in that field of Artificial Intelligence.</p>
+<p>One of the best modern examples of this is a group of whales that travel from place to place, there is typically a leader in the group, if they detect a good enough concentration of plankton, they will dive to eat but if it's not a high enough concentration of food, they will typically just keep on travelling. The whole process involves setting things in regular motions and adding influential parameters to the general formula. Needless to say that there are many domains where this technology can prove to be more than helpful and useful.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+    <li><p><a href="http://en.wikipedia.org/wiki/Behavior_based_AI"><b>Wikipedia - Behavior Based A.I.</b></a><br>
+        This will explain, in even more details, what exactly this technology is. It also offers many links to other places with plenty examples of application on this A.I. field.</p></li>
+
+    <li><p><a href="http://www.ecovis.org/"><b>Computer Visualization Of The Marine Environment</b></a><br> 
+        If you want to see a complete application of this technology you can take a look at where the whole website is about fish schooling and other behavior based simulations.</p></li>
+        </ul>
+</section>
+<section id="evolutionary-computation">
+<h2><span class="era">2014 · Technology 12 of 12</span>Evolutionary Computation</h2>
+<h3>What It Is:</h3>
+<p>Evolutionary Computation is a rather brand new field, technically a sub-field of Artificial Intelligence itself. This can't be explained in once sentence alone because Evolutionary Computation is really a set of sub technologies that can all be used with the goal of achieving Evolutionary Computing. Evolutionary Computation can be recognized by a list of criteria. These are: Iterative progress, growth or development, population based, guided random search, parallel processing and they are often biologically inspired. In other words, they are often simulation of real world biological evaluation and organization that can be observed in biology.</p>
+<p>As you can imagine, one of the main fields of application of evolutionary computation is life and ecosystem simulation. The classic game of live can be thought of as the first Evolutionary Computation experiment in a way. Where Behavior Based A.I. focus on the intelligence of animals and how they respond to their surrounding in a present context. Evolutionary computation can be thought of as as how an organism, life form, human, anything else that can evolve, adapts to it's current environment if a need to adapt is present. Sure some of this can be implemented in behavior based A.I. But Evolutionary Computation is ideal when simulating organisms and other lifeforms that actually need to genetically mutate in order to really adapt to their surroundings. As you can see, this ends up being a very different type of application all together although some mutations are caused by a reaction to an organism's environment and direct surroundings.</p>
+<h3>Where you can learn more:</h3>
+<ul>
+    <li><p><a href="http://en.wikipedia.org/wiki/Evolutionary_computing"><b>The Wikipedia on Evolutionary Computation</b></a><br>
+        The Wikipedia is once again the best place to start providing a lot of related information and references. It also provides a much more technical explanation of what Evolutionary Computation is all about.</p></li>
+
+        <li><p><a href="http://cs.gmu.edu/~eclab/"><b>Evolutionary Computation Laboratory</b></a><br>
+            The Evolutionary Computation Laboratory at George Mason University consists of a group of faculty, students, and affiliated scientists and engineers who conduct theoretical and applied research in the area of Evolutionary Computation.</p></li>
+
+            <li><p><a href="http://eodev.sourceforge.net/"><b>EO Evolutionary Computation Framework</b></a><br>
+                From the website: "EO is a templates-based, ANSI-C++ compliant evolutionary computation library. It contains classes for almost any kind of evolutionary computation you might come up to - at least for the ones we could think of. It is component-based, so that if you don't find the class you need in it, it is very easy to subclass existing abstract or concrete classes.</p></li>
+        </ul>
+</section>
+<section id="conclusion">
+<h2><span class="era">2014 · Closing</span>In conclusion</h2>
+<p>There's no doubt that Artificial Intelligence is a very broad domain that has many fields of applications. It's also no doubt that each of these fields of applications ramify themselves into even more sub fields. It would take a very big book to really cover everything you need to know in the field of Artificial Intelligence. What I hope to have gained with this article is that I have made you curious enough to keep on going on your quest for knowledge in the A.I. Field. One of the main reason each A.I. technologies I described here includes links to even more information about the technology.</p>
+<p> I'm always open to discussions and answering questions, exchanging A.I. experiences and Method of operations with anyone, so if you have a question, if you know of a specific application of one of the fields mentioned here that I haven't specified, be sure to email me (see my email below) and let me know about it. I'll be happy to modify this article to reflect this new found information. Until next time, happy coding and learning (if you choose to further study one of these fields).</p>
+</section>
+
+<section id="references">
+<h2><span class="era">Sources</span>References &amp; provenance</h2>
+<p>The article&rsquo;s own reference links sit with each technology above, exactly as Stephane published them in 2014 — they are the references for this page, preserved rather than re-checked. The source is his file <code>aitechnologies.html</code> from Symbiotic Software Creations (copyright 2014), uploaded by him to Google Drive on 2026-12-07 and preserved locally with this project. The framing above is the project&rsquo;s; everything in the twelve technology sections and the conclusion is his.</p>
+<p>Typos corrected at his request, December 2026 (original wording in brackets): &ldquo;classic example if&rdquo; [&ldquo;classic examples of&rdquo;]; &ldquo;purposed&rdquo; [&ldquo;purpose&rdquo;]; &ldquo;TThe Wikipedia&rdquo; [&ldquo;The Wikipedia&rdquo;]; &ldquo;TSupport&rdquo; [&ldquo;Support&rdquo;]; &ldquo;Cased Based Reasoning Systems is&rdquo; [&ldquo;Case Based Reasoning Systems are&rdquo;]; &ldquo;passed solution&rdquo; [&ldquo;past solution&rdquo;]; &ldquo;all the of the alternatives&rdquo; [&ldquo;all of the alternatives&rdquo;]; &ldquo;given seen&rdquo; [&ldquo;given scene&rdquo;]; &ldquo;whales the travel&rdquo; [&ldquo;whales that travel&rdquo;]; &ldquo;is idea when simulating&rdquo; [&ldquo;is ideal when simulating&rdquo;].</p>
+<p>Where the article&rsquo;s account meets the later story: <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1</a> (expert systems, fuzzy logic, behavior-based AI, decision making, and the wall each hit), <a href="../chapter-2-the-neural-thread/">Chapter 2</a> (the neural thread, from the perceptron to backpropagation), and the <a href="../the-toolbox-learn-it-run-it/">Toolbox</a> (the software to run these techniques today).</p>
+</section>
+
+<div class="next-chapter">
+  <p><strong>Keep exploring.</strong> Return to the <a href="../how-ai-broke-through/">series home</a>, or continue to <a href="../chapter-1-the-ai-you-learned-and-the-wall/">Chapter 1: The AI You Learned, and the Wall</a> — the same starting point, now with the mechanisms worked through and the wall each approach hit named.</p>
+</div>
+<footer>
+  <p>Stephane&rsquo;s Earlier Take (2014) is a companion page to <em>How AI Broke Through</em>. The article is reproduced as written in 2014, with typos corrected at his request in December 2026; the framing is the project&rsquo;s. Knowledge is the map; the build is the territory.</p>
+</footer>
+</div>
+</body>
+</html>
