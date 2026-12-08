@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Chapter 3: 2012 — The Dam Breaks</title>
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --surface2:#f4efe4;
+    --ink:#1d1a15; --muted:#655d4f; --faint:#8a8172;
+    --line:#e2dac8; --line-strong:#cbbfa3;
+    --accent:#8a5410; --accent-ink:#6f420b; --accent-soft:#f3e8d2;
+    --good:#1e6b3a; --good-bg:#e6f2e9;
+    --bad:#9b2c2c; --bad-bg:#f9e8e8;
+    --warn:#7a5a00; --warn-bg:#f7eed3;
+    --code-bg:#211d18; --code-ink:#f2ead6;
+    --shadow:0 1px 3px rgba(30,25,15,.07),0 8px 28px rgba(30,25,15,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110; --surface:#1e1b18; --surface2:#26221d;
+      --ink:#ece6d8; --muted:#b3a996; --faint:#8d8474;
+      --line:#38322a; --line-strong:#524a3c;
+      --accent:#e3a44e; --accent-ink:#eec27e; --accent-soft:#2f2716;
+      --good:#6fce8d; --good-bg:#1c2f22;
+      --bad:#e88a8a; --bad-bg:#331e1e;
+      --warn:#e0c06a; --warn-bg:#2f2a16;
+      --code-bg:#0c0b09; --code-ink:#f2ead6;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  a:hover{text-decoration-thickness:2px}
+  sup a{text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700}
+  button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;cursor:pointer}
+  .wrap{max-width:800px;margin:0 auto;padding:28px 20px 72px}
+  /* header */
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  header.chapter{padding-bottom:20px;border-bottom:3px double var(--accent);margin-bottom:8px}
+  h1{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:18.5px;line-height:1.5;margin:0}
+  .chapter-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+  .chip strong{color:var(--ink)}
+  /* toc */
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0 8px;box-shadow:var(--shadow)}
+  .toc h2{border:0;margin:0 0 10px;padding:0;font-size:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{margin:0;padding-left:22px;font-size:15.5px;columns:2;column-gap:32px}
+  .toc li{margin-bottom:5px;break-inside:avoid}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:560px){.toc ol{columns:1}}
+  /* headings */
+  h2{font-size:26px;line-height:1.25;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+  h3{font-size:20.5px;margin:30px 0 8px;line-height:1.3}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 15px;padding-left:26px}
+  li{margin-bottom:6px}
+  strong{font-weight:700}
+  blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+  blockquote p{margin:0}
+  .small{font-size:14.5px;color:var(--muted)}
+  /* callouts */
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:15px 18px;margin:20px 0}
+  .callout .label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)} .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)} .callout.honest .label{color:var(--warn)}
+  .callout.good{border-left-color:var(--good)} .callout.good .label{color:var(--good)}
+  /* figures */
+  .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .figure-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .figure-card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.15}
+  .figure-card .cap{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+  /* math + code */
+  .math{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 16px;margin:15px 0;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:15px 17px;margin:15px 0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+  pre.code code{background:none;padding:0;font-size:inherit;color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.87em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  /* tables */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:15px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .scroll table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+  .scroll th,.scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .scroll th{background:var(--surface2);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll tr:last-child td{border-bottom:0}
+  .scroll td.num,.scroll th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* diagrams */
+  figure.diagram{margin:22px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  figure.diagram svg{width:100%;height:auto;display:block}
+  figcaption{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.55}
+  .svg-ink{fill:var(--ink)} .svg-mut{fill:var(--muted)} .svg-acc{fill:var(--accent)}
+  .svg-line{stroke:var(--muted)} .svg-box{fill:var(--surface);stroke:var(--muted)}
+  /* timeline */
+  .timeline{border-left:3px solid var(--accent);margin:20px 0 20px 6px;padding-left:22px}
+  .timeline p{margin:0 0 11px}
+  .timeline .yr{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.04em}
+  /* playground */
+  .play{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .play h3{margin-top:0}
+  .play .hint{font-size:15px;color:var(--muted)}
+  .play-grid{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  @media(max-width:640px){.play-grid{grid-template-columns:1fr}}
+  .play canvas{width:100%;max-width:300px;aspect-ratio:1;background:var(--surface2);border:1px solid var(--line);border-radius:8px;display:block}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .seg button{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media(prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#1d1503}}
+  .play-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 18px;font-size:14.5px;font-weight:600}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media(prefers-color-scheme:dark){.btn.primary{color:#1d1503}}
+  .btn:active{transform:translateY(1px)}
+  .play-stats{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .verdict{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14.5px;font-weight:600;border-radius:8px;padding:10px 14px;margin-top:12px;display:none}
+  .verdict.show{display:block}
+  .verdict.ok{background:var(--good-bg);color:var(--good)}
+  .verdict.no{background:var(--bad-bg);color:var(--bad)}
+  /* step reveal for backprop */
+  .steps details{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:10px 0;overflow:hidden}
+  .steps summary{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:15.5px;padding:13px 16px;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none}
+  .steps summary::-webkit-details-marker{display:none}
+  .steps summary .n{background:var(--accent);color:#fff;border-radius:999px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  @media(prefers-color-scheme:dark){.steps summary .n{color:#1d1503}}
+  .steps .body{padding:2px 16px 14px}
+  /* refs */
+  .refs-note{background:var(--accent-soft);border-radius:8px;padding:13px 17px;font-size:15px;margin:12px 0 18px;line-height:1.6}
+  ol.refs{font-size:14.5px;padding-left:24px}
+  ol.refs li{margin-bottom:9px;overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px;padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;white-space:nowrap}
+  .next-chapter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;margin-top:38px;box-shadow:var(--shadow)}
+  footer{margin-top:46px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+  @media(max-width:480px){
+    body{font-size:16.5px}
+    .wrap{padding:20px 15px 60px}
+    h1{font-size:29px} h2{font-size:23px}
+    .math{font-size:12px} pre.code{font-size:12px}
+    figure.diagram{padding:11px}
+    .play{padding:15px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  /* Chapter 3 interactive labs */
+  :root{--cell-dark:#e8e2d4; --cell-bright:#fdf3d8}
+  @media (prefers-color-scheme: dark){
+    :root{--cell-dark:#37312a; --cell-bright:#6d5716}
+    figure.diagram svg{background:#fbf9f5;border-radius:6px}
+  }
+  .lab{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .lab .lab-title{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  .lab-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+  .lab-col{flex:1 1 160px;min-width:0}
+  .lab-col h4{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:230px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-width:200px}
+  .cell{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;text-align:center;padding:8px 2px;border:1px solid var(--line);border-radius:4px;background:var(--bg);min-height:40px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .cell.dark{background:var(--cell-dark)}
+  .cell.bright{background:var(--cell-bright)}
+  .cell.win{outline:3px solid var(--accent);outline-offset:-3px;font-weight:700}
+  button.cell{cursor:pointer}
+  button.cell.sel{outline:3px solid var(--accent);outline-offset:-3px;font-weight:700;background:var(--accent-soft)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.on{color:#1d1503}}
+  .terms{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-top:12px;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  .terms .sum{font-weight:700;color:var(--accent)}
+  .grad-readout{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:20px;font-weight:700;color:var(--accent);margin:8px 0}
+  .grad-sub{font-size:14.5px;color:var(--muted)}
+  input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+  .barwrap{background:var(--bg);border:1px solid var(--line);border-radius:4px;height:18px;margin:6px 0 12px;overflow:hidden}
+  .bar{height:100%;background:var(--accent);width:100%}
+  .bar.sig{background:var(--bad)}
+  @media (max-width:480px){
+    .lab{padding:15px}
+    .cell{font-size:12px;padding:6px 1px}
+    .terms{font-size:12px}
+    .grad-readout{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+
+<header class="chapter">
+  <p class="series">How AI Broke Through &middot; A learning project</p>
+  <h1>Chapter 3: 2012 &mdash; The Dam Breaks</h1>
+  <p class="subtitle">Chapter 2 ended with the right idea waiting for compute and data. In 2012 both arrived at once, and the arithmetic of 1986 &mdash; scaled to 60 million parameters &mdash; beat every hand-engineered system in computer vision in public. This chapter shows why the wait lasted 23 years, what the runway actually consisted of, and every ingredient of the winning recipe, mechanically.</p>
+  <div class="chapter-meta">
+    <span class="chip">Span: <strong>1989 &ndash; 2015</strong></span>
+    <span class="chip">You&rsquo;ll work: <strong>a convolution + the gradient chain</strong></span>
+    <span class="chip">Prerequisite: <strong>Chapter 2 &mdash; the neural thread</strong></span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Chapter contents">
+  <h2>In this chapter</h2>
+  <ol>
+    <li><a href="#opening">The year both missing ingredients arrived</a></li>
+    <li><a href="#wait">The 23-year wait: gradients, data, compute</a></li>
+    <li><a href="#dbn">2006 — proof that depth could be trained</a></li>
+    <li><a href="#gpu">The GPU runway, 2006–2011</a></li>
+    <li><a href="#imagenet">ImageNet: building the dataset</a></li>
+    <li><a href="#alexnet">AlexNet: the result</a></li>
+    <li><a href="#ingredients">The ingredients, mechanically</a></li>
+    <li><a href="#convolution">Convolution, worked in full</a></li>
+    <li><a href="#changed">What changed, and what did not</a></li>
+    <li><a href="#implement">Implement it yourself</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<h2 id="opening"><span class="era">Opening</span>The year both missing ingredients arrived</h2>
+
+<p>Chapter 2 closed on a puzzle. By 1989 every conceptual piece existed: threshold units, error-driven learning, a training algorithm for hidden layers, an expressiveness theorem, and LeCun&rsquo;s convolutional networks reading real mail. Yet the breakthrough waited more than twenty years. The closing diagnosis named two missing ingredients — <strong>compute and data</strong> — plus a third, quieter blocker inside the mathematics itself: gradients that vanish on their way back through deep stacks.</p>
+
+<p>This chapter is the story of all three blockers falling, in a specific order, between 2006 and 2012. No new learning algorithm appears. Backpropagation in AlexNet is the chain rule of 1986, run on hardware that did not exist when it was invented, over a dataset that took three years and tens of thousands of human labelers to build. That is the chapter&rsquo;s bet: <em>the dam did not break because someone found a better equation; it broke because scale finally let the old equation show what it could do.</em></p>
+
+<p>The runway, era by era:</p>
+
+<div class="timeline">
+  <p><span class="yr">1991–1994</span> — the obstacle is named: back-propagated gradients shrink or explode exponentially with depth. Depth itself looks untrainable.</p>
+  <p><span class="yr">2006</span> — Hinton, Osindero &amp; Teh prove deep networks <em>can</em> be trained, by pretraining one layer at a time. A workaround, not yet a vision system.</p>
+  <p><span class="yr">2007</span> — NVIDIA releases CUDA (February 2007), turning gaming graphics cards into general parallel computers.<sup><a href="#r40">40</a></sup></p>
+  <p><span class="yr">2009–2011</span> — GPUs make deep training 40–70&times; faster in practice; a GPU convolutional net beats measured human performance on traffic signs, a year before AlexNet.</p>
+  <p><span class="yr">2009–2010</span> — ImageNet is published and completed: over 14 million labeled images. The 1,000-class ILSVRC contest begins in 2010.</p>
+  <p><span class="yr">2012</span> — AlexNet combines everything: 15.3% top-5 error against 26.2% for the best hand-engineered entry. Within a year, the benchmark&rsquo;s entrants have switched to deep convolutional networks.</p>
+</div>
+
+<p>By the end you will be able to compute a convolution and a max-pool by hand, say exactly why a sigmoid strangles a deep gradient while a ReLU does not, reproduce dropout&rsquo;s two scaling conventions, and read the famous &ldquo;15.3%&rdquo; with the ensemble caveat it usually loses in retelling.</p>
+
+<h2 id="wait"><span class="era">1989–2012 · The 23-year wait</span>Gradients, data, compute</h2>
+
+<p>Three blockers compounded. It is worth taking them one at a time, because the 2012 recipe answers each with a different ingredient — and confusing them is how the folklore version (&ldquo;GPUs did it&rdquo;, &ldquo;big data did it&rdquo;) goes wrong.</p>
+
+<h3>Blocker 1: the gradient dies on the way back</h3>
+
+<p>Backpropagation is the chain rule: the gradient reaching an early layer is a <em>product</em> of one local derivative factor per layer it passes through. Products of numbers below 1 shrink exponentially; products above 1 explode. Sepp Hochreiter&rsquo;s 1991 diploma thesis at TU Munich (advisor: Jürgen Schmidhuber) showed this mathematically for recurrent and deep networks: error signals &ldquo;decay exponentially in the number of layers, or they explode.&rdquo;<sup><a href="#r1">1</a></sup><sup><a href="#r2">2</a></sup> The thesis was written in German and little read internationally, so the result is usually cited through its English counterpart: Bengio, Simard &amp; Frasconi (1994), &ldquo;Learning Long-Term Dependencies with Gradient Descent is Difficult.&rdquo;<sup><a href="#r3">3</a></sup></p>
+
+<p>The 1994 paper&rsquo;s core is a trade-off, and it is worth stating mechanically. A recurrent network that must <em>latch</em> information — hold a value stably across many time steps — needs dynamics that neither amplify nor damp small changes: a Jacobian with eigenvalues near 1. But gradient descent needs exactly those same derivatives to be well-behaved over long chains. Bengio et al. showed you cannot have both from plain gradient descent: make the system stable enough to store information robustly and the gradients shrink or grow exponentially; make the gradients well-behaved and the system cannot latch. Their abstract&rsquo;s wording: gradient algorithms face &ldquo;a trade-off between efficient learning by gradient descent and latching on information for long periods.&rdquo;<sup><a href="#r3">3</a></sup> In a feedforward net the same product compounds over <em>layers</em> instead of time steps — the recurrent analysis and the depth problem are one piece of arithmetic.</p>
+
+<p>The arithmetic is unforgiving even in the best case. The sigmoid&rsquo;s derivative, &sigma;&prime;(x) = &sigma;(x)(1&minus;&sigma;(x)), never exceeds <strong>0.25</strong> (at x = 0, where &sigma; = 0.5).<sup><a href="#r2">2</a></sup> Through ten layers, best case, weights aside:</p>
+
+<div class="math">0.25^1  = 0.25
+0.25^2  = 0.0625
+0.25^3  = 0.015625
+0.25^4  = 0.00390625
+0.25^5  = 0.0009765625
+0.25^10 = (0.0009765625)^2 = 9.5367431640625&times;10^-7 = 1/1,048,576</div>
+
+<p>A gradient entering layer 10 arrives at layer 1 shrunk a million-fold — <em>in the best case</em>, with every unit sitting exactly at x = 0 and every weight factor set to 1. Real units sit away from zero, where the factor is smaller still; weight matrices with norm below 1 shrink it further, above 1 can explode it. Early layers receive almost no learning signal, so they effectively stop learning, so depth buys nothing. The tanh activation softens this (derivative 1&minus;tanh&sup2;(x) &le; 1, equal to 1 only at x = 0) but does not remove it: saturate a tanh unit and its derivative still falls toward 0.<sup><a href="#r2">2</a></sup> We will return to this product in the ReLU section, with a slider you can drive — the fix is visible in the same arithmetic.</p>
+
+<h3>Blocker 2: datasets were tiny</h3>
+
+<p>The benchmark era&rsquo;s standard dataset was MNIST: <strong>60,000 training images</strong> and 10,000 test images of 28&times;28 grayscale handwritten digits in 10 classes.<sup><a href="#r4">4</a></sup><sup><a href="#r5">5</a></sup> The AlexNet paper itself frames the pre-ImageNet world the same way: labeled datasets were &ldquo;on the order of tens of thousands of images.&rdquo;<sup><a href="#r20">20</a></sup> A learning procedure whose knowledge lives in its weights can only learn what its examples show it, and tens of thousands of small images cannot pin down tens of millions of weights.</p>
+
+<p>How much more data did the 2012 recipe actually have? The contrast is worth deriving rather than quoting, because each step is checkable (derived figures — arithmetic on the sourced counts above and the ILSVRC-2012 split of 1,281,167 training images<sup><a href="#r47">47</a></sup>):</p>
+
+<div class="math">Training images:   1,281,167 / 60,000        = 21.35&times;
+Classes:           1,000 / 10                = 100&times;
+Values per image:  MNIST 28&times;28&times;1 = 784
+                   AlexNet input 224&times;224&times;3 = 150,528
+                   150,528 / 784             = 192&times;
+Total training pixel values:
+  MNIST:      60,000 &times; 784         = 47,040,000        (&asymp;47M)
+  ILSVRC-2012: 1,281,167 &times; 150,528 = 192,851,506,176   (&asymp;193B)
+  ratio &asymp; 4,100&times;</div>
+
+<p>Four thousand times more input values to learn from. That is input volume, not difficulty — but it is the honest order of magnitude for &ldquo;how much more data.&rdquo; Note what it is <em>not</em>: it is not 4,100&times; more <em>knowledge</em>. It is 4,100&times; more evidence from which weights could be estimated instead of guessed.</p>
+
+<h3>Blocker 3: compute measured in single machines</h3>
+
+<p>Chapter 2&rsquo;s reality check stands: in the 1980s a learning step took a measurable fraction of a second and training was scheduled in days. Retellings of the 2012 story often print a round multiplier for 1990s-to-2012 compute growth. This chapter does not, for a simple reason:</p>
+
+<div class="callout honest">
+  <p class="label">Honest figure — no clean compute multiplier exists</p>
+  <p>No sourced 1990s-vs-2012 FLOPS contrast was found in the research for this chapter. The round numbers in circulation (for example, lab pages comparing 1991 compute costs to 2025) are claims, not measurements, and compare the wrong years. What <em>is</em> sourced, and what this chapter uses instead, are within-era GPU-vs-CPU speedups — up to ~70&times; in 2009, 40&ndash;80&times; in 2011 — plus AlexNet&rsquo;s own wall-clock: 5&ndash;6 days on two consumer GPUs. Those numbers are measured, dated, and enough to carry the argument.</p>
+</div>
+
+<p>With the three blockers named, the runway makes sense as three separate answers: a training method that routes around blocker 1 (2006), hardware that dissolves blocker 3 (2007&ndash;2011), and a dataset that dissolves blocker 2 (2009&ndash;2010). AlexNet is where the three answers meet.</p>
+
+<h2 id="dbn"><span class="era">2006 · Hinton, Osindero &amp; Teh</span>Proof that depth could be trained</h2>
+
+<p>The first crack in blocker 1 came from Toronto. &ldquo;A Fast Learning Algorithm for Deep Belief Nets&rdquo; (<em>Neural Computation</em> 18, 2006) proposed training a deep network <em>one layer at a time</em>, greedily, before any label is shown.<sup><a href="#r6">6</a></sup> The mechanism deserves a precise statement, because it is the opposite of how an expert system is built — and the opposite of how AlexNet would eventually train.</p>
+
+<div class="callout">
+  <p class="label">The mechanism — greedy layer-wise pretraining</p>
+  <p>Each layer is first trained as a <strong>restricted Boltzmann machine</strong> (RBM): an unsupervised model that learns to reconstruct its input. Layer 1 learns features of the raw pixels. Its activations become the &ldquo;data&rdquo; for layer 2, which learns features of layer 1&rsquo;s features, and so on up the stack. Only after this unsupervised pass are labels introduced, and the whole network is fine-tuned with a contrastive &ldquo;wake-sleep&rdquo; (up-down) algorithm. The paper proves, via a variational bound, that each added RBM layer improves the generative model — so the greedy stack is not a hack, it is a sequence of provably better models.</p>
+  <p>Why it routes around vanishing gradients: each layer is trained while it is <em>shallow</em> (one RBM deep), where gradients are healthy. By the time the full stack is assembled, the weights already sit in a region where the deep fine-tuning has something to work with. Pretraining is, in developer terms, an <em>initialization strategy</em> — a way to start the deep optimization from a sane point instead of a random one.</p>
+</div>
+
+<p>The demonstration: a network with three hidden layers of <strong>500, 500, and 2,000 units</strong> (plus 10 label units; about <strong>1.7 million weights</strong>) reached <strong>1.25% error</strong> on MNIST&rsquo;s 10,000-image test set, with no knowledge of geometry and no special preprocessing — beating the 1.5% the paper cites for the best non-handcrafted backpropagation nets and the 1.4% it cites for support vector machines.<sup><a href="#r6">6</a></sup></p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">1.25%</div><div class="cap">MNIST test error, deep belief net (2006)</div></div>
+  <div class="figure-card"><div class="num">1.4%</div><div class="cap">support vector machines, as cited in-paper</div></div>
+  <div class="figure-card"><div class="num">1.5%</div><div class="cap">best non-handcrafted backprop nets, as cited in-paper</div></div>
+  <div class="figure-card"><div class="num">~1.7M</div><div class="cap">weights in the 500-500-2000 network</div></div>
+</div>
+
+<p>Read that result at the right scale. 1.25% on 10-class digits is not a vision breakthrough; it is a <em>trainability proof</em>. A generative model of images-plus-labels, trained layer by layer, beat the discriminative state of the art on the era&rsquo;s benchmark — which meant depth was no longer obviously impossible. The field&rsquo;s center of gravity moved: &ldquo;deep learning&rdquo; became a research program again.</p>
+
+<h3>Its fate: superseded, on the record</h3>
+
+<p>Pretraining&rsquo;s reign was short, and the primary sources say so themselves. Glorot, Bordes &amp; Bengio (2011) showed deep rectifier networks &ldquo;can reach their best performance without requiring any unsupervised pre-training on purely supervised tasks with large labeled datasets.&rdquo;<sup><a href="#r23">23</a></sup> Cireşan et al.&rsquo;s 2011 conclusions state it flatly: &ldquo;Supervised training with simple gradient descent training is best. No need for unsupervised pretraining &hellip; in case of sufficient training samples.&rdquo;<sup><a href="#r12">12</a></sup> And the AlexNet paper&rsquo;s discussion closes the loop: &ldquo;we did not use any unsupervised pre-training even though we expect that it will help.&rdquo;<sup><a href="#r20">20</a></sup></p>
+
+<p>The pattern is instructive. RBM pretraining was a workaround for bad optimization: saturating activations, poor initialization, small datasets. Remove those causes — non-saturating units, better initialization, 1.2 million labeled images, GPU compute — and the workaround&rsquo;s reason disappears. The <em>idea</em> of pretrain-then-finetune survived in other forms (transfer learning, later self-supervised pretraining), but the 2006 mechanism itself was scaffolding: essential for proving the building could stand, removed once it did.<sup><a href="#r7">7</a></sup></p>
+
+<h2 id="gpu"><span class="era">2006–2011 · The GPU runway</span>Graphics cards become the engine</h2>
+
+<p>Blocker 3 fell to hardware built for games. A graphics processor is, architecturally, thousands of small arithmetic units that all do the same operation on different data — which is exactly the shape of a neural network&rsquo;s matrix multiplies. NVIDIA&rsquo;s CUDA platform, released in February 2007, made that parallelism programmable for general computation.<sup><a href="#r40">40</a></sup> Three results mark the runway.</p>
+
+<h3>2009: deep learning, 70&times; faster</h3>
+
+<p>Raina, Madhavan &amp; Ng (ICML 2009) trained deep belief networks on GPUs and measured DBN learning &ldquo;up to 70 times faster than a dual-core CPU implementation for large models&rdquo; — a four-layer DBN with 100 million free parameters went &ldquo;from several weeks to around a single day.&rdquo;<sup><a href="#r8">8</a></sup><sup><a href="#r9">9</a></sup> The paper&rsquo;s Table 2 gives the measured range behind &ldquo;up to&rdquo;: RBM speedups of 12.9&times;, 16.2&times;, 68.0&times;, and <strong>72.6&times;</strong> for the largest model (125,381 seconds on dual-core CPU vs 1,726 seconds on GPU per million examples; 125,381 / 1,726 = 72.6).<sup><a href="#r8">8</a></sup> Speedup grows with model size — the honest quote is &ldquo;up to ~70&times; for large models,&rdquo; never a flat 70&times;. Sparse coding in the same paper gained 5&ndash;15&times;.</p>
+
+<h3>2011: GPU convnets set the records</h3>
+
+<p>A year before AlexNet, Cireşan, Meier, Masci, Gambardella &amp; Schmidhuber (IJCAI 2011) reported the best published results of the time on three benchmarks with deep GPU convolutional networks — learned (not pre-wired) feature extractors, plain backpropagation, max-pooling variants:<sup><a href="#r11">11</a></sup><sup><a href="#r44">44</a></sup></p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">2.53%</div><div class="cap">NORB error — best published at the time (2011)</div></div>
+  <div class="figure-card"><div class="num">19.51%</div><div class="cap">CIFAR-10 error — best published at the time (2011)</div></div>
+  <div class="figure-card"><div class="num">0.35%</div><div class="cap">MNIST error — best published at the time (2011)</div></div>
+  <div class="figure-card"><div class="num">40–80&times;</div><div class="cap">GPU speedup vs single-threaded CPU (&ldquo;one day instead of two months&rdquo;)</div></div>
+</div>
+
+<p>Their slides report eight GTX 480/580 cards and the 40&ndash;80&times; speedup against a single-threaded CPU version.<sup><a href="#r12">12</a></sup> Then, in the German Traffic Sign Recognition Benchmark (43 classes), their multi-column committee of CNNs won the final phase at <strong>99.46% correct</strong> — better than the benchmark organizers&rsquo; measured human performance of <strong>98.84% average, 99.22% best individual</strong> (the machine&rsquo;s margin over even the best human was significant, McNemar&rsquo;s test p = 0.01366).<sup><a href="#r13">13</a></sup><sup><a href="#r14">14</a></sup><sup><a href="#r15">15</a></sup> In error terms: human-average error 1.16% vs machine 0.54% — about <strong>2.15&times; fewer errors</strong> (1.16 / 0.54).</p>
+
+<div class="callout honest">
+  <p class="label">Honest figure — &ldquo;better than human,&rdquo; scoped</p>
+  <p>The defensible claim is: <em>first better-than-human result in an international visual pattern-recognition contest</em> (GTSRB final phase, IJCNN 2011), by a <strong>25-network committee</strong>, not a single CNN. The organizers&rsquo; human measurement had people classify isolated sign crops in an unfamiliar interface, which they note &ldquo;does not reflect real traffic.&rdquo; The competition&rsquo;s first stage also printed a conflicting human figure (99.81% in one table vs 98.81% cited elsewhere — possibly a misprint, unconfirmed); the final-phase figures above are the consistent set, confirmed across the organizers&rsquo; paper, the official results table, and contemporary reporting.<sup><a href="#r15">15</a></sup></p>
+</div>
+
+<div class="callout correction">
+  <p class="label">Correction — AlexNet was not the first GPU CNN</p>
+  <p>GPU convolutional networks predate AlexNet twice over. Chellapilla, Puri &amp; Simard (2006) implemented CNNs on pixel-shader GPUs at <strong>3.1&times;&ndash;4.1&times;</strong> CPU speed.<sup><a href="#r10">10</a></sup> Cireşan et al. (2011) then made them flexible, fully online, and record-setting — and AlexNet&rsquo;s own paper cites them, noting its two-GPU columnar scheme is &ldquo;somewhat similar to the &lsquo;columnar&rsquo; CNN employed by Cireşan et al., except that our columns are not independent.&rdquo;<sup><a href="#r20">20</a></sup> AlexNet&rsquo;s novelty was scale plus the full ingredient stack on 1.2 million images — not GPU convolution itself.</p>
+</div>
+
+<p>So by the end of 2011, blocker 3 was effectively gone and blocker 1 had a practical answer (plain supervised gradient descent on GPUs, no pretraining, when data sufficed). What remained was blocker 2: a dataset large and hard enough that winning on it would settle the argument. That dataset was being built in parallel.</p>
+
+<h2 id="imagenet"><span class="era">2006–2010 · Fei-Fei Li, Deng et al.</span>ImageNet: building the dataset</h2>
+
+<p>ImageNet began as an argument about what computer vision was missing. Fei-Fei Li started on the idea in <strong>2006</strong>, joined Princeton as an assistant professor in <strong>2007</strong>, and launched the project there that year — in her TED account, &ldquo;together with Professor Kai Li at Princeton University, we launched the ImageNet project in 2007.&rdquo;<sup><a href="#r19">19</a></sup> She met WordNet co-creator Christiane Fellbaum to discuss building on WordNet (sources place the meeting in 2006&ndash;2007; the range is the safe form).</p>
+
+<h3>The design: WordNet synsets, crowd verification</h3>
+
+<p>Categories are WordNet <strong>synsets</strong> — sets of synonyms naming one concept — inheriting WordNet&rsquo;s IS-A hierarchy (&ldquo;dog&rdquo; is-a &ldquo;mammal&rdquo;). The goal stated by Deng et al.: populate most of WordNet&rsquo;s ~80,000 noun synsets with 500&ndash;1,000 clean, full-resolution images each, roughly 50 million images.<sup><a href="#r16">16</a></sup> Construction ran in two stages:</p>
+
+<ol>
+  <li><strong>Candidate harvesting.</strong> Images pulled from search engines using each synset&rsquo;s synonyms (plus parent-synset words and translations), averaging over 10,000 candidates per synset after deduplication.</li>
+  <li><strong>Human verification.</strong> Amazon Mechanical Turk workers saw each candidate with the synset&rsquo;s definition and voted whether it contained the concept — several independent votes per image, with harder concepts requiring more agreement.</li>
+</ol>
+
+<p>For a developer, the shape of this is familiar: it is a data pipeline with a noisy oracle. The search engine proposes, the crowd disposes, and the agreement threshold is the precision/recall knob. What was new was the scale at which it was run — and the decision to make the <em>ontology</em> (WordNet) do the organizing, so the dataset came with a built-in taxonomy of what &ldquo;similar classes&rdquo; means. That taxonomy matters later: top-5 error (the correct label among the model&rsquo;s five best guesses) is a sensible metric precisely because near-misses among sibling synsets — one dog breed for another — are a different kind of wrong than calling a dog a car.</p>
+
+<h3>The numbers, dated correctly</h3>
+
+<p>The CVPR 2009 paper reported 12 subtrees (mammal, bird, fish, reptile, amphibian, vehicle, furniture, musical instrument, geological formation, tool, flower, fruit) holding <strong>5,247 synsets and 3.2 million images</strong>; an independent check of 80 synsets found average labeling precision of <strong>99.7%</strong>.<sup><a href="#r16">16</a></sup><sup><a href="#r17">17</a></sup> The full labeling run continued to <strong>April 2010</strong> (from July 2008), with a reported <strong>~49,000 workers from 167 countries</strong> filtering <strong>over 160 million candidate images</strong> — figures that trace to Li &amp; Deng&rsquo;s 2017 retrospective via secondary citations, so treat them as reported team figures rather than primary-paper numbers.<sup><a href="#r19">19</a></sup> The full release reached <strong>14,197,122 images across 21,841 synsets</strong>.<sup><a href="#r18">18</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — &ldquo;15 million images in 2009&rdquo; is a dating error</p>
+  <p>The 2009 paper reported <strong>3.2M images / 5,247 synsets</strong>. The <strong>14,197,122 / 21,841</strong> figure is the later full release (the AlexNet paper describes &ldquo;over 15 million labeled high-resolution images in over 22,000 categories&rdquo; and pre-trains on the &ldquo;ImageNet Fall 2011 release&rdquo;). Retellings that credit 49,000 workers with producing 14M images &ldquo;by 2009&rdquo; compress the July 2008&ndash;April 2010 labeling run into the paper&rsquo;s mid-2009 snapshot. Date the 14M figure to the full release (&asymp;2010&ndash;2011), never to the 2009 paper.</p>
+</div>
+
+<p>The contest built on it — the ImageNet Large Scale Visual Recognition Challenge (ILSVRC) — began in <strong>2010</strong>, run with the PASCAL VOC community on a <strong>1,000-class subset</strong> (PASCAL VOC had 20 classes; the jump to 1,000 is the point).<sup><a href="#r19">19</a></sup> The standardized ILSVRC-2012 classification split: <strong>1,281,167 training / 50,000 validation / 100,000 test</strong> images.<sup><a href="#r47">47</a></sup> (The AlexNet paper&rsquo;s &ldquo;150,000 testing images&rdquo; describes ILSVRC as of 2010; the 2012&ndash;2017 standardized test set is 100,000 — do not mix the two.)<sup><a href="#r20">20</a></sup></p>
+
+<p>Blocker 2 was gone. A public, brutal, 1,000-class benchmark now existed, with a two-year track record of hand-engineered winners (28.2% top-5 error in 2010, 25.8% in 2011) setting the bar. What happened next took one team, two gaming GPUs, and five to six days.</p>
+
+<h2 id="alexnet"><span class="era">2012 · Krizhevsky, Sutskever &amp; Hinton</span>AlexNet: the result</h2>
+
+<p>&ldquo;ImageNet Classification with Deep Convolutional Neural Networks&rdquo; (NIPS 2012), entered under the team name <strong>SuperVision</strong>, reported the result that reorganized computer vision:<sup><a href="#r20">20</a></sup><sup><a href="#r41">41</a></sup></p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">15.3%</div><div class="cap">AlexNet top-5 error, ILSVRC-2012 (7-net ensemble — see callout)</div></div>
+  <div class="figure-card"><div class="num">26.2%</div><div class="cap">second-best entry (hand-engineered Fisher vectors)</div></div>
+  <div class="figure-card"><div class="num">60M</div><div class="cap">parameters, ~650,000 neurons, 1000-way softmax</div></div>
+  <div class="figure-card"><div class="num">5–6 days</div><div class="cap">training time on two NVIDIA GTX 580 3GB GPUs</div></div>
+</div>
+
+<p>Top-5 error means: the correct label was <em>not</em> among the model&rsquo;s five highest-probability guesses. The runner-up was not a neural network at all — it was the era&rsquo;s best hand-engineered pipeline (Fisher vectors over SIFT-like features). The margin was not a few tenths, the usual currency of benchmark progress. It was double-digit.</p>
+
+<div class="callout honest">
+  <p class="label">Honest figure — what &ldquo;15.3%&rdquo; actually was</p>
+  <p>The headline number is an <strong>ensemble with extra data</strong>. The paper&rsquo;s Table 2: a single CNN scored <strong>18.2%</strong> top-5 (validation); <strong>5 CNNs</strong> trained on the provided data only scored <strong>16.4%</strong> (test); <strong>7 CNNs</strong>, including two pre-trained on the full Fall 2011 ImageNet release (15M images, 22K categories) and then fine-tuned, scored <strong>15.3%</strong> (test).<sup><a href="#r20">20</a></sup></p>
+  <p>So there are two honest margins: <strong>10.9 points</strong> headline (26.2 &minus; 15.3, a 41.6% relative error reduction) and <strong>9.8 points</strong> on provided data only (26.2 &minus; 16.4). Both are decisive; a careful chapter states which one it is quoting. Even the single network&rsquo;s 18.2% beat the field by 8 points. The ensemble detail does not deflate the result — it tells you the result was not a knife-edge artifact of one lucky run.</p>
+</div>
+
+<h3>Architecture and training</h3>
+
+<p>The network: <strong>5 convolutional layers + 3 fully-connected layers</strong>, ending in a 1000-way softmax.<sup><a href="#r20">20</a></sup> The convolutional stack, for the worked-example bridge later: conv1 has 96 kernels of 11&times;11&times;3 at stride 4 on the 224&times;224&times;3 input; conv2, 256 kernels of 5&times;5&times;48; conv3, 384 kernels of 3&times;3&times;256; conv4, 384 kernels of 3&times;3&times;192; conv5, 256 kernels of 3&times;3&times;192; then two fully-connected layers of 4096 neurons each. The &times;48/&times;192 input depths are the fingerprint of the two-GPU split: kernels in conv2/4/5 connect only to feature maps on their own GPU, while conv3 connects to all — the network was split across the two cards <em>because it did not fit in 3GB</em> of GPU memory. An architectural feature of the most influential network of the decade was a memory workaround.</p>
+
+<p>Training, from the paper: stochastic gradient descent, <strong>batch size 128, momentum 0.9, weight decay 0.0005</strong> (which the authors note was &ldquo;not merely a regularizer: it reduces the model&rsquo;s training error&rdquo;); weights initialized N(0, 0.01&sup2;); biases initialized to 1 in conv layers 2, 4, 5 and the fully-connected hidden layers (&ldquo;providing the ReLUs with positive inputs&rdquo; — remember this when we meet dying ReLUs), 0 elsewhere; initial learning rate <strong>0.01, divided by 10</strong> each time validation error stopped improving (reduced three times); &ldquo;roughly 90 cycles through the training set of 1.2 million images, which took five to six days on two NVIDIA GTX 580 3GB GPUs.&rdquo;<sup><a href="#r20">20</a></sup> A depth ablation in the same paper: removing any middle convolutional layer costs ~2% top-1 — &ldquo;the depth really is important.&rdquo;</p>
+
+<p>None of that paragraph is exotic. SGD with momentum and weight decay is 1980s machinery. The novelty is the <em>stack</em> around it — four ingredients that each answer one of the blockers, plus one that did not survive. That stack is the next section, taken one mechanism at a time.</p>
+
+<h3>The loss: cross-entropy, and what perplexity means</h3>
+
+<p>One piece of machinery has gone unnamed. The softmax ends the network with 1000 probabilities, but backpropagation (Chapter 2) needs one differentiable number saying how wrong they are — the <strong>loss</strong> — to push every weight toward making it smaller. AlexNet&rsquo;s paper states the choice in one sentence: the network &ldquo;maximizes the multinomial logistic regression objective, which is equivalent to maximizing the average across training cases of the log-probability of the correct label under the prediction distribution.&rdquo;<sup><a href="#r20">20</a></sup> Flip the sign and you have the loss every classifier in this project trains on:</p>
+
+<div class="math">For one training example, with p = probability the softmax assigns to the true label:
+
+    L = &minus;ln p          (averaged over examples; natural log, so L is in nats)
+
+L = &minus;z_true + log( e^z_1 + e^z_2 + &hellip; + e^z_1000 )     [the same thing, written in logits]
+&part;L/&part;z_i = p_i &minus; y_i                                   [y = 1 for the true class, 0 elsewhere]</div>
+
+<p>Why the negative logarithm? Two readings agree. Statistically, the probability of the whole training set&rsquo;s labels is the product of the per-example probabilities; the log turns that product into a sum, so minimizing average &minus;ln&nbsp;p is <strong>maximum likelihood</strong> — the weights under which the labels that occurred were most probable.<sup><a href="#r48">48</a></sup> Information-theoretically it is Shannon&rsquo;s quantity: his 1948 theory defines an outcome&rsquo;s self-information (surprisal) as &minus;log&nbsp;p.<sup><a href="#r49">49</a></sup> <strong>Cross-entropy</strong> is the expected surprisal of the true labels under the model&rsquo;s distribution — the average code length for the true labels under a code built for the model&rsquo;s beliefs, splitting into the data&rsquo;s own entropy H(P) plus the extra cost of the model&rsquo;s wrongness, D<sub>KL</sub>(P&parallel;Q).<sup><a href="#r49">49</a></sup> (Chapter 1 met entropy in bits; nats are the same quantity with base-<em>e</em> logs — divide by ln&nbsp;2 &asymp; 0.693 to convert.)</p>
+
+<p>Worked numbers, for a single example. Give the true label p = 0.7 and the loss is &minus;ln&nbsp;0.7 = <strong>0.357 nats</strong>; give it only p = 0.01 and the loss is &minus;ln&nbsp;0.01 = <strong>4.605 nats</strong>. Guessing uniformly over the 1000 classes scores &minus;ln(1/1000) = ln&nbsp;1000 = <strong>6.908 nats</strong> — the baseline every 1000-way classifier must beat. And the penalty has no ceiling: as p &rarr; 0 the loss grows without bound (p = 10<sup>&minus;9</sup> costs 20.7 nats). Confidently wrong is punished harder than vaguely wrong, without limit.</p>
+
+<div class="scroll">
+<table>
+<tr><th class="num">p (probability given to the true label)</th><th class="num">Loss L = &minus;ln p (nats)</th><th class="num">Perplexity e<sup>L</sup></th><th>Reading</th></tr>
+<tr><td class="num">0.9</td><td class="num">0.105</td><td class="num">1.11</td><td>Confident and right</td></tr>
+<tr><td class="num">0.7</td><td class="num">0.357</td><td class="num">1.43</td><td>Leaning right</td></tr>
+<tr><td class="num">0.5</td><td class="num">0.693</td><td class="num">2.00</td><td>As uncertain as a coin flip</td></tr>
+<tr><td class="num">0.1</td><td class="num">2.303</td><td class="num">10</td><td>Torn between ten</td></tr>
+<tr><td class="num">0.01</td><td class="num">4.605</td><td class="num">100</td><td>The truth nearly ruled out</td></tr>
+<tr><td class="num">0.001</td><td class="num">6.908</td><td class="num">1000</td><td>The uniform 1000-way guesser</td></tr>
+</table>
+</div>
+
+<p>Why not Chapter 2&rsquo;s squared error, L = &frac12;(&ycirc; &minus; y)&sup2;? Two reasons, one statistical and one mechanical. Statistically, squared error is the same maximum-likelihood idea applied to a different output distribution: the negative log-likelihood of a Gaussian, right for Chapter 2&rsquo;s real-valued targets.<sup><a href="#r48">48</a></sup> A class label is a categorical draw; its negative log-likelihood is cross-entropy. Mechanically, squared error fails where it matters: its gradient through the softmax carries p(1&minus;p) factors that shrink toward zero as the softmax saturates — the more confidently wrong the model, the weaker the signal to change — and its penalty caps at 1.0 just where the error is largest. Cross-entropy&rsquo;s gradient is the clean <strong>p &minus; y</strong> above: differentiating &minus;z<sub>true</sub> + log&nbsp;&Sigma;e<sup>z</sup> gives p<sub>i</sub> &minus; y<sub>i</sub> directly, because the log in the loss undoes the exp in the softmax.<sup><a href="#r48">48</a></sup> Numbers (illustrative, recomputed here): three classes, logits (&minus;4, 4, 0) with the first true, so p &asymp; (0.0003, 0.9817, 0.0180). Cross-entropy&rsquo;s gradient on the true logit is &minus;0.9997; squared error&rsquo;s is &minus;0.00065 — about <strong>1,500&times; weaker</strong>, at near-maximal error. Bridle made this argument in 1989, proposing probability outputs trained by relative entropy instead of squared error.<sup><a href="#r51">51</a></sup></p>
+
+<p>One last transformation, which the next two chapters report constantly. <strong>Perplexity</strong> is the loss exponentiated back: PPL = e<sup>L</sup>: for one example just 1/p; for an average loss, the geometric mean of the 1/p values. The reading to keep: perplexity is <strong>the effective number of equally likely choices the model is torn between</strong> — Jurafsky &amp; Martin&rsquo;s &ldquo;weighted average branching factor.&rdquo;<sup><a href="#r50">50</a></sup> L = 0.357 nats &rarr; PPL 1.43, nearly decided between about one-and-a-half options; the uniform guesser&rsquo;s L = 6.908 &rarr; PPL <strong>1000</strong>, exactly as perplexed as 1000 equal options — the definition checks itself. For language models the average is per token, so Chapter 4&rsquo;s perplexities (the seq2seq improvement 5.8 &rarr; 4.7; GPT-1&rsquo;s 18.4) are this same number, and Chapter 5&rsquo;s scaling-law quantity, &ldquo;cross-entropy test loss in nats per token,&rdquo; is L itself; exponentiate it for the perplexity. One condition travels with it: perplexities compare only on the same text with the same vocabulary, since a different vocabulary changes what one &ldquo;choice&rdquo; means.<sup><a href="#r50">50</a></sup></p>
+
+<h2 id="ingredients"><span class="era">The recipe</span>The ingredients, mechanically</h2>
+
+<h3>ReLU: remove the tax on depth</h3>
+
+<p>The rectified linear unit is the simplest function in this chapter: <strong>f(x) = max(0, x)</strong>. Below zero, output 0; above zero, output x unchanged. Its derivative is <strong>1 for x &gt; 0</strong> and <strong>0 for x &lt; 0</strong>. That one change deletes blocker 1&rsquo;s arithmetic: a gradient passing through ten active ReLUs is multiplied by 1<sup>10</sup> = <strong>1</strong> — undiminished — where the sigmoid&rsquo;s best case was 0.25<sup>10</sup> = 9.5367&times;10<sup>&minus;7</sup>. Sigmoid taxes every layer at least 4&times;; ReLU taxes active paths 1&times; and blocks inactive paths entirely.</p>
+
+<p>AlexNet did not invent this. Nair &amp; Hinton (2010) introduced rectified linear units for RBMs — each binary unit replaced by infinitely many copies with progressively more negative biases, summed efficiently — and showed they &ldquo;preserve information about relative intensities as information travels through multiple layers,&rdquo; where binary units destroy it.<sup><a href="#r22">22</a></sup> Glorot, Bordes &amp; Bengio (2011) then showed rectifiers match or beat tanh networks while producing <strong>sparse representations with true zeros</strong> (50&ndash;80% zeros in their best-generalizing models) — and, crucially, reach their best performance <em>without unsupervised pretraining</em>.<sup><a href="#r23">23</a></sup> AlexNet cites Nair &amp; Hinton as its source for the term and demonstrates the effect at ImageNet scale.<sup><a href="#r20">20</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — venue and invention</p>
+  <p>Two retelling errors to avoid. First, Nair &amp; Hinton 2010 was a <strong>main ICML 2010 paper</strong> (pp. 807&ndash;814), not a workshop paper — the workshop paper in this lineage is Maas et al.&rsquo;s leaky ReLU (2013), and the two are often swapped.<sup><a href="#r21">21</a></sup> Second, &ldquo;AlexNet invented ReLU&rdquo; is false: the rectifier idea is older still (Householder 1941 as a mathematical abstraction; Fukushima 1969 in hierarchical vision networks, per secondary histories).<sup><a href="#r24">24</a></sup> AlexNet&rsquo;s contribution was proving, at scale, that non-saturating units make large-CNN experimentation feasible at all.</p>
+</div>
+
+<p>The paper&rsquo;s speed claim needs its exact scope. Figure 1 of the AlexNet paper: &ldquo;A four-layer convolutional neural network with ReLUs reaches a 25% training error rate on CIFAR-10 <strong>six times faster</strong> than an equivalent network with tanh neurons. The learning rates for each network were chosen independently to make training as fast as possible. No regularization of any kind was employed.&rdquo;<sup><a href="#r20">20</a></sup> That is <em>iterations to 25% training error</em>, on CIFAR-10, for one 4-layer CNN, with separately tuned learning rates — not wall-clock time, not ImageNet, not a universal 6&times;. The paper&rsquo;s own generalization is the careful one: &ldquo;networks with ReLUs consistently learn several times faster than equivalents with saturating neurons,&rdquo; with the magnitude varying by architecture.</p>
+
+<p>Drive the arithmetic yourself. The slider sets network depth; the toggle picks the activation. The readout is the best-case gradient product — every sigmoid unit exactly at x = 0 (derivative 0.25), every ReLU active (derivative 1), weight factors set to 1 to isolate the activation effect. Real networks are worse for sigmoid (most units sit away from zero) and mixed for ReLU (inactive paths contribute exactly 0) — which is precisely the trade the next paragraph covers.</p>
+
+<div class="lab" id="gradlab">
+  <p class="lab-title">Interactive — the gradient product, depth by depth</p>
+  <div class="btnrow" role="group" aria-label="Activation choice">
+    <button class="btn on" id="btnSigmoid" type="button">Sigmoid (0.25 per layer)</button>
+    <button class="btn" id="btnRelu" type="button">ReLU (1 per active layer)</button>
+  </div>
+  <label for="depthRange" style="font-family:system-ui,sans-serif;font-size:14px">Depth: <span id="depthVal">10</span> layers</label>
+  <input type="range" id="depthRange" min="1" max="20" step="1" value="10" aria-label="Network depth in layers">
+  <div class="grad-readout" id="gradValue">9.5367&times;10<sup>&minus;7</sup></div>
+  <p class="grad-sub" id="gradExplain">Sigmoid, best case: 0.25^10 = 1/1,048,576. A gradient entering layer 10 reaches layer 1 shrunk about a million-fold.</p>
+  <h4 style="font-family:system-ui,sans-serif;font-size:13px;text-transform:uppercase;color:var(--muted);margin:14px 0 4px">Sigmoid product (bar, linear scale)</h4>
+  <div class="barwrap"><div class="bar sig" id="barSig"></div></div>
+  <h4 style="font-family:system-ui,sans-serif;font-size:13px;text-transform:uppercase;color:var(--muted);margin:14px 0 4px">ReLU product, active path (bar, linear scale)</h4>
+  <div class="barwrap"><div class="bar" id="barRelu"></div></div>
+  <p class="small" style="margin:0">Check against the worked example: at depth 10 the sigmoid readout must read 9.5367&times;10<sup>&minus;7</sup> and the ReLU readout 1. Bars are linear, so the sigmoid bar vanishes visually long before the number does — that <em>is</em> the vanishing gradient.</p>
+</div>
+
+<p>ReLU&rsquo;s failure mode is the mirror image of its virtue. A unit whose input is driven permanently negative outputs 0 with gradient exactly 0, and gradient descent can never revive it — the <strong>dying ReLU</strong>. Maas, Hannun &amp; Ng (ICML 2013 workshop) proposed the leaky ReLU (a small positive slope for x &lt; 0) for acoustic models.<sup><a href="#r25">25</a></sup> AlexNet&rsquo;s bias-1 initialization — &ldquo;providing the ReLUs with positive inputs&rdquo; — is the era&rsquo;s practical guard against units dying at initialization.<sup><a href="#r20">20</a></sup> The sparsity Glorot et al. measured (50&ndash;80% true zeros) and the dying-unit failure are the same mechanism seen from two sides: paths that are off carry no gradient, for that example, by design.</p>
+
+<h3>Dropout: an ensemble hiding inside one network</h3>
+
+<p>Sixty million parameters against 1.2 million images is an overfitting machine: without countermeasures the network memorizes the training set instead of learning the task. Dropout is the countermeasure AlexNet credits most. During training, each hidden neuron&rsquo;s output is set to zero with probability <strong>p = 0.5</strong> — independently, per example. Applied in &ldquo;the first two fully-connected layers&rdquo; (the two 4096-unit layers). &ldquo;So every time an input is presented, the neural network samples a different architecture, but all these architectures share weights.&rdquo;<sup><a href="#r20">20</a></sup> Without it, &ldquo;our network exhibits substantial overfitting&rdquo;; with it, convergence takes roughly twice as many iterations — the price of the regularization.</p>
+
+<p>The mechanism is <strong>co-adaptation prevention</strong>. Hinton et al.&rsquo;s July 2012 arXiv paper (the one AlexNet cites as &ldquo;recently-introduced&rdquo;) states it in the abstract: randomly omitting half the feature detectors &ldquo;prevents complex co-adaptations in which a feature detector is only helpful in the context of several other specific feature detectors. Instead, each neuron learns to detect a feature that is generally helpful &hellip; given the combinatorially large variety of internal contexts in which it must operate.&rdquo;<sup><a href="#r26">26</a></sup> The JMLR 2014 full paper sharpens it: dropout works &ldquo;by making the presence of other hidden units unreliable&rdquo; — a unit cannot rely on specific partners to fix its errors, so it must become useful across many random subsets.<sup><a href="#r27">27</a></sup></p>
+
+<p>For a developer: this is the ensemble idea with the ensemble folded into one weight matrix. Srivastava et al.: &ldquo;A neural net with n units can be seen as a collection of <strong>2<sup>n</sup> possible thinned neural networks</strong>. These networks all share weights &hellip; For each presentation of each training case, a new thinned network is sampled and trained.&rdquo;<sup><a href="#r27">27</a></sup> At test time you cannot run 2<sup>4096</sup> networks, so you approximate the (geometric-mean) average of their predictions with a single unthinned network whose outputs are scaled down. Which brings us to the scaling convention — the detail modern frameworks changed, and the one this chapter must get right.</p>
+
+<div class="callout">
+  <p class="label">Worked example (illustrative inputs) — original vs inverted dropout</p>
+  <p>Activations a = [2, &minus;1, 4, 0.5]; mask m = [1, 0, 1, 0] (1 = keep, 0 = drop); p = 0.5.</p>
+  <p><strong>Original dropout (what AlexNet used).</strong> Training output = a &odot; m = [2&middot;1, &minus;1&middot;0, 4&middot;1, 0.5&middot;0] = <strong>[2, 0, 4, 0]</strong> — no rescaling. At test time all units are active but outputs are multiplied by (1&minus;p) = 0.5: <strong>[1, &minus;0.5, 2, 0.25]</strong>. Expectation check, unit 1: training mean = 0.5&middot;2 + 0.5&middot;0 = 1 = test output &#10003;.</p>
+  <p><strong>Inverted dropout (the later framework convention).</strong> Training output = (a &odot; m)/(1&minus;p) = [2, 0, 4, 0]/0.5 = <strong>[4, 0, 8, 0]</strong>. Test time: unchanged, <strong>[2, &minus;1, 4, 0.5]</strong>. Expectation check: 0.5&middot;4 + 0.5&middot;0 = 2 = test output &#10003;.</p>
+  <p>Both preserve the expected activation; they differ only in <em>when</em> the 0.5 factor is applied. AlexNet&rsquo;s text is unambiguous: &ldquo;At test time, we use all the neurons but multiply their outputs by 0.5.&rdquo;<sup><a href="#r20">20</a></sup> Any code you write from this chapter should match the form it claims to implement — the two conventions produce different training-time activations even though their expectations agree.</p>
+</div>
+
+<div class="callout correction">
+  <p class="label">Correction — dropout&rsquo;s origin</p>
+  <p>&ldquo;AlexNet invented dropout&rdquo; is false as stated. Dropout was introduced in the companion arXiv paper by Hinton, Srivastava, Krizhevsky, Sutskever &amp; Salakhutdinov, submitted <strong>3 July 2012</strong> — same group, months before AlexNet&rsquo;s NIPS appearance, with Krizhevsky a co-author of both.<sup><a href="#r26">26</a></sup> The accurate form: dropout, introduced by Hinton&rsquo;s group in mid-2012 and first proven at scale inside AlexNet. The full journal paper is Srivastava et al., <em>JMLR</em> 15 (2014).<sup><a href="#r27">27</a></sup></p>
+</div>
+
+<h3>Data augmentation: invariances taught by example, not by rule</h3>
+
+<p>Here is the anti-expert-system move, and for Stephane&rsquo;s baseline it is the deepest idea in the recipe. An expert system encodes invariance as a rule: <em>if the object shifts two pixels left, it is still a dog</em> — a rule someone must think of, write, and maintain. AlexNet instead <em>shows</em> the network shifted dogs, thousands of times, and lets gradient descent discover that the label does not change. The invariance is learned from examples, not stated. Concretely, two forms:</p>
+
+<ul>
+  <li><strong>Translations + reflections.</strong> Random 224&times;224 patches (and their horizontal reflections) extracted from 256&times;256 images. At test time, five patches (four corners + center) &times; reflections = ten patches, predictions averaged. Without this scheme, &ldquo;our network suffers from substantial overfitting, which would have forced us to use much smaller networks.&rdquo;<sup><a href="#r20">20</a></sup></li>
+  <li><strong>PCA color augmentation.</strong> Principal components of RGB pixel values over the training set; each training image gets added multiples of those components with magnitudes proportional to eigenvalue &times; &alpha;, &alpha; ~ N(0, 0.1), redrawn every time the image is used. &ldquo;This scheme reduces the top-1 error rate by over 1%.&rdquo; The rationale is an invariance stated once, at the dataset level: object identity does not change with illumination intensity or color. Augmentation ran on CPU in Python while the GPU trained the previous batch — &ldquo;in effect, computationally free.&rdquo;<sup><a href="#r20">20</a></sup></li>
+</ul>
+
+<div class="callout honest">
+  <p class="label">Honest figure — &ldquo;2048&times; more data&rdquo;</p>
+  <p>The paper states the translation/reflection scheme &ldquo;increases the size of our training set by a factor of <strong>2048</strong>&rdquo; (32&times;32&times;2).<sup><a href="#r20">20</a></sup> Counting distinct crop positions inclusively — a 224 crop in a 256 image has 256&minus;224+1 = 33 positions per axis — the distinct-patch count is 33&times;33&times;2 = <strong>2,178</strong>. Either way, the paper itself stresses the catch: the examples are &ldquo;of course, highly interdependent.&rdquo; Augmentation multiplies <em>views</em>, not independent data. It teaches invariances; it does not add information about new objects. That distinction is why augmentation and dropout are complements, not substitutes: one says &ldquo;these transformations don&rsquo;t change the answer,&rdquo; the other says &ldquo;don&rsquo;t memorize the training set&rsquo;s accidents.&rdquo;</p>
+</div>
+
+<h3>Overlapping pooling, and the ingredient that did not survive</h3>
+
+<p><strong>Overlapping pooling.</strong> Pooling units spaced s pixels apart, each summarizing a z&times;z neighborhood. AlexNet uses <strong>s = 2, z = 3</strong> throughout — 3&times;3 pools at stride 2, so neighboring pooled units share input cells. Against the non-overlapping s = 2, z = 2 scheme of equivalent output size, it &ldquo;reduces the top-1 and top-5 error rates by <strong>0.4% and 0.3%</strong>, respectively,&rdquo; and overlapping-pooling models &ldquo;find it slightly more difficult to overfit.&rdquo;<sup><a href="#r20">20</a></sup> The convolution section below works the simpler non-overlapping form by hand and says so plainly.</p>
+
+<p><strong>Local response normalization (LRN).</strong> After ReLU in conv layers 1&ndash;2, each activation is divided by (k + &alpha;&middot;&Sigma; neighboring-channel activations&sup2;)<sup>&beta;</sup> over n = 5 adjacent kernel maps, with <strong>k = 2, &alpha; = 10<sup>&minus;4</sup>, &beta; = 0.75</strong> — a lateral-inhibition scheme borrowed from real neurons&rsquo; brightness normalization. The paper claims it &ldquo;reduces our top-1 and top-5 error rates by <strong>1.4% and 1.2%</strong>, respectively.&rdquo;<sup><a href="#r20">20</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — LRN did not replicate</p>
+  <p>Simonyan &amp; Zisserman (VGG, 2014) ablated it directly: configuration A scored <strong>29.6% top-1 / 10.4% top-5</strong> (validation) against A-LRN&rsquo;s <strong>29.7% / 10.5%</strong> — &ldquo;Local response normalization does not improve ILSVRC performance in the A-LRN comparison and increases memory consumption and computation time.&rdquo;<sup><a href="#r28">28</a></sup><sup><a href="#r29">29</a></sup> VGG&rsquo;s deeper networks omit it. AlexNet&rsquo;s reported 1.2-point top-5 gain did not survive as a general ingredient; present LRN as a period detail. (Batch normalization, 2015, later took over the normalization role — a different mechanism, and a story for the scaling chapters.) The lesson generalizes: a winning recipe&rsquo;s ingredient list is a hypothesis, and ablations — not the trophy — decide which ingredients were load-bearing.</p>
+</div>
+
+<h2 id="convolution"><span class="era">Worked example</span>Convolution, worked in full</h2>
+
+<p>Everything above rests on one operation, and it is worth doing by hand once, completely — because once you have, AlexNet&rsquo;s conv1 (96 kernels of 11&times;11&times;3) is the same loop with bigger constants. A convolution slides a small <strong>kernel</strong> (a grid of weights) across the image; at each position it multiplies the kernel element-wise against the image patch underneath and sums. The kernel is the feature detector. In an expert system you would <em>write</em> this detector — &ldquo;a vertical edge is bright-minus-dark across a boundary.&rdquo; In a convnet the kernel&rsquo;s numbers are <em>learned</em> by backpropagation, like every other weight. The detector below is hand-set so the arithmetic is checkable; a trained conv1 kernel that ends up looking like it got there by gradient descent, not by being told what an edge is.</p>
+
+<h3>The setup (illustrative values)</h3>
+
+<p>A 5&times;5 grayscale image with a vertical edge — left three columns dark (20), right two bright (200), every row identical — and a vertical-edge kernel [[&minus;1,0,1],[&minus;1,0,1],[&minus;1,0,1]]. Stride 1, no padding, so the output is (5&minus;3)/1+1 = 3 cells wide: a 3&times;3 feature map. Each output is nine multiply-adds: O(r,c) = &Sigma;<sub>i</sub> &Sigma;<sub>j</sub> K[i][j]&middot;Image[r+i][c+j].</p>
+
+<div class="math">Image (5&times;5)              Kernel (3&times;3)
+ 20  20  20 200 200        -1  0  1
+ 20  20  20 200 200        -1  0  1
+ 20  20  20 200 200        -1  0  1
+ 20  20  20 200 200
+ 20  20  20 200 200
+
+All nine outputs (each = sum of 9 products; rows are identical,
+so each output = 3 &times; (-left + 0&middot;middle + right) over its window):
+
+O(1,1) cols 1-3: (-1&middot;20+0&middot;20+1&middot;20) &times;3 = 0+0+0       = 0
+O(1,2) cols 2-4: (-1&middot;20+0&middot;20+1&middot;200) &times;3 = 180+180+180 = 540
+O(1,3) cols 3-5: (-1&middot;20+0&middot;200+1&middot;200) &times;3 = 180+180+180 = 540
+O(2,1): 0+0+0 = 0        O(2,2): 180+180+180 = 540   O(2,3): 540
+O(3,1): 0+0+0 = 0        O(3,2): 180+180+180 = 540   O(3,3): 540
+
+Feature map:  [[0, 540, 540],
+               [0, 540, 540],
+               [0, 540, 540]]</div>
+
+<p>Reading the map: the kernel responds <strong>540</strong> (= 3 rows &times; 180 contrast) wherever its window contains the dark&rarr;bright transition, and <strong>0</strong> in flat regions. The response spans two output columns because the 3-wide kernel &ldquo;sees&rdquo; the edge from two positions — edge localization sharpens only with smaller kernels or learned filters (exactly what Zeiler &amp; Fergus diagnosed in AlexNet&rsquo;s 11&times;11 first layer in 2013).<sup><a href="#r33">33</a></sup> Applying ReLU changes nothing here; every value is already &ge; 0. Note the sign convention: this kernel fires on dark-to-bright left-to-right transitions. Its negation would fire on bright-to-dark. A learned kernel bank contains both polarities, plus horizontal, diagonal, and blob detectors — the first layer of a trained convnet looks like a small dictionary of such patterns, none of them programmed.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 285" role="img" aria-label="Convolution diagram: 5 by 5 image with vertical edge, 3 by 3 vertical-edge kernel, 3 by 3 output with 0 and 540 values">
+  <text x="135" y="26" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">image 5&times;5 (20 dark, 200 bright)</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" text-anchor="middle">
+    <rect x="30" y="40" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="51" y="67">20</text>
+    <rect x="72" y="40" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="93" y="67">20</text>
+    <rect x="114" y="40" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="135" y="67">20</text>
+    <rect x="156" y="40" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="177" y="67">200</text>
+    <rect x="198" y="40" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="219" y="67">200</text>
+    <rect x="30" y="82" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="51" y="109">20</text>
+    <rect x="72" y="82" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="93" y="109">20</text>
+    <rect x="114" y="82" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="135" y="109">20</text>
+    <rect x="156" y="82" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="177" y="109">200</text>
+    <rect x="198" y="82" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="219" y="109">200</text>
+    <rect x="30" y="124" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="51" y="151">20</text>
+    <rect x="72" y="124" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="93" y="151">20</text>
+    <rect x="114" y="124" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="135" y="151">20</text>
+    <rect x="156" y="124" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="177" y="151">200</text>
+    <rect x="198" y="124" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="219" y="151">200</text>
+    <rect x="30" y="166" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="51" y="193">20</text>
+    <rect x="72" y="166" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="93" y="193">20</text>
+    <rect x="114" y="166" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="135" y="193">20</text>
+    <rect x="156" y="166" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="177" y="193">200</text>
+    <rect x="198" y="166" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="219" y="193">200</text>
+    <rect x="30" y="208" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="51" y="235">20</text>
+    <rect x="72" y="208" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="93" y="235">20</text>
+    <rect x="114" y="208" width="42" height="42" fill="#e8e2d4" stroke="#ddd5c7"/><text x="135" y="235">20</text>
+    <rect x="156" y="208" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="177" y="235">200</text>
+    <rect x="198" y="208" width="42" height="42" fill="#fdf3d8" stroke="#ddd5c7"/><text x="219" y="235">200</text>
+    <rect x="72" y="40" width="126" height="126" fill="none" stroke="#7a4a12" stroke-width="3"/>
+  </g>
+  <text x="135" y="272" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#7a4a12">outlined window &rarr; O(1,2) = 540</text>
+  <text x="363" y="70" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">kernel: vertical edge</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" text-anchor="middle">
+    <rect x="300" y="82" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="321" y="109">&minus;1</text>
+    <rect x="342" y="82" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="363" y="109">0</text>
+    <rect x="384" y="82" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="405" y="109">1</text>
+    <rect x="300" y="124" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="321" y="151">&minus;1</text>
+    <rect x="342" y="124" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="363" y="151">0</text>
+    <rect x="384" y="124" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="405" y="151">1</text>
+    <rect x="300" y="166" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="321" y="193">&minus;1</text>
+    <rect x="342" y="166" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="363" y="193">0</text>
+    <rect x="384" y="166" width="42" height="42" fill="#ffffff" stroke="#ddd5c7"/><text x="405" y="193">1</text>
+  </g>
+  <polygon points="448,138 478,145 448,152" fill="#7a4a12"/>
+  <text x="584" y="49" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">output 3&times;3</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" text-anchor="middle">
+    <rect x="500" y="61" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="528" y="96">0</text>
+    <rect x="556" y="61" width="56" height="56" fill="#f3e9d8" stroke="#7a4a12" stroke-width="3"/><text x="584" y="96">540</text>
+    <rect x="612" y="61" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="640" y="96">540</text>
+    <rect x="500" y="117" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="528" y="152">0</text>
+    <rect x="556" y="117" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="584" y="152">540</text>
+    <rect x="612" y="117" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="640" y="152">540</text>
+    <rect x="500" y="173" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="528" y="208">0</text>
+    <rect x="556" y="173" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="584" y="208">540</text>
+    <rect x="612" y="173" width="56" height="56" fill="#ffffff" stroke="#ddd5c7"/><text x="640" y="208">540</text>
+  </g>
+</svg>
+<figcaption>The worked convolution, drawn from its actual numbers: the 5&times;5 image (20 dark, 200 bright), the vertical-edge kernel [[&minus;1,0,1],[&minus;1,0,1],[&minus;1,0,1]], and the 3&times;3 output [[0,540,540],[0,540,540],[0,540,540]]. The outlined window (image columns 2&ndash;4, rows 1&ndash;3) produces the highlighted output cell O(1,2) = 180+180+180 = 540.</figcaption>
+</figure>
+
+<p>Now run it yourself. The playground below holds the same image. Click any output cell (or step through the nine positions) to see the nine multiply-add terms and the sum; switch kernels to see what each detector finds in the same image. The vertical-edge kernel must reproduce the nine sums above exactly — that is your check that the playground is honest.</p>
+
+<div class="lab" id="convlab">
+  <p class="lab-title">Interactive — convolution playground</p>
+  <div class="btnrow" role="group" aria-label="Kernel choice">
+    <button class="btn on" id="kV" type="button">Vertical edge</button>
+    <button class="btn" id="kH" type="button">Horizontal edge</button>
+    <button class="btn" id="kB" type="button">Blur (&divide;9)</button>
+    <button class="btn" id="kI" type="button">Identity</button>
+  </div>
+  <div class="lab-row">
+    <div class="lab-col">
+      <h4>Image 5&times;5</h4>
+      <div class="grid5" id="imgGrid"></div>
+    </div>
+    <div class="lab-col">
+      <h4>Kernel 3&times;3</h4>
+      <div class="grid3" id="kernGrid"></div>
+    </div>
+    <div class="lab-col">
+      <h4>Output 3&times;3 (tap a cell)</h4>
+      <div class="grid3" id="outGrid"></div>
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="btnPrev" type="button">&larr; Prev position</button>
+    <button class="btn" id="btnNext" type="button">Next position &rarr;</button>
+    <button class="btn" id="btnFill" type="button">Fill all outputs</button>
+  </div>
+  <div class="terms" id="terms">Loading&hellip;</div>
+  <p class="small" style="margin:10px 0 0">Predict before you tap: the horizontal-edge kernel [[&minus;1,&minus;1,&minus;1],[0,0,0],[1,1,1]] on this image should find <em>nothing</em> — every row is identical, so top-minus-bottom cancels everywhere. Blur should return local averages (20, 80, 140 across each row). Identity should copy the center pixel of each window (20, 20, 200). If the playground disagrees with your prediction, one of you has a bug — check the nine terms.</p>
+  <noscript><p class="small">The playground needs JavaScript; the static worked example above carries the same numbers.</p></noscript>
+</div>
+
+<h3>Max-pooling: keep the strongest evidence, drop the address</h3>
+
+<p>Pooling needs an even-sized map for a clean 2&times;2/stride-2 demonstration, so — stated plainly — the pooling input below is a <em>separate illustrative</em> 4&times;4 feature map (values chosen so each block&rsquo;s maximum is unambiguous; the 540s echo the convolution output above). 2&times;2 max-pooling at stride 2 (non-overlapping) gives a 2&times;2 output:</p>
+
+<div class="math">Illustrative 4&times;4 feature map:
+   0 540 120  30
+  45 540 540   0
+  10  60 200 540
+   0   5 540  90
+
+Top-left block     {0, 540, 45, 540}    &rarr; max = 540
+Top-right block    {120, 30, 540, 0}    &rarr; max = 540
+Bottom-left block  {10, 60, 0, 5}       &rarr; max = 60
+Bottom-right block {200, 540, 540, 90}  &rarr; max = 540
+
+Pooled map:  [[540, 540],
+              [ 60, 540]]</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 270" role="img" aria-label="Max-pooling diagram: 4 by 4 feature map pooled in 2 by 2 blocks to a 2 by 2 output 540, 540, 60, 540">
+  <text x="160" y="26" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">feature map 4&times;4 (illustrative)</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" text-anchor="middle">
+    <rect x="60" y="40" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="85" y="71">0</text>
+    <rect x="110" y="40" width="50" height="50" fill="#f3e9d8" stroke="#ddd5c7"/><text x="135" y="71" font-weight="700">540</text>
+    <rect x="160" y="40" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="185" y="71">120</text>
+    <rect x="210" y="40" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="235" y="71">30</text>
+    <rect x="60" y="90" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="85" y="121">45</text>
+    <rect x="110" y="90" width="50" height="50" fill="#f3e9d8" stroke="#ddd5c7"/><text x="135" y="121" font-weight="700">540</text>
+    <rect x="160" y="90" width="50" height="50" fill="#f3e9d8" stroke="#ddd5c7"/><text x="185" y="121" font-weight="700">540</text>
+    <rect x="210" y="90" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="235" y="121">0</text>
+    <rect x="60" y="140" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="85" y="171">10</text>
+    <rect x="110" y="140" width="50" height="50" fill="#f3e9d8" stroke="#ddd5c7"/><text x="135" y="171" font-weight="700">60</text>
+    <rect x="160" y="140" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="185" y="171">200</text>
+    <rect x="210" y="140" width="50" height="50" fill="#f3e9d8" stroke="#ddd5c7"/><text x="235" y="171" font-weight="700">540</text>
+    <rect x="60" y="190" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="85" y="221">0</text>
+    <rect x="110" y="190" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="135" y="221">5</text>
+    <rect x="160" y="190" width="50" height="50" fill="#f3e9d8" stroke="#ddd5c7"/><text x="185" y="221" font-weight="700">540</text>
+    <rect x="210" y="190" width="50" height="50" fill="#ffffff" stroke="#ddd5c7"/><text x="235" y="221">90</text>
+    <rect x="60" y="40" width="100" height="100" fill="none" stroke="#7a4a12" stroke-width="2.5"/>
+    <rect x="160" y="40" width="100" height="100" fill="none" stroke="#7a4a12" stroke-width="2.5"/>
+    <rect x="60" y="140" width="100" height="100" fill="none" stroke="#7a4a12" stroke-width="2.5"/>
+    <rect x="160" y="140" width="100" height="100" fill="none" stroke="#7a4a12" stroke-width="2.5"/>
+  </g>
+  <text x="160" y="262" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="#7a4a12">2&times;2 blocks, stride 2; shaded cells are block maxima</text>
+  <polygon points="330,133 360,140 330,147" fill="#7a4a12"/>
+  <text x="470" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#5b564d">pooled 2&times;2</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" text-anchor="middle">
+    <rect x="410" y="90" width="60" height="60" fill="#f3e9d8" stroke="#ddd5c7"/><text x="440" y="127">540</text>
+    <rect x="470" y="90" width="60" height="60" fill="#f3e9d8" stroke="#ddd5c7"/><text x="500" y="127">540</text>
+    <rect x="410" y="150" width="60" height="60" fill="#ffffff" stroke="#ddd5c7"/><text x="440" y="187">60</text>
+    <rect x="470" y="150" width="60" height="60" fill="#f3e9d8" stroke="#ddd5c7"/><text x="500" y="187">540</text>
+  </g>
+</svg>
+<figcaption>2&times;2 max-pooling at stride 2 on the illustrative 4&times;4 map [[0,540,120,30],[45,540,540,0],[10,60,200,540],[0,5,540,90]], giving [[540,540],[60,540]]. Shaded cells are each block&rsquo;s maximum (the top-left and bottom-right blocks each contain two 540s; either way the block max is 540).</figcaption>
+</figure>
+
+<p>Pooling keeps the strongest evidence in each neighborhood and discards exact position within the block: shift the edge one pixel and the pooled output can stay identical, at the cost of spatial precision. That trade — a little translation invariance bought with resolution — is the same bargain augmentation makes from the data side. (AlexNet&rsquo;s pooling was <em>overlapping</em>, 3&times;3 neighborhoods at stride 2; the demo above uses the simpler non-overlapping form, and the difference is exactly the shared input cells.)</p>
+
+<p>Now assemble the mental model. Convolution: learned local detectors, swept everywhere (weight sharing — one kernel, every position, so an edge detector learned at the top-left works at the bottom-right for free). ReLU: keep positive evidence, zero the rest, gradients intact. Pooling: shrink the map, keep the maxima. Repeat five times, then two wide fully-connected layers with dropout, then a 1000-way softmax. Every number in that stack except the architecture choices was found by the 1986 algorithm. Which raises the question the next section answers with the benchmark&rsquo;s own record: how fast did the rest of the field follow?</p>
+
+<h2 id="changed"><span class="era">2010–2015 · The aftermath</span>What changed, and what did not</h2>
+
+<h3>The benchmark&rsquo;s record</h3>
+
+<p>The fastest way to see 2012&rsquo;s effect is the contest&rsquo;s own table. Top-5 classification error, winning entry each year, with the protocol stated per row — because, as AlexNet&rsquo;s 15.3% taught us, the protocol is part of the number:<sup><a href="#r31">31</a></sup><sup><a href="#r30">30</a></sup></p>
+
+<div class="scroll">
+<table>
+<tr><th>Year</th><th>Winning entry</th><th>Top-5 error</th><th>Protocol / approach</th></tr>
+<tr><td>2010</td><td>NEC-UIUC</td><td><strong>28.2%</strong></td><td>SIFT + LBP features, nonlinear coding, stochastic SVM — hand-engineered features</td></tr>
+<tr><td>2011</td><td>XRCE (Xerox)</td><td><strong>25.8%</strong></td><td>Fisher vectors + product quantization, linear SVMs — hand-engineered features</td></tr>
+<tr><td>2012</td><td>SuperVision (AlexNet)</td><td><strong>15.3%</strong> with extra data; <strong>16.4%</strong> provided-data only</td><td>Deep CNN; 7-net ensemble incl. Fall-2011 pretraining (15.3%) / 5-net ensemble (16.4%); runner-up Fisher vectors 26.2%<sup><a href="#r20">20</a></sup></td></tr>
+<tr><td>2013</td><td>Clarifai</td><td><strong>11.2%</strong> with ImageNet-22k extra data; <strong>11.7%</strong> provided-data only</td><td>Ensemble of large CNNs; architectures chosen via Zeiler &amp; Fergus deconvolutional visualization<sup><a href="#r32">32</a></sup></td></tr>
+<tr><td>2014</td><td>GoogLeNet</td><td><strong>6.7%</strong></td><td>22-layer Inception network; 7-model ensemble, 144 crops/image. VGG 2nd at <strong>7.3%</strong> (7-model ensemble)<sup><a href="#r34">34</a></sup><sup><a href="#r28">28</a></sup></td></tr>
+<tr><td>2015</td><td>MSRA (ResNet)</td><td><strong>3.57%</strong></td><td>Ensemble of residual nets up to 152 layers; single 152-layer model 4.49% top-5 validation<sup><a href="#r35">35</a></sup></td></tr>
+</table>
+</div>
+
+<div class="callout correction">
+  <p class="label">Correction — &ldquo;ZFNet won 2013 at 11.2%&rdquo; conflates two things</p>
+  <p>The 2013 classification winner was <strong>Clarifai</strong> (Zeiler&rsquo;s company): an ensemble of CNNs whose architectures were selected using the Zeiler &amp; Fergus deconvolutional visualization technique — <strong>11.7%</strong> provided-data only, <strong>11.2%</strong> with ImageNet-22k extra data.<sup><a href="#r32">32</a></sup> The ZFNet architecture from the Zeiler &amp; Fergus paper itself (first-layer 7&times;7 stride-2 filters replacing AlexNet&rsquo;s 11&times;11 stride-4) scored about <strong>16.1&ndash;16.5%</strong> single-net and <strong>14.8%</strong> as a 6-net ensemble in the paper&rsquo;s own experiments (the 16.1 vs 16.5 spread is likely a test/validation protocol difference).<sup><a href="#r33">33</a></sup><sup><a href="#r34">34</a></sup> &ldquo;ZFNet won ILSVRC 2013 at 11.2%&rdquo; merges the paper&rsquo;s architecture with Clarifai&rsquo;s winning ensemble. Do not print it in that form.</p>
+</div>
+
+<p>Two honesties about the curve. First, <strong>ensembles and test-time crops inflate every headline</strong>: 2012&rsquo;s 15.3% is 7 nets + extra data (single net 18.2% validation); 2014&rsquo;s 6.67% is 7 models &times; 144 crops (single model, single crop: 10.07% validation); 2015&rsquo;s 3.57% is a 6-model ensemble (single 152-layer: 4.49% validation).<sup><a href="#r34">34</a></sup><sup><a href="#r35">35</a></sup> The year-on-year ordering is robust; the architecture-only improvements are smaller than the headline deltas. Second, the famous comparison point:</p>
+
+<div class="callout honest">
+  <p class="label">Honest figure — &ldquo;human 5.1%&rdquo; is one person, 1,500 images</p>
+  <p>The &ldquo;human-level&rdquo; 5.1% top-5 error comes from Russakovsky et al.&rsquo;s measurement with <strong>two expert annotators</strong> using an interface listing all 1,000 classes, each with 13 example training images. Annotator A1 (Andrej Karpathy, who built the interface) trained on 500 validation images, then labeled a <strong>random sample of 1,500 test images at 5.1%</strong> top-5 error (GoogLeNet scored 6.8% on the same 1,500; its full-test error was 6.7%). Annotator A2 labeled 258 images at <strong>12.0%</strong>. On the 204 images both labeled, counting an image correct if <em>either</em> annotator was right gives ~2.4%.<sup><a href="#r36">36</a></sup><sup><a href="#r37">37</a></sup></p>
+  <p>So 5.1% is one highly trained annotator on 1,500 images (binomial standard error &asymp; 0.57 points) — not a species constant. ResNet&rsquo;s 3.57% (2015) sits below it by 1.53 points, more than that standard error, but the honest sentence remains: <em>below the 5.1% measured for one trained annotator on a 1,500-image sample</em>. The task also includes ~120 dog breeds among its 1,000 classes, where fine-grained distinctions dominated the human errors.</p>
+</div>
+
+<h3>&ldquo;Vision switched&rdquo; — in sourced form</h3>
+
+<p>The claim that computer vision converted within a year is usually asserted; here it is measured. Russakovsky et al. (2015), the organizers&rsquo; retrospective: ILSVRC2013 drew <strong>24 teams, &ldquo;compared to 21 in the previous three years combined,&rdquo;</strong> and &ldquo;following the success of the deep learning-based method in 2012, <strong>the vast majority of entries in 2013 used deep convolutional neural networks</strong> in their submission.&rdquo; In 2014 (36 teams, 123 entries) &ldquo;almost all teams used convolutional neural networks as the basis for their submission,&rdquo; and classification error &ldquo;was almost halved since ILSVRC2013.&rdquo;<sup><a href="#r30">30</a></sup> Scope it correctly: this evidences a one-year switch <em>among ILSVRC competitors</em> — the field&rsquo;s central benchmark — not an instantaneous conversion of every vision lab on Earth. &ldquo;Within a year, the benchmark&rsquo;s entrants had switched to deep CNNs&rdquo; is the defensible sentence, and it is strong enough.</p>
+
+<p>The money followed the same curve. Hinton, Krizhevsky &amp; Sutskever incorporated <strong>DNNresearch</strong> in late 2012 — three employees, no product — and Google acquired it, the deal closing <strong>12 March 2013</strong>.<sup><a href="#r38">38</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">Honest figure — the $44 million was never officially disclosed</p>
+  <p>The price is <strong>reportedly $44 million</strong>. No source in this chapter&rsquo;s research contains an official Google disclosure; the figure traces to Cade Metz&rsquo;s reporting (interviews with participants), published in <em>Wired</em> in 2021 and excerpted from his book <em>Genius Makers</em> (Dutton, 2021, print): a four-bidder auction (Google, Microsoft, Baidu, DeepMind) held during NIPS 2012, with Hinton stopping the bidding at $44M and choosing Google.<sup><a href="#r39">39</a></sup><sup><a href="#r46">46</a></sup> The auction details are a single-source chain via Metz — usable as &ldquo;Metz reports&hellip;&rdquo;, not as audited fact. What is solid: the company, the acquirer, and the 12 March 2013 closing date.<sup><a href="#r38">38</a></sup></p>
+</div>
+
+<h3>What did not change</h3>
+
+<p>Step back and inventory the novelty, because the honest inventory is the chapter&rsquo;s real conclusion. The <strong>learning algorithm</strong> was 1986&rsquo;s: backpropagation, SGD, momentum. The <strong>architecture idea</strong> was LeCun&rsquo;s 1989: local receptive fields, shared weights, pooling. The <strong>gradient problem</strong> had been named in 1991&ndash;1994, in the Hochreiter thesis tradition and Bengio et al.&rsquo;s latching-vs-trainability analysis.<sup><a href="#r42">42</a></sup><sup><a href="#r43">43</a></sup> Even the runway had already produced a better-than-human contest result in 2011.<sup><a href="#r45">45</a></sup> What was new in 2012 was the <em>conjunction</em>: scale (60M parameters, 90 epochs), data (1.2M labeled images, ~4,100&times; the training pixel volume of MNIST), GPUs (two consumer cards, 5&ndash;6 days), and the ingredient stack (ReLU, dropout, augmentation, overlapping pooling) that let the old algorithm survive at that scale. Remove any one and the dam holds.</p>
+
+<p>And one frontier did not fall. Everything in this chapter is about <em>images</em> — fixed-size grids where convolution&rsquo;s locality prior fits. Sequences — language, speech, time series — still belonged to recurrent networks, with Bengio et al.&rsquo;s 1994 trade-off intact: latch or learn, not both. The 1991 thesis tradition had already produced a partial answer (LSTM, 1997, with its constant-error-flow self-connection), but the sequence problem at scale waited for a different architectural idea entirely. That is Chapter 4.</p>
+
+<h2 id="implement"><span class="era">For the developer</span>Implement it yourself</h2>
+
+<p>Two short programs carry this chapter: the convolution loop, and the gradient product. Both run as written.</p>
+
+<h3>Convolution as nested loops</h3>
+
+<pre class="code"><code># Convolution + max-pool: the chapter's worked examples, runnable.
+# Expected output:
+#   [[0, 540, 540], [0, 540, 540], [0, 540, 540]]
+#   [[540, 540], [60, 540]]
+image = [[20, 20, 20, 200, 200] for _ in range(5)]   # vertical edge
+kernel = [[-1, 0, 1],
+          [-1, 0, 1],
+          [-1, 0, 1]]                                # vertical-edge detector
+
+def convolve(img, k):
+    H, W = len(img), len(img[0])
+    kh, kw = len(k), len(k[0])
+    out = []
+    for r in range(H - kh + 1):          # stride 1, no padding
+        row = []
+        for c in range(W - kw + 1):
+            s = 0
+            for i in range(kh):
+                for j in range(kw):
+                    s += k[i][j] * img[r + i][c + j]   # nine multiply-adds
+            row.append(s)
+        out.append(row)
+    return out
+
+def maxpool2(m):                          # 2x2 blocks, stride 2
+    return [[max(m[r][c], m[r][c+1], m[r+1][c], m[r+1][c+1])
+             for c in range(0, len(m[0]), 2)]
+            for r in range(0, len(m), 2)]
+
+print(convolve(image, kernel))
+pool_in = [[0, 540, 120, 30],
+           [45, 540, 540, 0],
+           [10, 60, 200, 540],
+           [0, 5, 540, 90]]
+print(maxpool2(pool_in))
+# Scale check: AlexNet conv1 = this loop with 96 kernels of 11x11x3,
+# stride 4, over 224x224x3. Same code shape; the GPU is what changed.</code></pre>
+
+<h3>The gradient chain</h3>
+
+<pre class="code"><code># Best-case gradient product through D layers (weights set to 1
+# to isolate the activation effect, as in the chapter's slider).
+for D in (1, 2, 3, 4, 5, 10, 20):
+    sig = 0.25 ** D          # sigmoid: max derivative 0.25 per layer
+    relu = 1.0 ** D          # ReLU: derivative 1 on active paths
+    print(D, sig, relu)
+# D=10 must print 9.5367431640625e-07  (= 1/1048576) and 1.0.
+# Real sigmoid factors are smaller (units sit away from x=0);
+# real ReLU paths are 1 where active, exactly 0 where inactive.</code></pre>
+
+<p class="small">Two exercises worth the twenty minutes: (1) <strong>Train the playground kernel on a horizontal edge by hand.</strong> Replace the image with a horizontal edge (top rows 20, bottom rows 200) and compute all nine outputs for the horizontal kernel [[&minus;1,&minus;1,&minus;1],[0,0,0],[1,1,1]] before touching the code — then check yourself with <code>convolve</code> above. (You should find the mirror of the vertical case: a 540 band where windows straddle the boundary, 0 elsewhere.) (2) <strong>Extend the gradient math to tanh.</strong> tanh&rsquo;s derivative is 1&minus;tanh&sup2;(x): exactly 1 at x = 0, below 1 everywhere else. Suppose a typical saturated-ish unit contributes 0.9 per layer: compute 0.9<sup>20</sup> and compare it against sigmoid&rsquo;s 0.25<sup>20</sup> and ReLU&rsquo;s 1<sup>20</sup>. (Check: 0.9<sup>20</sup> &asymp; 0.1216 — tanh buys you orders of magnitude over sigmoid and still loses 88% of the gradient in 20 layers. That gap is why &ldquo;several times faster&rdquo; mattered.)</p>
+
+<div class="next-chapter">
+  <p style="margin:0"><strong>Next:</strong> Chapter 4 takes up sequences — the problem convolution could not touch. Recurrent networks, the latching trade-off of 1994, and the 2017 architecture that replaced recurrence with attention.</p>
+</div>
+
+<h2 id="references">References</h2>
+
+<div class="refs-note">
+<p style="margin:0"><strong>How to read these references.</strong> Numbered entries are web sources, linked only where a verbatim URL was verified in the research for this chapter; every figure on the page traces to one of these entries or to the print sources below. Print sources are marked <span class="ptag">print</span> and given as full citations with no link — a missing link means the source is a book, paper, or thesis, not that it is unverified. Where a figure is disputed or rests on a single reporting chain (the traffic-sign human baseline, the &ldquo;human 5.1%,&rdquo; the DNNresearch price), the page says so at the figure itself and gives the sourced range or attribution instead of a bare number. Worked examples labelled illustrative use values chosen for hand-checkable arithmetic; their arithmetic was recomputed exactly for this chapter, and the two interactive elements reproduce the same numbers live.</p>
+</div>
+
+<h3>Web sources</h3>
+<ol class="refs">
+  <li id="r1">Hochreiter 1991 vanishing/exploding gradients (Schmidhuber&rsquo;s thesis summary): <a href="http://www.idsia.ch/~juergen/fundamentaldeeplearningproblem.html">http://www.idsia.ch/~juergen/fundamentaldeeplearningproblem.html</a></li>
+  <li id="r2">Vanishing gradient mechanism (sigmoid &le; 0.25, tanh &le; 1): <a href="https://aiwiki.ai/wiki/vanishing_gradient_problem">https://aiwiki.ai/wiki/vanishing_gradient_problem</a></li>
+  <li id="r3">Bengio, Simard &amp; Frasconi 1994, PubMed abstract record (latching trade-off): <a href="https://pubmed.ncbi.nlm.nih.gov/18267787/">https://pubmed.ncbi.nlm.nih.gov/18267787/</a></li>
+  <li id="r4">MNIST 60,000 / 10,000 split: <a href="https://en.wikipedia.org/wiki/MNIST_database">https://en.wikipedia.org/wiki/MNIST_database</a></li>
+  <li id="r5">MNIST split and 28&times;28 size: <a href="https://docs.ultralytics.com/datasets/classify/mnist">https://docs.ultralytics.com/datasets/classify/mnist</a></li>
+  <li id="r6">Hinton, Osindero &amp; Teh 2006 primary PDF (1.25% / 1.4% / 1.5%; 500-500-2000): <a href="http://www.cs.toronto.edu/~hinton/absps/ncfast.pdf">http://www.cs.toronto.edu/~hinton/absps/ncfast.pdf</a></li>
+  <li id="r7">Deep belief nets, secondary synthesis (pretraining superseded framing): <a href="https://ml-canon.alekseiprikhodko.com/14-deep-belief-nets.html">https://ml-canon.alekseiprikhodko.com/14-deep-belief-nets.html</a></li>
+  <li id="r8">Raina, Madhavan &amp; Ng 2009 primary PDF (up to 70&times;; Table 2 to 72.6&times;): <a href="https://direct.gwern.net/doc/ai/scaling/hardware/2009-raina.pdf">https://direct.gwern.net/doc/ai/scaling/hardware/2009-raina.pdf</a></li>
+  <li id="r9">Raina et al. 2009, ACM record (ICML &rsquo;09, pp. 873&ndash;880): <a href="https://dl.acm.org/doi/10.1145/1553374.1553486">https://dl.acm.org/doi/10.1145/1553374.1553486</a></li>
+  <li id="r10">Chellapilla, Puri &amp; Simard 2006 primary PDF (GPU CNN 3.1&times;&ndash;4.1&times;): <a href="https://inria.hal.science/inria-00112631/document">https://inria.hal.science/inria-00112631/document</a></li>
+  <li id="r11">Cireşan et al. 2011, arXiv:1102.0183 (NORB 2.53%, CIFAR-10 19.51%, MNIST 0.35%): <a href="https://arxiv.org/pdf/1102.0183">https://arxiv.org/pdf/1102.0183</a></li>
+  <li id="r12">Cireşan et al. IJCAI slides (40&ndash;80&times;; &ldquo;no need for unsupervised pretraining&rdquo;): <a href="https://www.idsia.ch/~ciresan/data/IJCAI-presentation.pdf">https://www.idsia.ch/~ciresan/data/IJCAI-presentation.pdf</a></li>
+  <li id="r13">Cireşan et al. traffic-sign primary PDF (99.46%): <a href="http://www.idsia.ch/~juergen/nn2012traffic.pdf">http://www.idsia.ch/~juergen/nn2012traffic.pdf</a></li>
+  <li id="r14">GTSRB official results (IDSIA 99.46%; Human 98.84%): <a href="https://github.com/houbensebastian/GermanTrafficSignBenchmarks">https://github.com/houbensebastian/GermanTrafficSignBenchmarks</a></li>
+  <li id="r15">Traffic-sign final-phase table; McNemar p = 0.01366; first-stage discrepancy: <a href="https://computervisiononline.com/explains/traffic-sign-recognition/">https://computervisiononline.com/explains/traffic-sign-recognition/</a></li>
+  <li id="r16">Deng et al. CVPR 2009 primary PDF (5,247 synsets; 3.2M images): <a href="https://sfu-db.github.io/cmpt884-fall16/Papers/imagenet_cvpr09.pdf">https://sfu-db.github.io/cmpt884-fall16/Papers/imagenet_cvpr09.pdf</a></li>
+  <li id="r17">ImageNet paper (99.7% precision check, 80 synsets): <a href="https://computervisiononline.com/explains/imagenet-paper/">https://computervisiononline.com/explains/imagenet-paper/</a></li>
+  <li id="r18">ImageNet full release (14,197,122 images / 21,841 synsets): <a href="https://computervisiononline.com/explains/imagenet/">https://computervisiononline.com/explains/imagenet/</a></li>
+  <li id="r19">ImageNet/ILSVRC history (Li 2006&ndash;2007; 49K workers / 167 countries / 160M; Jul 2008&ndash;Apr 2010; ILSVRC 2010): <a href="https://en.wikipedia.org/wiki/ILSVRC">https://en.wikipedia.org/wiki/ILSVRC</a></li>
+  <li id="r20">Krizhevsky, Sutskever &amp; Hinton, NIPS 2012 primary PDF (all AlexNet quotations and Table 2): <a href="https://www.cs.cmu.edu/~jeanoh/16-785/papers/krizhevsky-nips2012-alexnet.pdf">https://www.cs.cmu.edu/~jeanoh/16-785/papers/krizhevsky-nips2012-alexnet.pdf</a></li>
+  <li id="r21">Nair &amp; Hinton 2010, DBLP ICML-10 record (main proceedings, pp. 807&ndash;814): <a href="https://test.dblp.org/rec/conf/icml/NairH10.html?view=bibtex">https://test.dblp.org/rec/conf/icml/NairH10.html?view=bibtex</a></li>
+  <li id="r22">Nair &amp; Hinton 2010 abstract record (NORB/LFW; relative intensities): <a href="https://www.mendeley.com/catalogue/f52fedad-a469-36a0-9171-a3d2382fbe9d/">https://www.mendeley.com/catalogue/f52fedad-a469-36a0-9171-a3d2382fbe9d/</a></li>
+  <li id="r23">Glorot, Bordes &amp; Bengio 2011, PMLR record (sparse true zeros; no-pretraining result): <a href="https://proceedings.mlr.press/v15/glorot11a.html">https://proceedings.mlr.press/v15/glorot11a.html</a></li>
+  <li id="r24">Rectified linear unit history (Householder 1941; Fukushima 1969 — secondary): <a href="https://en.wikipedia.org/wiki/Rectified_linear_unit">https://en.wikipedia.org/wiki/Rectified_linear_unit</a></li>
+  <li id="r25">Dying ReLU / leaky ReLU (Maas et al. 2013), arXiv:1804.02763 comparison: <a href="https://ar5iv.labs.arxiv.org/abs/1804.02763">https://ar5iv.labs.arxiv.org/abs/1804.02763</a></li>
+  <li id="r26">Hinton et al., arXiv:1207.0580 record (submitted 3 Jul 2012; co-adaptation): <a href="https://arxiv.org/abs/1207.0580?context=cs">https://arxiv.org/abs/1207.0580?context=cs</a></li>
+  <li id="r27">Srivastava et al., JMLR 2014 primary PDF (2<sup>n</sup> thinned networks; geometric mean): <a href="http://www.cs.cmu.edu/~rsalakhu/papers/srivastava14a.pdf?ref=ruder.io">http://www.cs.cmu.edu/~rsalakhu/papers/srivastava14a.pdf?ref=ruder.io</a></li>
+  <li id="r28">Simonyan &amp; Zisserman (VGG) primary PDF (7.3% submission; A-LRN ablation): <a href="http://www.cs.cmu.edu/~jeanoh/16-785/papers/simonyan-iclr2015-vgg.pdf">http://www.cs.cmu.edu/~jeanoh/16-785/papers/simonyan-iclr2015-vgg.pdf</a></li>
+  <li id="r29">VGG (A-LRN 29.7/10.5 vs A 29.6/10.4): <a href="https://computervisiononline.com/explains/vgg/">https://computervisiononline.com/explains/vgg/</a></li>
+  <li id="r30">Russakovsky et al., arXiv:1409.0575 (24 teams; 2013 vast-majority CNN; 2014 almost all): <a href="https://arxiv.org/pdf/1409.0575">https://arxiv.org/pdf/1409.0575</a></li>
+  <li id="r31">Image classification year table (28.19 / 25.77 / 15.32 / 11.20 / 6.66 / 3.57): <a href="https://aiwiki.ai/wiki/image_classification">https://aiwiki.ai/wiki/image_classification</a></li>
+  <li id="r32">Clarifai wins ILSVRC 2013 (11.7% / 11.2%; Zeiler &amp; Fergus 14.8% / 16.1%): <a href="https://www.tellworld.net/news/ilsvrc-2013">https://www.tellworld.net/news/ilsvrc-2013</a></li>
+  <li id="r33">Zeiler &amp; Fergus paper (7&times;7 stride-2 redesign; 11&times;11 diagnosis): <a href="https://computervisiononline.com/explains/zeiler-fergus-paper/">https://computervisiononline.com/explains/zeiler-fergus-paper/</a></li>
+  <li id="r34">GoogLeNet paper (6.67%; 7 models &times; 144 crops; comparison table): <a href="https://computervisiononline.com/explains/googlenet-paper/">https://computervisiononline.com/explains/googlenet-paper/</a></li>
+  <li id="r35">He et al., arXiv:1512.03385 (ResNet ensemble 3.57%; 152-layer single 4.49% val): <a href="https://arxiv.org/pdf/1512.03385.pdf.pdf">https://arxiv.org/pdf/1512.03385.pdf.pdf</a></li>
+  <li id="r36">Human 5.1% provenance (Russakovsky verbatim quotes; A1 1,500 images): <a href="https://aiimpacts.org/time-for-ai-to-cross-the-human-performance-range-in-imagenet-image-classification/">https://aiimpacts.org/time-for-ai-to-cross-the-human-performance-range-in-imagenet-image-classification/</a></li>
+  <li id="r37">PReLU paper (A1 5.1% / A2 12.0% / either-correct 2.4%; 13-example interface; SE &asymp; 0.57 pts): <a href="https://computervisiononline.com/explains/prelu-paper/">https://computervisiononline.com/explains/prelu-paper/</a></li>
+  <li id="r38">Google mergers list (DNNresearch, 12 Mar 2013, $44,000,000): <a href="https://en.wikipedia.org/wiki/List_of_mergers_and_acquisitions_by_Google">https://en.wikipedia.org/wiki/List_of_mergers_and_acquisitions_by_Google</a></li>
+  <li id="r39">Alex Krizhevsky history (Metz <em>Wired</em> 2021 citation; closing 12 Mar 2013): <a href="https://www.geschichte-der-informatik.de/articles/alex_krizhevsky/">https://www.geschichte-der-informatik.de/articles/alex_krizhevsky/</a></li>
+  <li id="r40">CUDA (released February 2007): <a href="https://en.wikipedia.org/wiki/CUDA">https://en.wikipedia.org/wiki/CUDA</a></li>
+  <li id="r41">AlexNet paper explainer: <a href="https://computervisiononline.com/explains/alexnet-paper/">https://computervisiononline.com/explains/alexnet-paper/</a></li>
+  <li id="r42">Schmidhuber, Hochreiter, and LSTM history: <a href="https://www.geschichte-der-informatik.de/articles/schmidhuber_hochreiter_and_lstm/">https://www.geschichte-der-informatik.de/articles/schmidhuber_hochreiter_and_lstm/</a></li>
+  <li id="r43">Bengio, Simard &amp; Frasconi 1994, paper PDF text: <a href="https://www.academia.edu/164661974/Learning_long_term_dependencies_with_gradient_descent_is_difficult">https://www.academia.edu/164661974/Learning_long_term_dependencies_with_gradient_descent_is_difficult</a></li>
+  <li id="r44">Cireşan et al., IJCAI-2011 proceedings record: <a href="https://doi.org/10.5591%2F978-1-57735-516-8%2Fijcai11-210">https://doi.org/10.5591%2F978-1-57735-516-8%2Fijcai11-210</a></li>
+  <li id="r45">Cireşan et al. 2012 traffic-sign, PubMed record: <a href="https://pubmed.ncbi.nlm.nih.gov/22386783/">https://pubmed.ncbi.nlm.nih.gov/22386783/</a></li>
+  <li id="r46">Geoffrey Hinton and deep learning (approximately $44M, early 2013): <a href="https://www.geschichte-der-informatik.de/articles/geoffrey_hinton_and_deep_learning/">https://www.geschichte-der-informatik.de/articles/geoffrey_hinton_and_deep_learning/</a></li>
+  <li id="r47">ImageNet glossary (14M images; ILSVRC-1k splits 1,281,167 / 50,000 / 100,000): <a href="https://www.ultralytics.com/glossary/imagenet">https://www.ultralytics.com/glossary/imagenet</a></li>
+  <li id="r48">Goodfellow, Bengio &amp; Courville, <em>Deep Learning</em> Ch. 6 (§6.2.1.1 maximum likelihood = cross-entropy; Gaussian case = squared error; §6.2.2.3 softmax, the log undoes the exp, squared error poor for softmax units): <a href="https://www.deeplearningbook.org/contents/mlp.html">https://www.deeplearningbook.org/contents/mlp.html</a></li>
+  <li id="r49">Dive into Deep Learning §18.11, Information Theory (Shannon 1948; self-information; CE(P,Q) = H(P) + KL): <a href="https://classic.d2l.ai/chapter_appendix-mathematics-for-deep-learning/information-theory.html">https://classic.d2l.ai/chapter_appendix-mathematics-for-deep-learning/information-theory.html</a></li>
+  <li id="r50">Jurafsky &amp; Martin, <em>Speech and Language Processing</em> Ch. 3 (perplexity definition; weighted average branching factor; comparability condition; draft of 3 Feb 2024): <a href="https://web.stanford.edu/~jurafsky/slp3/old_feb24/3.pdf">https://web.stanford.edu/~jurafsky/slp3/old_feb24/3.pdf</a></li>
+  <li id="r51">Bridle 1989, NeurIPS primary PDF (probability outputs; squared error replaced by a relative-entropy criterion): <a href="https://proceedings.neurips.cc/paper_files/paper/1989/file/0336dcbab05b9d5ad24f4333c7658a0e-Paper.pdf">https://proceedings.neurips.cc/paper_files/paper/1989/file/0336dcbab05b9d5ad24f4333c7658a0e-Paper.pdf</a></li>
+</ol>
+
+<h3>Print sources</h3>
+<ul class="printrefs">
+  <li>Shannon, C. E. (1948). A Mathematical Theory of Communication. <em>Bell System Technical Journal</em> 27, 379&ndash;423, 623&ndash;656. <span class="ptag">print</span></li>
+  <li>Bridle, J. S. (1990). Training Stochastic Model Recognition Algorithms as Networks Can Lead to Maximum Mutual Information Estimation of Parameters. <em>Advances in Neural Information Processing Systems 2</em> (NeurIPS 1989), 211&ndash;217. <span class="ptag">print</span></li>
+  <li>Hochreiter, S. (1991). <em>Untersuchungen zu dynamischen neuronalen Netzen</em>. Diploma thesis, TU Munich. <span class="ptag">print</span></li>
+  <li>Bengio, Y., Simard, P. &amp; Frasconi, P. (1994). Learning Long-Term Dependencies with Gradient Descent is Difficult. <em>IEEE Transactions on Neural Networks</em> 5(2), 157&ndash;166. <span class="ptag">print</span></li>
+  <li>LeCun, Y., Bottou, L., Bengio, Y. &amp; Haffner, P. (1998). Gradient-Based Learning Applied to Document Recognition. <em>Proceedings of the IEEE</em> 86(11), 2278&ndash;2324. (MNIST canonical paper.) <span class="ptag">print</span></li>
+  <li>Hinton, G. E., Osindero, S. &amp; Teh, Y.-W. (2006). A Fast Learning Algorithm for Deep Belief Nets. <em>Neural Computation</em> 18, 1527&ndash;1554. <span class="ptag">print</span></li>
+  <li>Raina, R., Madhavan, A. &amp; Ng, A. Y. (2009). Large-scale Deep Unsupervised Learning using Graphics Processors. <em>Proceedings of ICML 2009</em>, 873&ndash;880. <span class="ptag">print</span></li>
+  <li>Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K. &amp; Fei-Fei, L. (2009). ImageNet: A Large-Scale Hierarchical Image Database. <em>Proceedings of CVPR 2009</em>. <span class="ptag">print</span></li>
+  <li>Nair, V. &amp; Hinton, G. E. (2010). Rectified Linear Units Improve Restricted Boltzmann Machines. <em>Proceedings of the 27th ICML</em>, 807&ndash;814. <span class="ptag">print</span></li>
+  <li>Glorot, X., Bordes, A. &amp; Bengio, Y. (2011). Deep Sparse Rectifier Neural Networks. <em>Proceedings of AISTATS 2011</em>, PMLR 15, 315&ndash;323. <span class="ptag">print</span></li>
+  <li>Krizhevsky, A., Sutskever, I. &amp; Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. <em>Advances in Neural Information Processing Systems 25 (NIPS 2012)</em>. <span class="ptag">print</span></li>
+  <li>Maas, A. L., Hannun, A. Y. &amp; Ng, A. Y. (2013). Rectifier Nonlinearities Improve Neural Network Acoustic Models. <em>ICML 2013 Workshop</em>. <span class="ptag">print</span></li>
+  <li>Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I. &amp; Salakhutdinov, R. (2014). Dropout: A Simple Way to Prevent Neural Networks from Overfitting. <em>Journal of Machine Learning Research</em> 15, 1929&ndash;1958. <span class="ptag">print</span></li>
+  <li>Russakovsky, O., Deng, J., Su, H., et al. (2015). ImageNet Large Scale Visual Recognition Challenge. <em>International Journal of Computer Vision</em> 115, 211&ndash;252. <span class="ptag">print</span></li>
+  <li>Goodfellow, I., Bengio, Y. &amp; Courville, A. (2016). <em>Deep Learning</em>. MIT Press. <span class="ptag">print</span></li>
+  <li>Metz, C. (2021). <em>Genius Makers: The Mavericks Who Brought AI to Google, Facebook, and the World</em>. Dutton. (Lake Tahoe auction account, excerpted in <em>Wired</em>, 2021; DNNresearch price not officially disclosed.) <span class="ptag">print</span></li>
+</ul>
+
+<footer>
+  <p>How AI Broke Through · Chapter 3: 2012 — The Dam Breaks. Cross-references to other chapters are plain-text pointers; this page is self-contained and links only to the verified sources above.</p>
+</footer>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Gradient-depth lab ---------- */
+  var depthRange = document.getElementById("depthRange");
+  var depthVal = document.getElementById("depthVal");
+  var gradValue = document.getElementById("gradValue");
+  var gradExplain = document.getElementById("gradExplain");
+  var barSig = document.getElementById("barSig");
+  var barRelu = document.getElementById("barRelu");
+  var btnSigmoid = document.getElementById("btnSigmoid");
+  var btnRelu = document.getElementById("btnRelu");
+  var gradMode = "sigmoid";
+
+  function supDigits(n) {
+    var map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+    return String(n).split("").map(function (ch) { return map[ch] || ch; }).join("");
+  }
+  function fmtSigmoid(d) {
+    var v = Math.pow(0.25, d);
+    if (d <= 5) { return String(v); }
+    var e = v.toExponential(4); /* e.g. 9.5367e-7 */
+    var parts = e.split("e");
+    return parts[0] + "×10" + supDigits(parts[1]);
+  }
+  function commas(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function renderGrad() {
+    var d = parseInt(depthRange.value, 10);
+    depthVal.textContent = String(d);
+    var sig = Math.pow(0.25, d);
+    barSig.style.width = (sig * 100) + "%";
+    barRelu.style.width = "100%";
+    if (gradMode === "sigmoid") {
+      gradValue.textContent = fmtSigmoid(d);
+      gradExplain.textContent = "Sigmoid, best case: 0.25^" + d + " = 1/" + commas(Math.pow(4, d)) +
+        ". A gradient entering layer " + d + " reaches layer 1 shrunk by that factor — and real units sit away from x = 0, so real factors are smaller still.";
+      btnSigmoid.classList.add("on"); btnRelu.classList.remove("on");
+    } else {
+      gradValue.textContent = "1";
+      gradExplain.textContent = "ReLU, active path: 1^" + d + " = 1. The gradient passes undiminished (weight factors aside). " +
+        "Inactive paths contribute exactly 0 for that example — sparsity and the dying-ReLU failure are this same rule.";
+      btnRelu.classList.add("on"); btnSigmoid.classList.remove("on");
+    }
+  }
+  depthRange.addEventListener("input", renderGrad);
+  btnSigmoid.addEventListener("click", function () { gradMode = "sigmoid"; renderGrad(); });
+  btnRelu.addEventListener("click", function () { gradMode = "relu"; renderGrad(); });
+  renderGrad();
+
+  /* ---------- Convolution playground ---------- */
+  var IMG = [];
+  for (var r0 = 0; r0 < 5; r0++) { IMG.push([20, 20, 20, 200, 200]); }
+  var KERNELS = {
+    v: { name: "Vertical edge", div: 1, k: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]] },
+    h: { name: "Horizontal edge", div: 1, k: [[-1, -1, -1], [0, 0, 0], [1, 1, 1]] },
+    b: { name: "Blur (each weight 1/9)", div: 9, k: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },
+    i: { name: "Identity", div: 1, k: [[0, 0, 0], [0, 1, 0], [0, 0, 0]] }
+  };
+  var curK = "v";
+  var pos = 1; /* start at O(1,2) = 540, matching the diagram */
+  var visited = {};
+  visited[pos] = true;
+
+  var imgGrid = document.getElementById("imgGrid");
+  var kernGrid = document.getElementById("kernGrid");
+  var outGrid = document.getElementById("outGrid");
+  var terms = document.getElementById("terms");
+  var imgCells = [], kernCells = [], outCells = [];
+
+  function makeCell(parent, isButton) {
+    var el = document.createElement(isButton ? "button" : "div");
+    el.className = "cell";
+    if (isButton) { el.type = "button"; }
+    parent.appendChild(el);
+    return el;
+  }
+  var rr, cc, idx;
+  for (rr = 0; rr < 5; rr++) {
+    for (cc = 0; cc < 5; cc++) {
+      var ic = makeCell(imgGrid, false);
+      ic.textContent = String(IMG[rr][cc]);
+      ic.classList.add(IMG[rr][cc] >= 200 ? "bright" : "dark");
+      imgCells.push(ic);
+    }
+  }
+  for (idx = 0; idx < 9; idx++) { kernCells.push(makeCell(kernGrid, false)); }
+  for (idx = 0; idx < 9; idx++) {
+    (function (i) {
+      var oc = makeCell(outGrid, true);
+      oc.setAttribute("aria-label", "Output cell " + (Math.floor(i / 3) + 1) + "," + ((i % 3) + 1));
+      oc.addEventListener("click", function () { pos = i; visited[pos] = true; renderConv(); });
+      outCells.push(oc);
+    })(idx);
+  }
+
+  function convAt(r, c) {
+    var K = KERNELS[curK];
+    var s = 0;
+    for (var i = 0; i < 3; i++) {
+      for (var j = 0; j < 3; j++) { s += K.k[i][j] * IMG[r + i][c + j]; }
+    }
+    return s / K.div;
+  }
+  function fmtNum(x) {
+    if (Math.abs(x - Math.round(x)) < 1e-9) { return String(Math.round(x)); }
+    return x.toFixed(2);
+  }
+  function renderConv() {
+    var K = KERNELS[curK];
+    var pr = Math.floor(pos / 3), pc = pos % 3;
+    var i, j, r, c;
+    for (r = 0; r < 5; r++) {
+      for (c = 0; c < 5; c++) {
+        var cell = imgCells[r * 5 + c];
+        if (r >= pr && r < pr + 3 && c >= pc && c < pc + 3) { cell.classList.add("win"); }
+        else { cell.classList.remove("win"); }
+      }
+    }
+    for (i = 0; i < 3; i++) {
+      for (j = 0; j < 3; j++) {
+        kernCells[i * 3 + j].textContent = (curK === "b") ? "1/9" : String(K.k[i][j]);
+      }
+    }
+    for (i = 0; i < 9; i++) {
+      var oc2 = outCells[i];
+      oc2.textContent = visited[i] ? fmtNum(convAt(Math.floor(i / 3), i % 3)) : "?";
+      if (i === pos) { oc2.classList.add("sel"); } else { oc2.classList.remove("sel"); }
+    }
+    var lines = [];
+    lines.push("O(" + (pr + 1) + "," + (pc + 1) + ") — window rows " + (pr + 1) + "-" + (pr + 3) +
+      ", cols " + (pc + 1) + "-" + (pc + 3) + " — kernel: " + K.name);
+    for (i = 0; i < 3; i++) {
+      for (j = 0; j < 3; j++) {
+        var kv = K.k[i][j], iv = IMG[pr + i][pc + j];
+        var kLabel = (curK === "b") ? "1/9" : String(kv);
+        lines.push("K[" + (i + 1) + "][" + (j + 1) + "] x Image[" + (pr + i + 1) + "][" + (pc + j + 1) + "] = " +
+          kLabel + " x " + iv + " = " + fmtNum((kv * iv) / K.div));
+      }
+    }
+    lines.push("Sum = " + fmtNum(convAt(pr, pc)));
+    terms.textContent = lines.join("\n");
+    document.getElementById("kV").classList.toggle("on", curK === "v");
+    document.getElementById("kH").classList.toggle("on", curK === "h");
+    document.getElementById("kB").classList.toggle("on", curK === "b");
+    document.getElementById("kI").classList.toggle("on", curK === "i");
+  }
+  function setKernel(key) {
+    curK = key;
+    visited = {};
+    visited[pos] = true;
+    renderConv();
+  }
+  document.getElementById("kV").addEventListener("click", function () { setKernel("v"); });
+  document.getElementById("kH").addEventListener("click", function () { setKernel("h"); });
+  document.getElementById("kB").addEventListener("click", function () { setKernel("b"); });
+  document.getElementById("kI").addEventListener("click", function () { setKernel("i"); });
+  document.getElementById("btnPrev").addEventListener("click", function () { pos = (pos + 8) % 9; visited[pos] = true; renderConv(); });
+  document.getElementById("btnNext").addEventListener("click", function () { pos = (pos + 1) % 9; visited[pos] = true; renderConv(); });
+  document.getElementById("btnFill").addEventListener("click", function () {
+    for (var i = 0; i < 9; i++) { visited[i] = true; }
+    renderConv();
+  });
+  renderConv();
+})();
+</script>
+</body>
+</html>
