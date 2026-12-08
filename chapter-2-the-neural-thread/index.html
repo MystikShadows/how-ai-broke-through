@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Chapter 2: The Neural Thread</title>
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --surface2:#f4efe4;
+    --ink:#1d1a15; --muted:#655d4f; --faint:#8a8172;
+    --line:#e2dac8; --line-strong:#cbbfa3;
+    --accent:#8a5410; --accent-ink:#6f420b; --accent-soft:#f3e8d2;
+    --good:#1e6b3a; --good-bg:#e6f2e9;
+    --bad:#9b2c2c; --bad-bg:#f9e8e8;
+    --warn:#7a5a00; --warn-bg:#f7eed3;
+    --code-bg:#211d18; --code-ink:#f2ead6;
+    --shadow:0 1px 3px rgba(30,25,15,.07),0 8px 28px rgba(30,25,15,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110; --surface:#1e1b18; --surface2:#26221d;
+      --ink:#ece6d8; --muted:#b3a996; --faint:#8d8474;
+      --line:#38322a; --line-strong:#524a3c;
+      --accent:#e3a44e; --accent-ink:#eec27e; --accent-soft:#2f2716;
+      --good:#6fce8d; --good-bg:#1c2f22;
+      --bad:#e88a8a; --bad-bg:#331e1e;
+      --warn:#e0c06a; --warn-bg:#2f2a16;
+      --code-bg:#0c0b09; --code-ink:#f2ead6;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  a:hover{text-decoration-thickness:2px}
+  sup a{text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700}
+  button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;cursor:pointer}
+  .wrap{max-width:800px;margin:0 auto;padding:28px 20px 72px}
+  /* header */
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  header.chapter{padding-bottom:20px;border-bottom:3px double var(--accent);margin-bottom:8px}
+  h1{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:18.5px;line-height:1.5;margin:0}
+  .chapter-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+  .chip strong{color:var(--ink)}
+  /* toc */
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0 8px;box-shadow:var(--shadow)}
+  .toc h2{border:0;margin:0 0 10px;padding:0;font-size:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{margin:0;padding-left:22px;font-size:15.5px;columns:2;column-gap:32px}
+  .toc li{margin-bottom:5px;break-inside:avoid}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:560px){.toc ol{columns:1}}
+  /* headings */
+  h2{font-size:26px;line-height:1.25;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+  h3{font-size:20.5px;margin:30px 0 8px;line-height:1.3}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 15px;padding-left:26px}
+  li{margin-bottom:6px}
+  strong{font-weight:700}
+  blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+  blockquote p{margin:0}
+  .small{font-size:14.5px;color:var(--muted)}
+  /* callouts */
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:15px 18px;margin:20px 0}
+  .callout .label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)} .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)} .callout.honest .label{color:var(--warn)}
+  .callout.good{border-left-color:var(--good)} .callout.good .label{color:var(--good)}
+  /* figures */
+  .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .figure-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .figure-card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.15}
+  .figure-card .cap{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+  /* math + code */
+  .math{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 16px;margin:15px 0;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:15px 17px;margin:15px 0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+  pre.code code{background:none;padding:0;font-size:inherit;color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.87em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  /* tables */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:15px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .scroll table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+  .scroll th,.scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .scroll th{background:var(--surface2);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll tr:last-child td{border-bottom:0}
+  .scroll td.num,.scroll th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* diagrams */
+  figure.diagram{margin:22px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  figure.diagram svg{width:100%;height:auto;display:block}
+  figcaption{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.55}
+  .svg-ink{fill:var(--ink)} .svg-mut{fill:var(--muted)} .svg-acc{fill:var(--accent)}
+  .svg-line{stroke:var(--muted)} .svg-box{fill:var(--surface);stroke:var(--muted)}
+  /* timeline */
+  .timeline{border-left:3px solid var(--accent);margin:20px 0 20px 6px;padding-left:22px}
+  .timeline p{margin:0 0 11px}
+  .timeline .yr{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.04em}
+  /* playground */
+  .play{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .play h3{margin-top:0}
+  .play .hint{font-size:15px;color:var(--muted)}
+  .play-grid{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+  @media(max-width:640px){.play-grid{grid-template-columns:1fr}}
+  .play canvas{width:100%;max-width:300px;aspect-ratio:1;background:var(--surface2);border:1px solid var(--line);border-radius:8px;display:block}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .seg button{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media(prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#1d1503}}
+  .play-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 18px;font-size:14.5px;font-weight:600}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media(prefers-color-scheme:dark){.btn.primary{color:#1d1503}}
+  .btn:active{transform:translateY(1px)}
+  .play-stats{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .verdict{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14.5px;font-weight:600;border-radius:8px;padding:10px 14px;margin-top:12px;display:none}
+  .verdict.show{display:block}
+  .verdict.ok{background:var(--good-bg);color:var(--good)}
+  .verdict.no{background:var(--bad-bg);color:var(--bad)}
+  /* step reveal for backprop */
+  .steps details{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:10px 0;overflow:hidden}
+  .steps summary{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:15.5px;padding:13px 16px;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none}
+  .steps summary::-webkit-details-marker{display:none}
+  .steps summary .n{background:var(--accent);color:#fff;border-radius:999px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  @media(prefers-color-scheme:dark){.steps summary .n{color:#1d1503}}
+  .steps .body{padding:2px 16px 14px}
+  /* refs */
+  .refs-note{background:var(--accent-soft);border-radius:8px;padding:13px 17px;font-size:15px;margin:12px 0 18px;line-height:1.6}
+  ol.refs{font-size:14.5px;padding-left:24px}
+  ol.refs li{margin-bottom:9px;overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px;padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;white-space:nowrap}
+  .next-chapter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;margin-top:38px;box-shadow:var(--shadow)}
+  footer{margin-top:46px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+  @media(max-width:480px){
+    body{font-size:16.5px}
+    .wrap{padding:20px 15px 60px}
+    h1{font-size:29px} h2{font-size:23px}
+    .math{font-size:12px} pre.code{font-size:12px}
+    figure.diagram{padding:11px}
+    .play{padding:15px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="chapter">
+  <p class="series">How AI Broke Through · A learning project</p>
+  <h1>Chapter 2: The Neural Thread</h1>
+  <p class="subtitle">The idea that ran underneath the symbolic era the whole time: don&rsquo;t program the knowledge &mdash; learn it from examples. What each generation of that idea actually computed, how it learned (or couldn&rsquo;t), and the arithmetic you need to rebuild it yourself.</p>
+  <div class="chapter-meta">
+    <span class="chip">Span: <strong>1943 &ndash; 1989</strong></span>
+    <span class="chip">You&rsquo;ll build: <strong>a perceptron + a backprop net</strong></span>
+    <span class="chip">Prerequisite: <strong>Chapter 1 &mdash; the AI you learned</strong></span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Chapter contents">
+  <h2>In this chapter</h2>
+  <ol>
+    <li><a href="#opening">A different bet</a></li>
+    <li><a href="#mcculloch-pitts">1943 &mdash; the neuron as a logic gate</a></li>
+    <li><a href="#hebb">1949 &mdash; learning from co-activity</a></li>
+    <li><a href="#perceptron">1958 &mdash; the perceptron learns from mistakes</a></li>
+    <li><a href="#playground">Try it: train a perceptron</a></li>
+    <li><a href="#xor">1969 &mdash; XOR, and the boundary of one layer</a></li>
+    <li><a href="#credit">The credit-assignment problem</a></li>
+    <li><a href="#werbos-hopfield">1974 &amp; 1982 &mdash; an unread thesis, a physics revival</a></li>
+    <li><a href="#backprop">1986 &mdash; backpropagation, worked in full</a></li>
+    <li><a href="#universal">1989 &mdash; expressive enough, in principle</a></li>
+    <li><a href="#lecun">1989 &mdash; convolutional nets read the mail</a></li>
+    <li><a href="#waiting">Why the idea then waited</a></li>
+    <li><a href="#implement">Implement it yourself</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<h2 id="opening"><span class="era">Opening</span>A different bet</h2>
+
+<p>Chapter 1 followed the bet you know well: knowledge written down as rules, symbols manipulated by hand-designed programs &mdash; expert systems, logic, decision trees, search. That bet had a name by 1956, when &ldquo;artificial intelligence&rdquo; was coined at the Dartmouth workshop. But underneath it, the whole time, ran a second thread making the opposite wager.</p>
+
+<p>The neural bet says: do not program the knowledge at all. Build a machine out of many simple units connected by adjustable strengths, show it examples, and let the strengths settle into whatever configuration makes the outputs come out right. The knowledge ends up <em>in the weights</em> &mdash; not written anywhere a person can read it, but present, and usable.</p>
+
+<p>For a developer, the sharpest way to see the difference is to ask where the program lives. In an expert system, the program is the rules: you can open the knowledge base and read what the machine knows. In a neural network, the program is a <em>learning procedure</em> plus a pile of numbers. The numbers are the knowledge, and they were not written &mdash; they were <em>found</em>, by running the procedure on data. Everything in this chapter is the story of that procedure being invented, hitting a wall, and then being fixed.</p>
+
+<p>Each era below adds exactly one mechanism:</p>
+
+<div class="timeline">
+  <p><span class="yr">1943</span> &mdash; a neuron as a threshold logic gate. Computation, but no learning.</p>
+  <p><span class="yr">1949</span> &mdash; weights that change from co-activity. Learning, but no error signal.</p>
+  <p><span class="yr">1958&ndash;1962</span> &mdash; weights that change from <em>mistakes</em>, with a convergence proof &mdash; for one layer.</p>
+  <p><span class="yr">1969</span> &mdash; a proof of what one layer can never represent, and the missing piece named: how to train hidden layers.</p>
+  <p><span class="yr">1974 / 1986</span> &mdash; the chain rule run backwards assigns credit to every weight at once.</p>
+  <p><span class="yr">1982 / 1989</span> &mdash; physics-style energy landscapes revive the field; one hidden layer is proved expressive enough in principle; convolutional nets prove trainable in practice.</p>
+</div>
+
+<p>By the end of the chapter you will have seen every piece of arithmetic needed to implement a perceptron and a small backpropagation network from scratch &mdash; because that arithmetic, scaled up by many orders of magnitude, is what Chapter 3 is about.</p>
+
+<h2 id="mcculloch-pitts"><span class="era">1943 · McCulloch &amp; Pitts</span>The neuron as a logic gate</h2>
+
+<p>The thread starts with a formal model, not a machine. In 1943 Warren McCulloch and Walter Pitts published &ldquo;A Logical Calculus of the Ideas Immanent in Nervous Activity&rdquo; &mdash; a mathematical description of a neuron reduced to its essentials.<sup><a href="#r1">1</a></sup><sup><a href="#r2">2</a></sup> A unit has binary inputs of two kinds, excitatory and inhibitory. It fires &mdash; output 1, all-or-nothing &mdash; if the number of active excitatory inputs reaches a threshold &theta; <em>and</em> no inhibitory input is active. Any active inhibitory input is an absolute veto: it silences the unit no matter how much excitation arrives.</p>
+
+<div class="math">y = 1  if  (active excitatory inputs &ge; &theta;)
+       and (no inhibitory input active)
+y = 0  otherwise</div>
+
+<p>Logic gates fall straight out of the threshold. AND of two inputs: set &theta; = 2, so both must be active. OR: &theta; = 1. NOT: wire the input as inhibitory with &theta; = 0, so the unit fires by default and an active input vetoes it. And since any Boolean function can be built from AND, OR and NOT, a network of these units is functionally complete: it can compute <strong>any Boolean / logical function</strong>. Add feedback loops &mdash; output fed back through a delay &mdash; and the network gains memory and behaves as a finite-state machine.</p>
+
+<div class="callout correction">
+  <p class="label">Correction &mdash; two common shorthands are wrong</p>
+  <p><strong>No tunable weights.</strong> The 1943 model has no weight vector. All excitatory inputs count equally; the only programmed quantities are the threshold and the wiring (which inputs excite, which inhibit). The familiar &ldquo;weights +1/&minus;1&rdquo; version is a modern simplification &mdash; in 1943 inhibition was a veto, not a &minus;1 weight.</p>
+  <p><strong>Turing completeness was claimed, not proved.</strong> What McCulloch and Pitts proved is Boolean completeness. The stronger claim &mdash; that a net given a tape could compute exactly what a Turing machine can &mdash; was stated in a closing remark, without proof. Safe wording: they proved networks of these units can compute any logical function, and <em>argued</em> that with feedback and a tape they could match a Turing machine. One further fine point: strictly, the theorems cover propositions that are false when all inputs are silent &mdash; a unit fires only when something excites it, so no net can announce that nothing happened.</p>
+</div>
+
+<p>The crucial limitation is not expressive power &mdash; it is that there is <strong>no learning</strong>. Thresholds and wiring are set by hand, function by function. The paper leaves the obvious question hanging: how could a network tune its own connections from data? The next two steps answer it in two different ways, and only the second one works.</p>
+
+<h2 id="hebb"><span class="era">1949 · Hebb</span>Learning from co-activity</h2>
+
+<p>Donald Hebb&rsquo;s <em>The Organization of Behavior</em> (1949) proposed the first local learning rule. His postulate: &ldquo;When an axon of cell A is near enough to excite a cell B and repeatedly or persistently takes part in firing it, some growth process or metabolic change takes place in one or both cells such that A&rsquo;s efficiency, as one of the cells firing B, is increased.&rdquo; In slogan form: <em>neurons that fire together, wire together</em>.<sup><a href="#r3">3</a></sup></p>
+
+<p>Mathematised, the weight change is proportional to the product of the two neurons&rsquo; activities:</p>
+
+<div class="math">&Delta;w_ij = &eta; &middot; r_i &middot; r_j
+
+r_i = sending (presynaptic) activity
+r_j = receiving (postsynaptic) activity
+&eta;   = learning rate</div>
+
+<p>As a developer, read this as incrementing a co-occurrence counter: whenever two units are active together, strengthen the connection between them. That genuinely learns something &mdash; the frequent structure in the input statistics. But it has two mechanism-level limits, and both matter for what comes next:</p>
+
+<ul>
+  <li><strong>No error signal.</strong> The rule uses only the two neurons&rsquo; activities &mdash; no labels, no target, no comparison of output against desired output. It finds correlations; it cannot know whether a correlation helped or hurt.</li>
+  <li><strong>Unbounded growth.</strong> In the simple form, learning increases the input&ndash;output correlation, which increases the next weight change, so weights grow without limits unless a bounding mechanism is added (hard or soft bounds, normalisation, or forms that also allow weakening). Hebb&rsquo;s postulate states only strengthening; a useful rule also needs a way to weaken synapses.</li>
+</ul>
+
+<p>What is missing is a comparison: <em>output versus desired output</em>. Adding that comparison is exactly the perceptron&rsquo;s contribution. And notice the family resemblance to your fuzzy logic: Hebb&rsquo;s rule is graded and local, like a membership function &mdash; it strengthens by degrees rather than flipping a bit. What it lacks is direction. The perceptron supplies direction by measuring error.</p>
+
+<h2 id="perceptron"><span class="era">1958 · Rosenblatt</span>The perceptron learns from mistakes</h2>
+
+<p>Frank Rosenblatt&rsquo;s perceptron (1958; book-length treatment 1962) was the first machine that learns from data in the modern sense: show it examples with known answers, and it adjusts itself until it gets them right.<sup><a href="#r4">4</a></sup></p>
+
+<h3>The machine</h3>
+
+<p>The Mark I perceptron, built at the Cornell Aeronautical Laboratory in Buffalo and publicly shown in June 1960, is worth picturing because it makes &ldquo;learning&rdquo; physical. Its retina was <strong>400 photocells</strong> in a 20&times;20 grid. Behind it sat <strong>512 association units</strong>, wired to the photocells from a random-number table &mdash; wiring that never changed during learning. The output layer had <strong>8 response units</strong>, and each association-to-response weight was a <strong>potentiometer turned by a small electric motor</strong>. The wiper positions were the machine&rsquo;s memory: learning literally moved hardware.</p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">400</div><div class="cap">photocells in the Mark I retina (20&times;20 grid)</div></div>
+  <div class="figure-card"><div class="num">512</div><div class="cap">association units, wired at random, fixed during learning</div></div>
+  <div class="figure-card"><div class="num">8</div><div class="cap">response units; each weight a motor-turned potentiometer</div></div>
+</div>
+
+<p>The training step: show a picture, tell the machine the right answer. For every response unit that answered wrongly, the potentiometers from the association units firing at that moment each turn one step &mdash; up if the unit should have lit, down if it lit when it should not. Correct answers move nothing; non-firing association units move nothing. The machine learned to distinguish E from X (even with the operator deliberately giving the wrong answer 3 times in 10), eight block-capital letters placed anywhere in the field, and all 26 letters in fixed position &mdash; about its limit; 26 letters in two typefaces at once reached only about 85%.<sup><a href="#r4">4</a></sup></p>
+
+<h3>The learning rule, stated precisely</h3>
+
+<p>Strip away the hardware and the perceptron is one trainable layer. Each response unit computes a weighted sum of its inputs and thresholds it. The learning rule &mdash; the standard statement of the error-correction rule the Mark I implemented physically &mdash; is:</p>
+
+<div class="math">y = sign( w_1&middot;x_1 + w_2&middot;x_2 + &hellip;
+          + w_n&middot;x_n &minus; &theta; )
+
+&Delta;w_i = &eta; &middot; (t &minus; y) &middot; x_i
+
+t = target,  y = actual output
+&eta; = learning rate</div>
+
+<p>Read it as code: the error <code>(t &minus; y)</code> is observed at the output, and each weight is credited in proportion to the input it multiplied. In 0/1 form the rule only fires on mistakes: if the output is wrong, move each active input&rsquo;s weight one step toward the correct answer; if it is right, change nothing. (A note on attribution: Rosenblatt&rsquo;s 1958 paper itself is a probabilistic treatment in terms of reinforcement &ldquo;value&rdquo; systems, not this clean formula. The formula above is the standard later statement of the rule the machine implemented &mdash; so it is fair to call it &ldquo;the perceptron learning rule,&rdquo; but not &ldquo;Rosenblatt&rsquo;s equation (1958).&rdquo;<sup><a href="#r6">6</a></sup>)</p>
+
+<p>One architectural point matters for later: the Mark I <em>was</em> multilayer (retina &rarr; association &rarr; response), but only the last layer&rsquo;s weights learned. The association layer was a fixed random projection. Rosenblatt had a multilayer architecture with no learning algorithm for its internal connections &mdash; remember that when we reach 1969.</p>
+
+<h3>The convergence theorem: learning provably finishes</h3>
+
+<p>What made the perceptron more than a gadget was a guarantee. The algorithm is Rosenblatt&rsquo;s; the theorem and its clean proof are Albert Novikoff&rsquo;s (1962).<sup><a href="#r5">5</a></sup> First, a definition. A dataset is <strong>linearly separable</strong> if some unit vector <em>u</em> classifies every example correctly with margin at least &delta; &gt; 0 &mdash; geometrically, a separating hyperplane with a buffer zone of width 2&delta; around it. Then:</p>
+
+<div class="callout">
+  <p class="label">Novikoff&rsquo;s convergence theorem (1962)</p>
+  <p>If the data is linearly separable with margin &delta;, the perceptron (starting from w = 0) converges to a separator after at most <strong>R&sup2;/&delta;&sup2; mistakes</strong>, where R is the largest input length, max &#8741;x&#8741;, over the dataset. The bound is independent of dimensionality, dataset size, and example order.</p>
+  <p>The proof idea is worth knowing: each mistake increases the weight vector&rsquo;s projection onto the (unknown) oracle direction by at least &delta; &mdash; linear progress &mdash; while the weight vector&rsquo;s length grows by at most R&sup2; per mistake &mdash; square-root progress. The two bounds collide after finitely many mistakes, so learning must finish.</p>
+</div>
+
+<p>And the converse is the hinge of the whole chapter: <strong>if the data is not linearly separable, no separator exists and the algorithm never converges</strong> &mdash; it keeps making mistakes forever. For a developer, &ldquo;learns from data&rdquo; now has a precise meaning: a loop over examples, an update on each mistake, and a proof that the loop terminates <em>if</em> a solution of the right shape exists. The next section is about data where it does not.</p>
+
+<div class="play" id="playground">
+  <h3>Try it: train a perceptron yourself</h3>
+  <p class="hint">This is the exact rule above, running in your browser. Pick a problem, then step through training one example at a time or run a full pass. The line is the perceptron&rsquo;s current decision boundary, <em>w&#8321;x&#8321; + w&#8322;x&#8322; = &theta;</em>. Filled dots should end up on one side, hollow dots on the other. AND and OR converge. XOR never will &mdash; that failure is the subject of the next section.</p>
+  <div class="seg" role="group" aria-label="Choose a problem">
+    <button type="button" data-set="and" aria-pressed="false">AND</button>
+    <button type="button" data-set="or" aria-pressed="true">OR</button>
+    <button type="button" data-set="xor" aria-pressed="false">XOR</button>
+  </div>
+  <div class="play-grid">
+    <div>
+      <canvas id="pcanvas" width="600" height="600" aria-label="Perceptron decision boundary plot"></canvas>
+      <div class="play-actions">
+        <button type="button" class="btn primary" id="stepBtn">Step: one example</button>
+        <button type="button" class="btn" id="epochBtn">Run one epoch (4 examples)</button>
+        <button type="button" class="btn" id="resetBtn">Reset weights</button>
+      </div>
+    </div>
+    <div>
+      <div class="play-stats" id="pstats" aria-live="polite"></div>
+      <div class="verdict" id="pverdict" role="status"></div>
+      <p class="small" style="margin-top:12px">Weights start at zero. Learning rate &eta; = 1. Each mistake applies &Delta;w<sub>i</sub> = (t &minus; y)&middot;x<sub>i</sub> and &theta; &larr; &theta; &minus; (t &minus; y) &mdash; precisely the Mark I&rsquo;s motor step, in numbers.</p>
+    </div>
+  </div>
+</div>
+
+<h2 id="xor"><span class="era">1969 · Minsky &amp; Papert</span>XOR, and the boundary of one layer</h2>
+
+<p>In 1969 Marvin Minsky and Seymour Papert published <em>Perceptrons: An Introduction to Computational Geometry</em>, a mathematical analysis of what perceptron-like devices can and cannot compute.<sup><a href="#r7">7</a></sup><sup><a href="#r8">8</a></sup> Its most famous result is best understood through the smallest possible example: XOR &mdash; output 1 when exactly one input is 1. XOR is the two-bit case of <em>parity</em> (odd number of active inputs), and parity is the book&rsquo;s central example, so the miniature is faithful to the theorem.</p>
+
+<h3>Why one line fails</h3>
+
+<p>One trainable layer computes one weighted sum and thresholds it &mdash; geometrically, one straight line in two dimensions, one plane in three, one hyperplane in n. It can learn exactly those classifications some hyperplane separates. Plot XOR&rsquo;s four points on the unit square: the 1s sit at (0,1) and (1,0), opposite corners; the 0s at (0,0) and (1,1), the other diagonal. Any single straight line leaves a member of each class on each side.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 640 330" role="img" aria-label="Two panels. Left: XOR points on the unit square with a dashed diagonal line that fails to separate them. Right: the same points separated by two parallel lines, with the two 1 points in the band between them.">
+  <text x="160" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" class="svg-ink">One line: fails</text>
+  <rect x="60" y="40" width="200" height="200" class="svg-box" stroke-width="1.5"/>
+  <line x1="60" y1="40" x2="260" y2="240" stroke="#c04545" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="60" cy="240" r="11" fill="#8a5410" stroke="var(--ink)" stroke-width="1.5"/>
+  <circle cx="260" cy="40" r="11" fill="#8a5410" stroke="var(--ink)" stroke-width="1.5"/>
+  <circle cx="60" cy="40" r="11" class="svg-box" stroke-width="2"/>
+  <circle cx="260" cy="240" r="11" class="svg-box" stroke-width="2"/>
+  <text x="60" y="245" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+  <text x="260" y="45" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+  <text x="60" y="45" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" class="svg-ink">0</text>
+  <text x="260" y="245" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" class="svg-ink">0</text>
+  <text x="160" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" class="svg-mut">(0,1) and (1,0) are 1 &mdash; opposite corners.</text>
+  <text x="160" y="286" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" class="svg-mut">Any line leaves a 0 and a 1 on each side.</text>
+  <text x="480" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" class="svg-ink">Two lines (one hidden layer): works</text>
+  <rect x="380" y="40" width="200" height="200" class="svg-box" stroke-width="1.5"/>
+  <polygon points="380,140 480,40 580,140 480,240" fill="var(--accent-soft)"/>
+  <line x1="380" y1="140" x2="480" y2="240" stroke="var(--good)" stroke-width="2.5"/>
+  <line x1="480" y1="40" x2="580" y2="140" stroke="var(--good)" stroke-width="2.5"/>
+  <circle cx="380" cy="240" r="11" fill="#8a5410" stroke="var(--ink)" stroke-width="1.5"/>
+  <circle cx="580" cy="40" r="11" fill="#8a5410" stroke="var(--ink)" stroke-width="1.5"/>
+  <circle cx="380" cy="40" r="11" class="svg-box" stroke-width="2"/>
+  <circle cx="580" cy="240" r="11" class="svg-box" stroke-width="2"/>
+  <text x="380" y="245" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+  <text x="580" y="45" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+  <text x="380" y="45" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" class="svg-ink">0</text>
+  <text x="580" y="245" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" class="svg-ink">0</text>
+  <text x="398" y="128" font-family="system-ui,sans-serif" font-size="12" fill="var(--good)">x&#8321;+x&#8322;=0.5</text>
+  <text x="492" y="64" font-family="system-ui,sans-serif" font-size="12" fill="var(--good)">x&#8321;+x&#8322;=1.5</text>
+  <text x="480" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" class="svg-mut">The 1s lie in the band between the two lines;</text>
+  <text x="480" y="286" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" class="svg-mut">the 0s lie outside it, on opposite sides.</text>
+</svg>
+<figcaption>XOR on the unit square. Left: the best a single line can do still puts a 0 and a 1 on each side. Right: two lines, x&#8321;+x&#8322; = 0.5 and x&#8321;+x&#8322; = 1.5, carve out the band where XOR = 1. Two lines are exactly what one hidden layer of two units provides &mdash; worked in full below.</figcaption>
+</figure>
+
+<p>The picture is convincing; the proof is four lines of algebra. Suppose weights w&#8321;, w&#8322; and threshold &theta; realise XOR (fire when w&#8321;x&#8321; + w&#8322;x&#8322; &ge; &theta;). The four rows demand:</p>
+
+<div class="math">(0,0) &rarr; 0:   0 &lt; &theta;
+(1,0) &rarr; 1:   w&#8321; &ge; &theta;
+(0,1) &rarr; 1:   w&#8322; &ge; &theta;
+(1,1) &rarr; 0:   w&#8321; + w&#8322; &lt; &theta;
+
+Add the middle two:  w&#8321; + w&#8322; &ge; 2&theta;.
+But the last demands w&#8321; + w&#8322; &lt; &theta;.
+So 2&theta; &le; w&#8321;+w&#8322; &lt; &theta;, hence &theta; &lt; 0 &mdash;
+contradicting &theta; &gt; 0.  &#8718;</div>
+
+<p>No choice of weights escapes this; the failure is <em>representational</em>, not a training failure. By the contrapositive of Novikoff&rsquo;s theorem, perceptron training on XOR makes mistakes forever &mdash; the loop from the last section, run on data with no separator, never terminates. Try it in the playground above: run epoch after epoch and watch the mistake count refuse to reach zero.</p>
+
+<h3>The parity result behind the miniature</h3>
+
+<p>The classroom XOR diagram is the miniature; the book&rsquo;s theorems are about <em>order</em> and <em>locality</em>. Minsky and Papert analysed devices that decide by a linear threshold combination of partial predicates (features), under two restrictions: <em>order-restricted</em> perceptrons, where no feature may look at more than n input points, and <em>diameter-limited</em> perceptrons, where each feature&rsquo;s support is confined to a fixed geometric diameter. Their parity result: deciding whether the number of active retinal points is odd or even <strong>requires order equal to the whole retina</strong> &mdash; at least one association unit must see <em>all</em> inputs. Their other sustained example, <em>connectedness</em> (is a figure one connected piece?), cannot be computed by diameter-limited perceptrons at all, and by order-limited ones only with order growing with retinal size. XOR is parity at n = 2: the smallest case of a general wall.<sup><a href="#r8">8</a></sup></p>
+
+<h3>How one hidden layer fixes it</h3>
+
+<p>Two hidden units build two intermediate features &mdash; OR and AND &mdash; and the output computes XOR = OR AND-NOT AND. With step activation <code>step(z) = 1 if z &ge; 0 else 0</code>:</p>
+
+<div class="math">h&#8321; = step(x&#8321; + x&#8322; &minus; 0.5)   # OR
+h&#8322; = step(x&#8321; + x&#8322; &minus; 1.5)   # AND
+y  = step(h&#8321; &minus; h&#8322; &minus; 0.5)  # h&#8321;=1, h&#8322;=0</div>
+
+<p>Evaluating all four points (arithmetic verified by recomputation):</p>
+
+<div class="scroll"><table>
+<tr><th>x&#8321;</th><th>x&#8322;</th><th>x&#8321;+x&#8322;&minus;0.5 &rarr; h&#8321;</th><th>x&#8321;+x&#8322;&minus;1.5 &rarr; h&#8322;</th><th>h&#8321;&minus;h&#8322;&minus;0.5 &rarr; y</th><th>XOR</th></tr>
+<tr><td>0</td><td>0</td><td>&minus;0.5 &rarr; 0</td><td>&minus;1.5 &rarr; 0</td><td>&minus;0.5 &rarr; 0</td><td>0 &#10003;</td></tr>
+<tr><td>0</td><td>1</td><td>+0.5 &rarr; 1</td><td>&minus;0.5 &rarr; 0</td><td>+0.5 &rarr; 1</td><td>1 &#10003;</td></tr>
+<tr><td>1</td><td>0</td><td>+0.5 &rarr; 1</td><td>&minus;0.5 &rarr; 0</td><td>+0.5 &rarr; 1</td><td>1 &#10003;</td></tr>
+<tr><td>1</td><td>1</td><td>+1.5 &rarr; 1</td><td>+0.5 &rarr; 1</td><td>&minus;0.5 &rarr; 0</td><td>0 &#10003;</td></tr>
+</table></div>
+
+<p>Geometrically, the hidden layer re-represents each input point as (h&#8321;, h&#8322;): (0,0)&rarr;(0,0), (0,1)&rarr;(1,0), (1,0)&rarr;(1,0), (1,1)&rarr;(1,1). In (h&#8321;, h&#8322;) space the classes <em>are</em> linearly separable &mdash; the line h&#8321; &minus; h&#8322; = 0.5 separates them. That is the entire function of a hidden layer: <strong>learn a representation in which the problem becomes (nearly) linear</strong>. In 1969 these weights could be set by hand, as here. What nobody could do was <em>learn</em> them from examples.<sup><a href="#r7">7</a></sup></p>
+
+<h3>What the book said vs how it was read</h3>
+
+<div class="callout correction">
+  <p class="label">Correction &mdash; &ldquo;XOR killed neural nets&rdquo; is folklore</p>
+  <p><em>Perceptrons</em> proved a representational limit of <em>single-layer</em> (bounded-order / bounded-diameter) machines. It did not prove multilayer networks useless: that networks with a hidden layer <em>can</em> compute XOR and parity was known, and follows from McCulloch&ndash;Pitts completeness. What was missing in 1969 was a widely known method for <em>training</em> the hidden layers. Minsky and Papert wrote that they expected the multilayer extension to be &ldquo;sterile&rdquo; &mdash; and presented that as an <strong>intuitive judgment to be elucidated or rejected, not a theorem</strong>. The popular takeaway, &ldquo;neural nets can never work,&rdquo; is an overread of a restricted-class analysis plus a conjecture.</p>
+  <p>Nor was the book the sole cause of the first AI winter. Funding decline had multiple documented causes &mdash; the ALPAC report (1966), the Lighthill Report (1973, which also fed on symbolic AI&rsquo;s combinatorial explosion), a DARPA mission shift, and the genuinely missing multilayer training method. <em>Perceptrons</em> is one documented factor, not a sole cause. The 1969 wall had two parts: (a) a real representational limit of one layer, proved; and (b) no training algorithm for the multilayer fix. Backpropagation later removed (b). It did not refute (a) &mdash; the mathematics for single layers stands.<sup><a href="#r9">9</a></sup></p>
+</div>
+
+<h2 id="credit"><span class="era">The missing piece</span>The credit-assignment problem</h2>
+
+<p>For an output unit, training is easy to state: compare actual output to target, adjust the weights feeding it &mdash; the perceptron rule does exactly this. For a <strong>hidden unit there is no target</strong>: the task specifies desired states only for output units. Deciding what each hidden unit <em>should</em> represent &mdash; how much blame each internal weight bears for an output error &mdash; is the credit-assignment problem. Without an answer, multilayer nets could be wired by hand (as we just did for XOR) but not taught from data.<sup><a href="#r6">6</a></sup><sup><a href="#r10">10</a></sup></p>
+
+<p>The term is Minsky&rsquo;s, from &ldquo;Steps Toward Artificial Intelligence&rdquo; (1961), in a section headed &ldquo;The Basic Credit-Assignment Problem for Complex Reinforcement Learning Systems&rdquo;:</p>
+
+<blockquote><p>&ldquo;each ultimate success (or failure) is associated with a vast number of internal decisions. If the run is successful, how can we assign credit for the success among the multitude of decisions?&rdquo;</p></blockquote>
+
+<p>&mdash; with the reductio: if a chess win involves a million decisions, does each deserve one-millionth of the credit?</p>
+
+<div class="callout honest">
+  <p class="label">Honest scoping &mdash; two credit problems, one name</p>
+  <p>Minsky&rsquo;s 1961 problem was <strong>temporal</strong> credit in reinforcement-style systems: which <em>past decisions</em> deserve credit for a delayed outcome. The <strong>structural</strong> version &mdash; which <em>hidden weights</em> caused an output error &mdash; is the field&rsquo;s later generalisation of his term. Both ask how to apportion blame across the internal state of a learning machine; backpropagation solves the structural one for differentiable networks. It would be wrong to say Minsky posed the hidden-layer training problem in 1961; it is right to say he named the family of problems it belongs to. (Rosenblatt&rsquo;s 1962 book likewise flagged efficient reinforcement of preterminal &mdash; hidden &mdash; connections, and multilayer convergence, as open problems.)</p>
+</div>
+
+<h2 id="werbos-hopfield"><span class="era">1974 &amp; 1982</span>An unread thesis and a physics revival</h2>
+
+<h3>Werbos (1974): backpropagation, a decade early</h3>
+
+<p>In 1974 Paul Werbos completed a Harvard PhD thesis, <em>Beyond Regression: New Tools for Prediction and Analysis in the Behavioral Sciences</em>, which derived the backward pass for multilayer networks: after a forward pass produces a prediction and an error against the target, propagate the error backward layer by layer with the chain rule, so every weight gets its gradient in roughly the cost of one forward pass instead of one forward pass per weight. He framed it as a general method for computing gradients in directed computational graphs &mdash; anticipating modern automatic differentiation &mdash; with the neural-network case as an instance, and republished the neural-network application in 1982.<sup><a href="#r11">11</a></sup></p>
+
+<p>It went unnoticed. The thesis was framed in the language of social-science forecasting and optimal control, addressed to political scientists, in the middle of the first AI winter, when neural networks were considered a discredited direction. The group that made the method famous in 1986 was unaware of Werbos&rsquo;s thesis and 1982 paper; the 1986 <em>Nature</em> paper does not cite him. The algorithm sat effectively unread by the AI mainstream for about a decade.</p>
+
+<p>Priority, stated carefully so as not to overclaim &ldquo;invented&rdquo;: reverse-mode differentiation itself was described earlier by Seppo Linnainmaa (University of Helsinki master&rsquo;s thesis, 1970, on accumulated rounding error &mdash; not neural networks). Werbos (1974) was the first to apply it to training multilayer neural networks; Parker (1985) and LeCun (1985) rediscovered it independently. 1986 is when it became a community tool.<sup><a href="#r6">6</a></sup></p>
+
+<h3>Hopfield (1982): memory as energy minimisation</h3>
+
+<p>The revival came from physics. John Hopfield&rsquo;s 1982 paper, &ldquo;Neural Networks and Physical Systems with Emergent Collective Computational Abilities,&rdquo; defined a network of N fully connected binary neurons (&plusmn;1) with symmetric weights (w<sub>ij</sub> = w<sub>ji</sub>) and no self-connections, and attached to it an energy function:</p>
+
+<div class="math">E = &minus;&frac12; &Sigma;_ij w_ij &middot; s_i &middot; s_j
+    (+ threshold terms)
+
+Update one neuron at a time:
+s_i = sign( &Sigma;_j w_ij &middot; s_j )</div>
+
+<p>Because the weights are symmetric, each asynchronous update <strong>lowers or preserves E</strong>; E is bounded below and the state space is finite, so the network is guaranteed to settle at a stable attractor &mdash; a local energy minimum. That guarantee is the point: a neural network with a <em>proof</em> that its dynamics converge.</p>
+
+<p>The energy function turns the network into an <strong>associative (content-addressable) memory</strong>. Store patterns by setting weights Hebbian-style &mdash; strengthen connections between neurons co-active in a stored pattern &mdash; making each stored pattern an energy minimum. Present a noisy or partial cue and the dynamics roll downhill to the nearest stored pattern: retrieval by content, not by address. Classical storage capacity is roughly <strong>0.14N patterns</strong> for N neurons before interference errors become significant.<sup><a href="#r12">12</a></sup></p>
+
+<p>Why physicists noticed: the energy function is formally analogous to the Hamiltonian of a <strong>spin glass</strong> &mdash; disordered magnetic systems whose spins settle into low-energy configurations. That analogy imported the mathematical apparatus of statistical mechanics into neural networks and gave the field rigorous handles &mdash; convergence guarantees, capacity analysis &mdash; after a decade of stall. Hopfield&rsquo;s paper is credited with revitalising neural network research in the early 1980s; he shared the 2024 Nobel Prize in Physics with Geoffrey Hinton.</p>
+
+<h2 id="backprop"><span class="era">1986 · Rumelhart, Hinton &amp; Williams</span>Backpropagation, worked in full</h2>
+
+<p>The paper that turned Werbos&rsquo;s method into a community tool is &ldquo;Learning representations by back-propagating errors,&rdquo; <em>Nature</em> 323, 533&ndash;536 (October 9, 1986), expanded as Chapter 8 of <em>Parallel Distributed Processing</em>, Vol. 1 (1986).<sup><a href="#r13">13</a></sup> Here is the mechanism at developer depth, then one complete update with every number shown. Open each step in turn &mdash; this is the single most important worked example in the project, because everything after 1986 is this loop, scaled.</p>
+
+<h3>The mechanism</h3>
+
+<ul>
+  <li><strong>Units.</strong> Each unit computes a weighted sum plus bias, passed through a smooth nonlinearity &mdash; the logistic (sigmoid) &sigma;(z) = 1/(1+e<sup>&minus;z</sup>), whose derivative is &sigma;&prime;(z) = y(1&minus;y). Smoothness is essential: a hard threshold has derivative zero almost everywhere, so no gradient can flow. The sigmoid makes small weight changes produce small, computable error changes.</li>
+  <li><strong>Error.</strong> Half the sum of squared differences between actual and desired outputs over all training cases: E = &frac12;&Sigma;(y &minus; d)&sup2;.</li>
+  <li><strong>Forward pass.</strong> Compute every unit&rsquo;s state layer by layer, caching activations.</li>
+  <li><strong>Backward pass.</strong> Start at the output with (y &minus; d), multiply by the sigmoid derivative to get each output unit&rsquo;s error signal &delta;; propagate &delta; to earlier layers as a weighted sum through the <em>same</em> weights used forward; each weight&rsquo;s gradient is &part;E/&part;w = &delta;<sub>destination</sub> &times; activation<sub>source</sub>. This is the chain rule applied layer by layer &mdash; reverse-mode differentiation specialised to layered nets.</li>
+  <li><strong>Update.</strong> Gradient descent, w &larr; w &minus; &eta;&middot;&part;E/&part;w, optionally with a momentum term (a fraction of the previous change). Start from small random weights to break symmetry between hidden units.</li>
+</ul>
+
+<h3>One full update, every number shown</h3>
+
+<div class="callout honest">
+  <p class="label">Illustrative worked example</p>
+  <p>The network setup and starting values below are taken from a sourced worked example<sup><a href="#r20">20</a></sup>; the weights are chosen for hand-checkable arithmetic, not learned from data. All arithmetic was recomputed exactly (double precision) for this chapter and agrees with the source to the source&rsquo;s rounding. Values are displayed to six decimal places.</p>
+</div>
+
+<p>The network: 2 inputs &rarr; 2 hidden units &rarr; 1 output. Sigmoid everywhere, no biases (keeps the arithmetic short; biases would add one &delta; term each). Loss L = &frac12;(&ycirc; &minus; y)&sup2;. Learning rate &eta; = 0.5.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 640 300" role="img" aria-label="Diagram of a 2-2-1 neural network. Inputs 0.35 and 0.70 connect to hidden units with weights 0.2, 0.2, 0.3, 0.3. Hidden units connect to the output with weights 0.3 and 0.9. Output is 0.665074 against target 1.0.">
+  <line x1="118" y1="90" x2="292" y2="80" class="svg-line" stroke-width="1.5"/>
+  <line x1="118" y1="90" x2="292" y2="220" class="svg-line" stroke-width="1.5"/>
+  <line x1="118" y1="210" x2="292" y2="80" class="svg-line" stroke-width="1.5"/>
+  <line x1="118" y1="210" x2="292" y2="220" class="svg-line" stroke-width="1.5"/>
+  <line x1="348" y1="80" x2="522" y2="150" class="svg-line" stroke-width="1.5"/>
+  <line x1="348" y1="220" x2="522" y2="150" class="svg-line" stroke-width="1.5"/>
+  <rect x="172" y="75" width="66" height="19" rx="3" class="svg-box"/>
+  <rect x="137" y="119" width="66" height="19" rx="3" class="svg-box"/>
+  <rect x="137" y="161" width="66" height="19" rx="3" class="svg-box"/>
+  <rect x="172" y="205" width="66" height="19" rx="3" class="svg-box"/>
+  <rect x="402" y="105" width="66" height="19" rx="3" class="svg-box"/>
+  <rect x="402" y="175" width="66" height="19" rx="3" class="svg-box"/>
+  <text x="205" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" class="svg-ink">w&#8321;&#8321;=0.2</text>
+  <text x="170" y="133" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" class="svg-ink">w&#8321;&#8322;=0.3</text>
+  <text x="170" y="175" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" class="svg-ink">w&#8322;&#8321;=0.2</text>
+  <text x="205" y="219" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" class="svg-ink">w&#8322;&#8322;=0.3</text>
+  <text x="435" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" class="svg-ink">w&#8321;&#8323;=0.3</text>
+  <text x="435" y="189" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" class="svg-ink">w&#8322;&#8323;=0.9</text>
+  <circle cx="90" cy="90" r="28" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+  <circle cx="90" cy="210" r="28" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+  <circle cx="320" cy="80" r="28" class="svg-box" stroke="var(--accent)" stroke-width="2"/>
+  <circle cx="320" cy="220" r="28" class="svg-box" stroke="var(--accent)" stroke-width="2"/>
+  <circle cx="550" cy="150" r="28" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+  <text x="90" y="86" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" class="svg-ink">x&#8321;</text>
+  <text x="90" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" class="svg-mut">0.35</text>
+  <text x="90" y="206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" class="svg-ink">x&#8322;</text>
+  <text x="90" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" class="svg-mut">0.70</text>
+  <text x="320" y="85" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" class="svg-ink">h&#8321;</text>
+  <text x="320" y="126" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" class="svg-mut">0.552308</text>
+  <text x="320" y="225" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" class="svg-ink">h&#8322;</text>
+  <text x="320" y="266" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" class="svg-mut">0.578105</text>
+  <text x="550" y="155" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" class="svg-ink">&#375;</text>
+  <text x="550" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" class="svg-mut">0.665074</text>
+  <text x="550" y="216" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--bad)">target y = 1.0</text>
+  <text x="90" y="36" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" class="svg-mut">inputs</text>
+  <text x="320" y="36" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" class="svg-mut">hidden (sigmoid)</text>
+  <text x="550" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" class="svg-mut">output</text>
+</svg>
+<figcaption>The worked example&rsquo;s network, drawn from its actual numbers: inputs x&#8321; = 0.35, x&#8322; = 0.70; starting weights as labelled; activations after the forward pass. The network predicts 0.665074 against a target of 1.0 &mdash; the backward pass decides how much of that error each of the six weights owns.</figcaption>
+</figure>
+
+<div class="math">&sigma;(z) = 1 / (1 + e^&minus;z)
+&sigma;&prime;(z) = &sigma;(z)&middot;(1 &minus; &sigma;(z))
+
+x&#8321; = 0.35,  x&#8322; = 0.70,  target y = 1.0
+
+w&#8321;&#8321; = 0.2  (x&#8321;&rarr;h&#8321;)     w&#8322;&#8321; = 0.2  (x&#8322;&rarr;h&#8321;)
+w&#8321;&#8322; = 0.3  (x&#8321;&rarr;h&#8322;)     w&#8322;&#8322; = 0.3  (x&#8322;&rarr;h&#8322;)
+w&#8321;&#8323; = 0.3  (h&#8321;&rarr;o)      w&#8322;&#8323; = 0.9  (h&#8322;&rarr;o)</div>
+
+<div class="steps">
+<details open>
+  <summary><span class="n">1</span> Forward pass &mdash; predict, then measure the loss</summary>
+  <div class="body">
+    <p>Hidden pre-activations (weighted sums), then activations:</p>
+    <div class="math">z_h1 = 0.2&times;0.35 + 0.2&times;0.70
+     = 0.070 + 0.140 = 0.210000
+z_h2 = 0.3&times;0.35 + 0.3&times;0.70
+     = 0.105 + 0.210 = 0.315000
+
+a_h1 = &sigma;(0.210000) = 0.552308
+a_h2 = &sigma;(0.315000) = 0.578105
+
+z_o = 0.3&times;0.552308 + 0.9&times;0.578105
+    = 0.165692 + 0.520294 = 0.685987
+&ycirc;   = &sigma;(0.685987) = 0.665074
+
+L = &frac12;(&ycirc; &minus; y)&sup2; = &frac12;(0.665074 &minus; 1.0)&sup2;
+  = &frac12;(0.112176) = 0.056088</div>
+    <p>The network predicts 0.665074 where the target is 1.0. Now assign blame.</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">2</span> Backward: the output&rsquo;s error signal &delta;<sub>o</sub></summary>
+  <div class="body">
+    <div class="math">&part;L/&part;&ycirc;  = &ycirc; &minus; y = 0.665074 &minus; 1.0
+        = &minus;0.334926
+&sigma;&prime;(z_o) = &ycirc;(1&minus;&ycirc;) = 0.665074 &times; 0.334926
+        = 0.222763
+&delta;_o = (&minus;0.334926)(0.222763) = &minus;0.074605</div>
+    <p>&delta;<sub>o</sub> is the reusable output error signal; everything upstream builds on it. Output-layer weight gradients (&delta;<sub>o</sub> &times; the activation feeding each weight):</p>
+    <div class="math">&part;L/&part;w&#8321;&#8323; = &minus;0.074605 &times; 0.552308
+        = &minus;0.041205
+&part;L/&part;w&#8322;&#8323; = &minus;0.074605 &times; 0.578105
+        = &minus;0.043130</div>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">3</span> Backward: send the error to the hidden layer</summary>
+  <div class="body">
+    <div class="math">&part;L/&part;a_h1 = &minus;0.074605 &times; 0.3 = &minus;0.022382
+&sigma;&prime;(z_h1) = 0.552308 &times; 0.447692 = 0.247262
+&delta;_h1 = &minus;0.022382 &times; 0.247262 = &minus;0.005534
+
+&part;L/&part;a_h2 = &minus;0.074605 &times; 0.9 = &minus;0.067145
+&sigma;&prime;(z_h2) = 0.578105 &times; 0.421895 = 0.243899
+&delta;_h2 = &minus;0.067145 &times; 0.243899 = &minus;0.016377</div>
+    <p>Note the credit assignment in action: h&#8322; receives about 3&times; h&#8321;&rsquo;s error signal because its outgoing weight (0.9) is 3&times; h&#8321;&rsquo;s (0.3). Blame is shared in proportion to influence. Also note the shrinkage: &delta; falls from &minus;0.074605 at the output to &minus;0.005534 / &minus;0.016377 one layer back. Multiply many such shrinkages and you have the vanishing-gradient problem, which returns at the end of the chapter.</p>
+    <p>Input-layer weight gradients (hidden &delta; &times; the input feeding each weight):</p>
+    <div class="math">&part;L/&part;w&#8321;&#8321; = &minus;0.005534 &times; 0.35 = &minus;0.001937
+&part;L/&part;w&#8322;&#8321; = &minus;0.005534 &times; 0.70 = &minus;0.003874
+&part;L/&part;w&#8321;&#8322; = &minus;0.016377 &times; 0.35 = &minus;0.005732
+&part;L/&part;w&#8322;&#8322; = &minus;0.016377 &times; 0.70 = &minus;0.011464</div>
+  </div>
+</details>
+
+<details>
+  <summary><span class="n">4</span> Update every weight, then verify the loss fell</summary>
+  <div class="body">
+    <p>Gradient descent, &eta; = 0.5: w<sub>new</sub> = w<sub>old</sub> &minus; &eta;&middot;&part;L/&part;w.</p>
+    <div class="scroll"><table>
+    <tr><th>Weight</th><th class="num">Old</th><th class="num">Gradient</th><th class="num">&minus;&eta;&middot;grad</th><th class="num">New</th></tr>
+    <tr><td>w&#8321;&#8321;</td><td class="num">0.200000</td><td class="num">&minus;0.001937</td><td class="num">+0.000968</td><td class="num"><strong>0.200968</strong></td></tr>
+    <tr><td>w&#8322;&#8321;</td><td class="num">0.200000</td><td class="num">&minus;0.003874</td><td class="num">+0.001937</td><td class="num"><strong>0.201937</strong></td></tr>
+    <tr><td>w&#8321;&#8322;</td><td class="num">0.300000</td><td class="num">&minus;0.005732</td><td class="num">+0.002866</td><td class="num"><strong>0.302866</strong></td></tr>
+    <tr><td>w&#8322;&#8322;</td><td class="num">0.300000</td><td class="num">&minus;0.011464</td><td class="num">+0.005732</td><td class="num"><strong>0.305732</strong></td></tr>
+    <tr><td>w&#8321;&#8323;</td><td class="num">0.300000</td><td class="num">&minus;0.041205</td><td class="num">+0.020602</td><td class="num"><strong>0.320602</strong></td></tr>
+    <tr><td>w&#8322;&#8323;</td><td class="num">0.900000</td><td class="num">&minus;0.043130</td><td class="num">+0.021565</td><td class="num"><strong>0.921565</strong></td></tr>
+    </table></div>
+    <p>Every gradient is negative, so every weight increases &mdash; correct, because the prediction (0.665074) undershot the target (1.0) and the output must climb. Output-layer weights move most; they are closest to the error.</p>
+    <p><strong>Verification &mdash; run the forward pass again with the new weights:</strong></p>
+    <div class="math">z_h1 = 0.200968&times;0.35 + 0.201937&times;0.70
+     = 0.211694 &rarr; a_h1 = 0.552727
+z_h2 = 0.302866&times;0.35 + 0.305732&times;0.70
+     = 0.320015 &rarr; a_h2 = 0.579328
+z_o  = 0.320602&times;0.552727 + 0.921565&times;0.579328
+     = 0.711056 &rarr; &ycirc; = 0.670643
+L    = &frac12;(0.670643 &minus; 1.0)&sup2; = 0.054238</div>
+    <p>Loss fell from <strong>0.056088 to 0.054238</strong> after a single update on a single example; the prediction moved from 0.665074 toward 1.0. Repeat over thousands of examples and epochs and the loss steadily falls &mdash; that loop, scaled up, is all of deep learning&rsquo;s training.</p>
+  </div>
+</details>
+</div>
+
+<p>Reproduction code (Python/NumPy) matching every number above &mdash; run it and check:</p>
+
+<pre class="code"><code>import numpy as np
+x1, x2, y, lr = 0.35, 0.70, 1.0, 0.5
+w11, w21, w12, w22, w13, w23 = 0.2, 0.2, 0.3, 0.3, 0.3, 0.9
+sig  = lambda z: 1/(1+np.exp(-z))
+sigD = lambda z: sig(z)*(1-sig(z))
+# forward
+z_h1 = w11*x1 + w21*x2; a_h1 = sig(z_h1)   # 0.210000 -&gt; 0.552308
+z_h2 = w12*x1 + w22*x2; a_h2 = sig(z_h2)   # 0.315000 -&gt; 0.578105
+z_o  = w13*a_h1 + w23*a_h2; o = sig(z_o)   # 0.685987 -&gt; 0.665074
+# backward
+d_o  = (o - y) * sigD(z_o)                 # -0.074605
+d_h1 = (d_o * w13) * sigD(z_h1)            # -0.005534
+d_h2 = (d_o * w23) * sigD(z_h2)            # -0.016377
+# update: w -= lr * (delta * input)
+w11 -= lr*d_h1*x1; w21 -= lr*d_h1*x2
+w12 -= lr*d_h2*x1; w22 -= lr*d_h2*x2
+w13 -= lr*d_o*a_h1; w23 -= lr*d_o*a_h2</code></pre>
+
+<h3>What the 1986 paper demonstrated</h3>
+
+<p>The abstract&rsquo;s claim: hidden units &ldquo;come to represent important features of the task domain.&rdquo; Two demonstrations carry it:<sup><a href="#r13">13</a></sup></p>
+
+<ol>
+  <li><strong>Symmetry detection</strong> &mdash; is a binary vector symmetric about its centre? Two hidden units learned mirror-image weights in a <strong>1:2:4 ratio</strong>, so only symmetric inputs balance to zero. Setup as reported: all 64 six-bit input vectors, 1,425 sweeps, learning rate 0.1, momentum 0.9.</li>
+  <li><strong>Family trees</strong> &mdash; a five-layer network (24 input units, 6-unit encoding layers, 12 central units, 24 output units) learned relational queries over two isomorphic families, one English and one Italian, trained on 100 of 104 relationship triples for 1,500 sweeps. Hidden units spontaneously encoded <strong>nationality, generation, and family branch</strong> &mdash; features never supplied &mdash; and the net generalised to the 4 held-out triples.</li>
+</ol>
+
+<p>These were among the first demonstrations of learned <em>distributed representations</em>: concepts encoded as patterns across many units, each unit participating in many concepts. (Accuracy note: the famous 6-3-6 autoencoder &mdash; binary code in 3 hidden units &mdash; is in the PDP chapter, not the <em>Nature</em> letter. The sweep counts and layer sizes above come from a secondary review of the paper rather than a direct read of its tables; the qualitative claims &mdash; the 1:2:4 symmetry weights, the nationality/generation/branch features, generalisation to held-out triples &mdash; are corroborated by two sources.)</p>
+
+<h3>The reality check: NETtalk-era scale</h3>
+
+<p>What did &ldquo;large&rdquo; mean in 1986? NETtalk (Sejnowski &amp; Rosenberg, 1986/87), a network that learned to pronounce English text, was a <strong>203-80-26</strong> network &mdash; 203 inputs (a 7-character window &times; 29 symbols), 80 hidden units, 26 outputs &mdash; with <strong>18,629 adjustable weights</strong>, described as large by the standards of 1986. It trained by backpropagation on a 20,008-word subset of the Brown Corpus (250 person-hours, three months, to annotate; days to train). On a Ridge 32, one learning step &mdash; forward plus backward &mdash; took <strong>0.275 seconds</strong>, about 0.068 million connections per second.<sup><a href="#r15">15</a></sup> Keep those numbers in mind: Chapter 3&rsquo;s AlexNet (2012) had roughly 60 million parameters &mdash; about 3,000&times; NETtalk&rsquo;s weight count &mdash; trained in 5&ndash;6 days on two consumer GPUs.</p>
+
+<h2 id="universal"><span class="era">1989 · Cybenko; Hornik, Stinchcombe &amp; White</span>Expressive enough, in principle</h2>
+
+<p>Two 1989 results (with a third by Funahashi the same year) settled the representational question that 1969 had opened. Stated precisely:<sup><a href="#r18">18</a></sup><sup><a href="#r19">19</a></sup></p>
+
+<ul>
+  <li><strong>Cybenko (1989):</strong> finite sums of the form &Sigma;<sub>j</sub> &alpha;<sub>j</sub>&sigma;(w<sub>j</sub>&middot;x + &theta;<sub>j</sub>), with a continuous sigmoidal &sigma;, are dense in C(I<sub>n</sub>) &mdash; for any continuous function on the unit hypercube [0,1]<sup>n</sup> and any &epsilon; &gt; 0, some one-hidden-layer sigmoidal network approximates it uniformly within &epsilon;.</li>
+  <li><strong>Hornik, Stinchcombe &amp; White (1989):</strong> standard multilayer feedforward nets with <strong>as few as one hidden layer</strong> and squashing activations can approximate any Borel-measurable function between finite-dimensional spaces to any desired accuracy, given sufficiently many hidden units. Hornik (1991) showed the power comes from the multilayer architecture itself, not the specific activation.</li>
+</ul>
+
+<div class="callout honest">
+  <p class="label">The caveat &mdash; existence is not learnability</p>
+  <p>These are <strong>existence</strong> theorems: a large-enough network exists. They do not say how many units are needed (the width may need to be enormous), nothing about whether gradient training will find the weights, and nothing about generalisation to unseen data. Representation &ne; learnability. Why <em>deep</em> beats <em>wide</em> in practice is a separate, later story &mdash; Chapter 3 takes it up.</p>
+</div>
+
+<p>So by 1989 the neural thread had both halves of an argument: one hidden layer is expressive enough in principle, and backpropagation can train hidden layers in practice. What remained was to show it on a real task, at real scale. That is LeCun.</p>
+
+<h2 id="lecun"><span class="era">1989 · LeCun et al., Bell Labs</span>Convolutional nets read the mail</h2>
+
+<p>Yann LeCun&rsquo;s 1989 paper, &ldquo;Backpropagation Applied to Handwritten Zip Code Recognition&rdquo; (<em>Neural Computation</em> 1(4), 541&ndash;551), is the prototype later called LeNet-1 &mdash; the LeNet name was attached retrospectively; the 1989 paper does not use it.<sup><a href="#r16">16</a></sup></p>
+
+<h3>Why convolution mattered</h3>
+
+<p>The mechanism is an architectural prior &mdash; task knowledge built into the wiring instead of hand-designed features. Small feature detectors (kernels) with <strong>shared weights</strong> are swept across the image, producing feature maps, so the same line-ending or corner detector fires wherever the feature appears; spatial subsampling sits between layers; and the whole system &mdash; feature extraction <em>and</em> classification &mdash; is trained end-to-end by backpropagation. Weight sharing cuts free parameters sharply while keeping many connections, which improved generalisation versus fully connected nets, which the paper reports generalised quite badly. This was the first architecture that baked in the right prior for images: <em>locality</em> (nearby pixels matter together) and <em>translation invariance</em> (a corner is a corner anywhere). If you know convolution from signal processing or image filters, you already know the shape of the idea &mdash; the difference is that these filters are <em>learned</em>, not designed.</p>
+
+<h3>The 1989 figures</h3>
+
+<div class="scroll"><table>
+<tr><th>Item</th><th>Figure</th></tr>
+<tr><td>Data</td><td><strong>9,298</strong> handwritten zip-code digits from mail through the Buffalo, NY post office &mdash; <strong>7,291 training / 2,007 test</strong>; images normalised to 16&times;16 pixels. Both partitions contained ambiguous and mislabelled examples: operational data, not a cleaned benchmark.</td></tr>
+<tr><td>Network</td><td><strong>1,256 units, 64,660 connections, 9,760 independent parameters</strong> (the gap between connections and parameters is weight sharing).</td></tr>
+<tr><td>Result</td><td><strong>5.0% test error</strong> (102 of 2,007). Rejecting 12.1% of test digits brought error on accepted digits to 1%. A DSP-board implementation recognised camera-captured digits at 10&ndash;12 characters per second.</td></tr>
+<tr><td>Training cost</td><td>23 passes on a SUN-4/260 took <strong>about three days</strong>.</td></tr>
+</table></div>
+
+<h3>From zip codes to checks &mdash; the deployment, with its figure flagged honestly</h3>
+
+<p>The follow-on system, LeNet-5 (&ldquo;Gradient-Based Learning Applied to Document Recognition,&rdquo; <em>Proceedings of the IEEE</em>, 1998), has 345,308 connections but only ~60,000 trainable parameters &mdash; again, weight sharing &mdash; and reached 0.95% MNIST test error (0.8% with distorted training images). The 1998 paper describes a courtesy-amount check-reading system integrated into NCR&rsquo;s products and fielded in several US banks <strong>since June 1996</strong> &mdash; the largest commercial neural-network deployment of the 1990s.<sup><a href="#r16">16</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">Figure with a range &mdash; read it as a range</p>
+  <p>How much of America&rsquo;s check traffic did it read? The best-sourced floor is <strong>&ldquo;more than 10%&rdquo;</strong> of all checks written in the US &mdash; LeCun&rsquo;s own estimate, as reported in ACM&rsquo;s Turing Award biography.<sup><a href="#r17">17</a></sup> Secondary sources commonly cite <strong>10&ndash;20%</strong> for the late 1990s. The exact percentage, the denominator (checks written vs deposited vs processed), and the peak date are <strong>unverified</strong> &mdash; no independent audit was found, and the 1998 paper&rsquo;s own volume figures are internally inconsistent (its abstract says several million checks per day; its introduction says millions per month). What is solid: NCR deployment from June 1996, several US banks, millions of checks. This chapter therefore prints the range with attribution &mdash; <strong>10&ndash;20%, floor &ldquo;&gt;10%&rdquo; (LeCun&rsquo;s estimate via ACM)</strong> &mdash; and no single exact figure.</p>
+</div>
+
+<h2 id="waiting"><span class="era">Closing</span>Why the idea then waited</h2>
+
+<p>By 1989 every conceptual piece in this chapter existed: threshold units, error-driven learning, a convergence proof for one layer, a proof of one layer&rsquo;s limits, a training algorithm for hidden layers, an expressiveness theorem, and a working convolutional system reading real mail. Yet the breakthrough did not happen in 1990. It waited more than twenty years. Three ingredients were missing, and the first is visible in the worked example above.</p>
+
+<h3>1. Vanishing gradients</h3>
+
+<p>Recall the shrinkage in step 3: &delta; fell from &minus;0.074605 at the output to &minus;0.005534 / &minus;0.016377 one layer back. Sepp Hochreiter&rsquo;s 1991 diploma thesis (<em>Untersuchungen zu dynamischen neuronalen Netzen</em>, TU Munich, advisor J&uuml;rgen Schmidhuber) formally showed that in deep or recurrent networks, back-propagated error signals <strong>decay or grow exponentially in the number of layers (or time steps)</strong>: the chain rule multiplies one local derivative per layer, so factors below 1 compound toward zero and factors above 1 compound toward explosion.<sup><a href="#r14">14</a></sup></p>
+
+<div class="callout">
+  <p class="label">Illustrative arithmetic &mdash; the sigmoid&rsquo;s ceiling</p>
+  <p>The sigmoid&rsquo;s derivative never exceeds 0.25. Compounded over 10 layers: 0.25<sup>10</sup> &asymp; 9.5&times;10<sup>&minus;7</sup> &mdash; a 10-layer sigmoid stack can attenuate a gradient by roughly a million-fold. This is an illustrative bound, not a measured network figure (real factors also include the weights), but it shows the shape of the problem: early layers receive almost no learning signal and effectively stop learning. Hochreiter&rsquo;s thesis also contained the seed of the fix &mdash; a self-connection with weight exactly 1.0 gives constant error flow &mdash; later realised as LSTM (1997). After Hochreiter (1991) and Bengio et al. (1994), many researchers concluded deep gradient training was fundamentally impractical, and the field moved to shallow methods until ReLU, better initialisation, residual connections, and GPUs.</p>
+</div>
+
+<h3>2. Tiny datasets</h3>
+
+<p>LeCun&rsquo;s 9,298 digits and NETtalk&rsquo;s 20,008 words were respectable 1980s corpora &mdash; and they were hand-collected, hand-annotated, and small. A learning procedure whose knowledge lives in its weights is only as good as the examples it can learn from, and in 1989 there was no web-scale labelled data to learn from. (NETtalk&rsquo;s annotation alone took 250 person-hours over three months for 20,008 words.)</p>
+
+<h3>3. Compute measured in single machines</h3>
+
+<p>Three days on a SUN-4/260 for 23 passes over 7,291 training digits; 0.275 seconds per learning step on a Ridge 32. Training was something you scheduled, not something you iterated on. The missing ingredients were <strong>compute and data</strong> &mdash; and in 2012, as Chapter 3 shows, both arrived at once: graphics processors repurposed for matrix arithmetic, and ImageNet&rsquo;s 1.2 million labelled images. The algorithm did not change. The world around it did.</p>
+
+<p>That is the thread back to your own starting point, Stephane: the expert systems of Chapter 1 put knowledge in rules a person wrote; this chapter&rsquo;s machines put knowledge in weights a procedure found. Neither idea was wasted &mdash; the second one simply had to wait for the world to build it enough examples and enough arithmetic. When both arrived, the same backpropagation you just worked by hand trained a network with 60 million weights and beat every hand-engineered system in sight. That is where Chapter 3 begins.</p>
+
+<h2 id="implement"><span class="era">For the developer</span>Implement it yourself</h2>
+
+<p>Everything above reduces to two short programs. If you can write these, you understand the chapter.</p>
+
+<h3>A perceptron</h3>
+
+<pre class="code"><code># Perceptron: y = 1 if w.x &gt;= theta else 0; update only on mistakes.
+# Converges iff the data is linearly separable (Novikoff: &lt;= R^2/delta^2 mistakes).
+w = [0.0] * n
+theta = 0.0
+eta = 1.0
+for epoch in range(max_epochs):
+    mistakes = 0
+    for x, t in data:                    # t in {0, 1}
+        y = 1 if dot(w, x) &gt;= theta else 0
+        if y != t:
+            mistakes += 1
+            for i in range(n):
+                w[i] += eta * (t - y) * x[i]   # the perceptron rule
+            theta -= eta * (t - y)
+    if mistakes == 0:
+        break                            # separator found
+# Try it on XOR: mistakes never reach 0. That is 1969, in code.</code></pre>
+
+<h3>A tiny backpropagation network</h3>
+
+<pre class="code"><code># Backprop in five moves, for any layered sigmoid network:
+#   1. Forward:  a = sigmoid(W @ a_prev + b) per layer; cache every a.
+#   2. Loss:     L = 0.5 * sum((y_hat - y)^2)
+#   3. Output delta:  d = (y_hat - y) * y_hat * (1 - y_hat)
+#   4. Backward: d_prev = (W.T @ d) * a_prev * (1 - a_prev)   # chain rule
+#      grad_W   = outer(d, a_prev)                            # delta x source
+#   5. Update:   W -= eta * grad_W   (small random init breaks symmetry)
+# The 2-2-1 example above is this loop with the matrices unrolled by hand:
+# d_o = -0.074605, d_h1 = -0.005534, d_h2 = -0.016377, L: 0.056088 -&gt; 0.054238.
+# Generalise the unrolled code to matrices and you have a trainable net.
+# Add shared-weight kernels swept across an image and you have LeCun's convnet.</code></pre>
+
+<p class="small">Two exercises worth the twenty minutes: (1) train the perceptron on AND and OR (converges), then on XOR (never does) and watch the mistake count &mdash; the playground above does exactly this; (2) extend the 2-2-1 network to two hidden layers and print &delta; per layer &mdash; you will see the shrinkage that Hochreiter formalised, in your own numbers.</p>
+
+<div class="next-chapter">
+  <p style="margin:0"><strong>Next &mdash; Chapter 3:</strong> 2012, the year compute and data arrived together. This chapter&rsquo;s arithmetic, scaled to ~60 million parameters and trained on two gaming graphics cards, beat every hand-engineered system in computer vision by about eleven points &mdash; 15.3% error against 26.2% for the runner-up.</p>
+</div>
+
+<h2 id="references">References</h2>
+
+<div class="refs-note">
+<p style="margin:0"><strong>How to read these references.</strong> Numbered entries are web sources actually read for this chapter; every figure on the page traces to one of these entries or to the print sources below. Print sources are marked <span class="ptag">print</span> and given as full citations with no link &mdash; a missing link means the source is a book, paper, or thesis, not that it is unverified. Where a figure is disputed or could not be independently audited (the check-reading share), the page says so at the figure itself and gives the sourced range instead of a single number. Worked examples labelled illustrative use weights chosen for hand-checkable arithmetic; their arithmetic was recomputed exactly for this chapter.</p>
+</div>
+
+<h3>Web sources</h3>
+<ol class="refs">
+  <li id="r1">McCulloch&ndash;Pitts mechanism and claim: <a href="https://ml-canon.alekseiprikhodko.com/01-mcculloch-pitts.html">https://ml-canon.alekseiprikhodko.com/01-mcculloch-pitts.html</a></li>
+  <li id="r2">McCulloch&ndash;Pitts formalism, veto, Turing-remark caveat; Mark I manual figures: <a href="https://www.nerveee.com/topics/the-artificial-neuron/">https://www.nerveee.com/topics/the-artificial-neuron/</a></li>
+  <li id="r3">Hebb rule, unbounded growth, no error signal: <a href="https://julien-vitay.net/lecturenotes-neurocomputing/4-neurocomputing/5-Hebbian.html">https://julien-vitay.net/lecturenotes-neurocomputing/4-neurocomputing/5-Hebbian.html</a></li>
+  <li id="r4">Mark I hardware (400 photocells, 512 A-units, 8 R-units, motor potentiometers, capacity): <a href="https://world.lapla.si/embed/en/perceptron/">https://world.lapla.si/embed/en/perceptron/</a></li>
+  <li id="r5">Perceptron convergence theorem (Novikoff 1962, R&sup2;/&delta;&sup2;): <a href="https://web.engr.oregonstate.edu/~huanlian/teaching/ML/2024fall/unit2/convergence.md">https://web.engr.oregonstate.edu/~huanlian/teaching/ML/2024fall/unit2/convergence.md</a></li>
+  <li id="r6">Perceptron learning rule &Delta;w = &eta;(t&minus;y)x; Minsky 1961 scope; Werbos/Linnainmaa priority: <a href="https://backpropagation.ai/posts/credit-assignment-problem-perceptrons-backprop-quantum">https://backpropagation.ai/posts/credit-assignment-problem-perceptrons-backprop-quantum</a></li>
+  <li id="r7">Minsky &amp; Papert XOR proof and hidden-layer weights: <a href="https://ml-canon.alekseiprikhodko.com/04-minsky-papert.html">https://ml-canon.alekseiprikhodko.com/04-minsky-papert.html</a></li>
+  <li id="r8"><em>Perceptrons</em> order/parity theorems, &ldquo;sterile&rdquo; as judgment not theorem: <a href="https://news.bitwarelabs.com/posts/history-03-perceptrons-and-the-critique/">https://news.bitwarelabs.com/posts/history-03-perceptrons-and-the-critique/</a></li>
+  <li id="r9"><em>Perceptrons</em> &mdash; what it did and did not prove; winter-causation caution: <a href="https://kindatechnical.com/history-of-ai/ai-winters-perceptrons-lighthill-lisp-machines.html">https://kindatechnical.com/history-of-ai/ai-winters-perceptrons-lighthill-lisp-machines.html</a></li>
+  <li id="r10">Minsky 1961 credit-assignment framing and quotation: <a href="https://AI.INFO/literacy/neural-networks/chain-rule-and-credit-assignment">https://AI.INFO/literacy/neural-networks/chain-rule-and-credit-assignment</a></li>
+  <li id="r11">Werbos 1974 thesis title, Harvard, obscurity: <a href="https://github.com/Signal-Drifts/AI-History/blob/HEAD/04-First-AI-Winter-(1970s)/1974-Werbos-Backpropagation.md">https://github.com/Signal-Drifts/AI-History/blob/HEAD/04-First-AI-Winter-(1970s)/1974-Werbos-Backpropagation.md</a></li>
+  <li id="r12">Hopfield energy function, spin-glass analogy, ~0.14N capacity: <a href="https://technav.ieee.org/topic/hopfield-neural-networks/">https://technav.ieee.org/topic/hopfield-neural-networks/</a></li>
+  <li id="r13">Rumelhart et al. 1986 mechanism, symmetry and family-tree demos: <a href="https://www.chriswirz.com/natural-language-processing/learning-representations-by-back-propagating-errors/index.html">https://www.chriswirz.com/natural-language-processing/learning-representations-by-back-propagating-errors/index.html</a></li>
+  <li id="r14">Hochreiter 1991 vanishing/exploding gradients: <a href="http://www.idsia.ch/~juergen/fundamentaldeeplearningproblem.html">http://www.idsia.ch/~juergen/fundamentaldeeplearningproblem.html</a></li>
+  <li id="r15">NETtalk 203-80-26, 18,629 weights, 20,008 words, 0.275 s/step: <a href="https://en.wikipedia.org/wiki/NETtalk_(artificial_neural_network)">https://en.wikipedia.org/wiki/NETtalk_(artificial_neural_network)</a></li>
+  <li id="r16">LeCun 1989 figures and LeNet-5/check deployment details: <a href="https://history.itlibra.com/en/events/lenet-1989">https://history.itlibra.com/en/events/lenet-1989</a></li>
+  <li id="r17">Check-reading &ldquo;&gt;10%&rdquo; (LeCun via ACM Turing biography): <a href="https://amturing.acm.org/award_winners/lecun_6017366.cfm">https://amturing.acm.org/award_winners/lecun_6017366.cfm</a></li>
+  <li id="r18">Universal approximation statements and existence caveat: <a href="https://secsig.org/research-library/ideas/universal-approximation/">https://secsig.org/research-library/ideas/universal-approximation/</a></li>
+  <li id="r19">Universal approximation history and citations: <a href="https://en.wikipedia.org/wiki/Universal_approximation_theorem">https://en.wikipedia.org/wiki/Universal_approximation_theorem</a></li>
+  <li id="r20">Backpropagation worked-example setup (arithmetic recomputed for this chapter): <a href="https://www.primelearnpoint.com/deep-learning-slides/backpropagation-solved-step-by-step-a-worked-example/">https://www.primelearnpoint.com/deep-learning-slides/backpropagation-solved-step-by-step-a-worked-example/</a></li>
+</ol>
+
+<h3>Print sources</h3>
+<ul class="printrefs">
+  <li>McCulloch, W. S. &amp; Pitts, W. (1943). A Logical Calculus of the Ideas Immanent in Nervous Activity. <em>Bulletin of Mathematical Biophysics</em>. <span class="ptag">print</span></li>
+  <li>Hebb, D. O. (1949). <em>The Organization of Behavior</em>. Wiley. <span class="ptag">print</span></li>
+  <li>Rosenblatt, F. (1958). The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain. <em>Psychological Review</em> 65(6), 386&ndash;408. <span class="ptag">print</span></li>
+  <li>Minsky, M. (1961). Steps Toward Artificial Intelligence. <em>Proceedings of the IRE</em> 49(1). <span class="ptag">print</span></li>
+  <li>Novikoff, A. B. J. (1962). On convergence proofs on perceptrons. <em>Symposium on the Mathematical Theory of Automata</em>, 12, 615&ndash;622. Polytechnic Institute of Brooklyn. <span class="ptag">print</span></li>
+  <li>Rosenblatt, F. (1962). <em>Principles of Neurodynamics</em>. Spartan Books. <span class="ptag">print</span></li>
+  <li>Minsky, M. &amp; Papert, S. (1969). <em>Perceptrons: An Introduction to Computational Geometry</em>. MIT Press. <span class="ptag">print</span></li>
+  <li>Linnainmaa, S. (1970). Master&rsquo;s thesis (in Finnish), University of Helsinki. (Reverse-mode differentiation; published in English, <em>BIT</em> 16, 146, 1976.) <span class="ptag">print</span></li>
+  <li>Werbos, P. J. (1974). <em>Beyond Regression: New Tools for Prediction and Analysis in the Behavioral Sciences</em>. PhD thesis, Harvard University. <span class="ptag">print</span></li>
+  <li>Hopfield, J. J. (1982). Neural Networks and Physical Systems with Emergent Collective Computational Abilities. <em>Proceedings of the National Academy of Sciences</em>. <span class="ptag">print</span></li>
+  <li>Rumelhart, D. E., Hinton, G. E. &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature</em> 323, 533&ndash;536. <span class="ptag">print</span></li>
+  <li>Sejnowski, T. J. &amp; Rosenberg, C. R. (1987). Parallel networks that learn to pronounce English text. <em>Complex Systems</em> 1.1, 145&ndash;168. <span class="ptag">print</span></li>
+  <li>Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. <em>Mathematics of Control, Signals, and Systems</em> 2, 303&ndash;314. <span class="ptag">print</span></li>
+  <li>Hornik, K., Stinchcombe, M. &amp; White, H. (1989). Multilayer feedforward networks are universal approximators. <em>Neural Networks</em> 2(5), 359&ndash;366. <span class="ptag">print</span></li>
+  <li>LeCun, Y., Boser, B., Denker, J. S., Henderson, D., Howard, R. E., Hubbard, W. &amp; Jackel, L. D. (1989). Backpropagation Applied to Handwritten Zip Code Recognition. <em>Neural Computation</em> 1(4), 541&ndash;551. <span class="ptag">print</span></li>
+  <li>Hochreiter, S. (1991). <em>Untersuchungen zu dynamischen neuronalen Netzen</em>. Diploma thesis, TU Munich. <span class="ptag">print</span></li>
+  <li>LeCun, Y., Bottou, L., Bengio, Y. &amp; Haffner, P. (1998). Gradient-Based Learning Applied to Document Recognition. <em>Proceedings of the IEEE</em> 86(11), 2278&ndash;2324. <span class="ptag">print</span></li>
+</ul>
+
+<footer>
+  <p>How AI Broke Through &middot; Chapter 2: The Neural Thread. Part of a learning project that starts from the AI of the expert-system era and works forward to today. This page is self-contained; cross-references to other chapters are pointers, and every external link above goes to a source read for this chapter.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var SETS = {
+    or:  [{x:[0,0],t:0},{x:[0,1],t:1},{x:[1,0],t:1},{x:[1,1],t:1}],
+    and: [{x:[0,0],t:0},{x:[0,1],t:0},{x:[1,0],t:0},{x:[1,1],t:1}],
+    xor: [{x:[0,0],t:0},{x:[0,1],t:1},{x:[1,0],t:1},{x:[1,1],t:0}]
+  };
+  var NAMES = {or:'OR', and:'AND', xor:'XOR'};
+  var cur = 'or';
+  var w = [0,0], theta = 0, idx = 0, epoch = 0, totalMistakes = 0, epochMistakes = 0, lastMsg = 'Press Step to present the first example.';
+  var canvas = document.getElementById('pcanvas');
+  var ctx = canvas.getContext('2d');
+  var stats = document.getElementById('pstats');
+  var verdict = document.getElementById('pverdict');
+
+  function cssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function predict(x){ return (w[0]*x[0] + w[1]*x[1] >= theta) ? 1 : 0; }
+
+  function draw(){
+    var W = canvas.width, H = canvas.height, pad = 70, plot = W - pad*2;
+    var ink = cssVar('--ink') || '#1d1a15';
+    var mut = cssVar('--muted') || '#655d4f';
+    var acc = cssVar('--accent') || '#8a5410';
+    var good = cssVar('--good') || '#1e6b3a';
+    var bad = cssVar('--bad') || '#9b2c2c';
+    ctx.clearRect(0,0,W,H);
+    // axes box
+    ctx.strokeStyle = mut; ctx.lineWidth = 2;
+    ctx.strokeRect(pad, pad, plot, plot);
+    ctx.fillStyle = mut; ctx.font = '600 22px system-ui, sans-serif'; ctx.textAlign='center';
+    ctx.fillText('x\u2081 \u2192', pad + plot/2, H - 18);
+    ctx.save(); ctx.translate(24, pad + plot/2); ctx.rotate(-Math.PI/2); ctx.fillText('x\u2082 \u2192', 0, 0); ctx.restore();
+    ctx.font = '20px system-ui, sans-serif';
+    ctx.fillText('0', pad, pad + plot + 30);
+    ctx.fillText('1', pad + plot, pad + plot + 30);
+    ctx.fillText('0', pad - 28, pad + plot + 7);
+    ctx.fillText('1', pad - 28, pad + 7);
+    // decision boundary: w1*x + w2*y = theta, clipped to the box
+    if (w[0] !== 0 || w[1] !== 0){
+      var pts = [];
+      function addPt(x,y){ if (x >= -0.001 && x <= 1.001 && y >= -0.001 && y <= 1.001) pts.push([Math.max(0,Math.min(1,x)), Math.max(0,Math.min(1,y))]); }
+      if (Math.abs(w[1]) > 1e-9){ addPt(0, theta/w[1]); addPt(1, (theta - w[0])/w[1]); }
+      if (Math.abs(w[0]) > 1e-9){ addPt(theta/w[0], 0); addPt((theta - w[1])/w[0], 1); }
+      // dedupe
+      var uniq = [];
+      for (var i=0;i<pts.length;i++){ var dup=false; for (var j=0;j<uniq.length;j++){ if (Math.abs(uniq[j][0]-pts[i][0])<0.01 && Math.abs(uniq[j][1]-pts[i][1])<0.01) dup=true; } if(!dup) uniq.push(pts[i]); }
+      if (uniq.length >= 2){
+        ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.beginPath();
+        ctx.moveTo(pad + uniq[0][0]*plot, pad + plot - uniq[0][1]*plot);
+        ctx.lineTo(pad + uniq[1][0]*plot, pad + plot - uniq[1][1]*plot);
+        ctx.stroke();
+      }
+    }
+    // points
+    var data = SETS[cur];
+    for (var k=0;k<data.length;k++){
+      var d = data[k];
+      var cx = pad + d.x[0]*plot, cy = pad + plot - d.x[1]*plot;
+      var correct = predict(d.x) === d.t;
+      ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI*2);
+      if (d.t === 1){ ctx.fillStyle = acc; ctx.fill(); }
+      else { ctx.fillStyle = cssVar('--surface') || '#fff'; ctx.fill(); }
+      ctx.lineWidth = (k === idx % data.length && (epoch>0 || totalMistakes>0 || idx>0)) ? 5 : 3;
+      ctx.strokeStyle = correct ? good : bad; ctx.stroke();
+      ctx.fillStyle = d.t === 1 ? '#ffffff' : ink;
+      ctx.font = '700 24px system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(String(d.t), cx, cy + 1);
+      ctx.textBaseline='alphabetic';
+    }
+  }
+
+  function allCorrect(){
+    var data = SETS[cur];
+    for (var i=0;i<data.length;i++){ if (predict(data[i].x) !== data[i].t) return false; }
+    return true;
+  }
+
+  function render(){
+    draw();
+    stats.textContent =
+      'Problem: ' + NAMES[cur] +
+      '\nw\u2081 = ' + w[0] + '   w\u2082 = ' + w[1] + '   \u03b8 = ' + theta +
+      '\nEpochs completed: ' + epoch +
+      '\nTotal mistakes so far: ' + totalMistakes +
+      '\n' + lastMsg;
+    if (allCorrect() && totalMistakes >= 0 && (epoch > 0 || idx > 0 || w[0]!==0 || w[1]!==0)){
+      verdict.className = 'verdict show ok';
+      verdict.textContent = 'Converged \u2014 the line now separates ' + NAMES[cur] + ' perfectly. Novikoff\u2019s theorem promised this would happen, because a separator exists.';
+    } else if (cur === 'xor' && epoch >= 6){
+      verdict.className = 'verdict show no';
+      verdict.textContent = 'Six epochs in and it still cannot settle \u2014 and it never will. No single line separates XOR. This is the 1969 wall, live. Reset and try AND or OR to feel the difference.';
+    } else {
+      verdict.className = 'verdict';
+      verdict.textContent = '';
+    }
+  }
+
+  function step(){
+    var data = SETS[cur];
+    var d = data[idx % data.length];
+    var y = predict(d.x);
+    if (y !== d.t){
+      var e = d.t - y;
+      w[0] += e * d.x[0]; w[1] += e * d.x[1]; theta -= e;
+      totalMistakes++; epochMistakes++;
+      lastMsg = 'Example (' + d.x[0] + ',' + d.x[1] + ') \u2192 target ' + d.t + ', predicted ' + y + '. MISTAKE \u2014 weights updated.';
+    } else {
+      lastMsg = 'Example (' + d.x[0] + ',' + d.x[1] + ') \u2192 target ' + d.t + ', predicted ' + y + '. Correct \u2014 nothing moves.';
+    }
+    idx++;
+    if (idx % data.length === 0){ epoch++; epochMistakes = 0; }
+    render();
+  }
+
+  function reset(){
+    w = [0,0]; theta = 0; idx = 0; epoch = 0; totalMistakes = 0; epochMistakes = 0;
+    lastMsg = 'Weights reset to zero. Press Step to begin.';
+    render();
+  }
+
+  var segBtns = document.querySelectorAll('.seg button');
+  for (var b=0;b<segBtns.length;b++){
+    segBtns[b].addEventListener('click', function(){
+      cur = this.getAttribute('data-set');
+      for (var q=0;q<segBtns.length;q++) segBtns[q].setAttribute('aria-pressed', segBtns[q] === this ? 'true' : 'false');
+      reset();
+    });
+  }
+  document.getElementById('stepBtn').addEventListener('click', step);
+  document.getElementById('epochBtn').addEventListener('click', function(){ for (var i=0;i<4;i++) step(); });
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  render();
+})();
+</script>
+</body>
+</html>
