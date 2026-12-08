@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Chapter 1: The AI You Learned, and the Wall</title>
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --surface2:#f4efe4;
+    --ink:#1d1a15; --muted:#655d4f; --faint:#8a8172;
+    --line:#e2dac8; --line-strong:#cbbfa3;
+    --accent:#8a5410; --accent-ink:#6f420b; --accent-soft:#f3e8d2;
+    --good:#1e6b3a; --good-bg:#e6f2e9;
+    --bad:#9b2c2c; --bad-bg:#f9e8e8;
+    --warn:#7a5a00; --warn-bg:#f7eed3;
+    --code-bg:#211d18; --code-ink:#f2ead6;
+    --shadow:0 1px 3px rgba(30,25,15,.07),0 8px 28px rgba(30,25,15,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131110; --surface:#1e1b18; --surface2:#26221d;
+      --ink:#ece6d8; --muted:#b3a996; --faint:#8d8474;
+      --line:#38322a; --line-strong:#524a3c;
+      --accent:#e3a44e; --accent-ink:#eec27e; --accent-soft:#2f2716;
+      --good:#6fce8d; --good-bg:#1c2f22;
+      --bad:#e88a8a; --bad-bg:#331e1e;
+      --warn:#e0c06a; --warn-bg:#2f2a16;
+      --code-bg:#0c0b09; --code-ink:#f2ead6;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  a:hover{text-decoration-thickness:2px}
+  sup a{text-decoration:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700}
+  button{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;cursor:pointer}
+  .wrap{max-width:800px;margin:0 auto;padding:28px 20px 72px}
+  /* header */
+  .series{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  header.chapter{padding-bottom:20px;border-bottom:3px double var(--accent);margin-bottom:8px}
+  h1{font-size:36px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:18.5px;line-height:1.5;margin:0}
+  .chapter-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+  .chip strong{color:var(--ink)}
+  /* toc */
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0 8px;box-shadow:var(--shadow)}
+  .toc h2{border:0;margin:0 0 10px;padding:0;font-size:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{margin:0;padding-left:22px;font-size:15.5px;columns:2;column-gap:32px}
+  .toc li{margin-bottom:5px;break-inside:avoid}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:560px){.toc ol{columns:1}}
+  /* headings */
+  h2{font-size:26px;line-height:1.25;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h2 .era{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+  h3{font-size:20.5px;margin:30px 0 8px;line-height:1.3}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 15px;padding-left:26px}
+  li{margin-bottom:6px}
+  strong{font-weight:700}
+  blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);font-style:italic;border-radius:0 6px 6px 0}
+  blockquote p{margin:0}
+  .small{font-size:14.5px;color:var(--muted)}
+  /* callouts */
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:15px 18px;margin:20px 0}
+  .callout .label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.correction{border-left-color:var(--bad)} .callout.correction .label{color:var(--bad)}
+  .callout.honest{border-left-color:var(--warn)} .callout.honest .label{color:var(--warn)}
+  .callout.good{border-left-color:var(--good)} .callout.good .label{color:var(--good)}
+  .callout.wall{border-left-color:var(--bad);background:var(--bad-bg)} .callout.wall .label{color:var(--bad)}
+  /* figures */
+  .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+  .figure-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .figure-card .num{font-size:26px;font-weight:700;color:var(--accent);line-height:1.15}
+  .figure-card .cap{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+  /* math + code */
+  .math{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 16px;margin:15px 0;overflow-x:auto;white-space:pre;line-height:1.6;color:var(--ink)}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:15px 17px;margin:15px 0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6}
+  pre.code code{background:none;padding:0;font-size:inherit;color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.87em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  /* tables */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:15px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .scroll table{border-collapse:collapse;width:100%;min-width:460px;font-size:15px}
+  .scroll th,.scroll td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .scroll th{background:var(--surface2);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .scroll tr:last-child td{border-bottom:0}
+  /* diagrams — the SVGs carry fixed print colors, so in dark mode the plate stays paper-light */
+  figure.diagram{margin:22px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  figure.diagram svg{width:100%;height:auto;display:block}
+  figcaption{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.55}
+  @media (prefers-color-scheme: dark){
+    figure.diagram{background:#f6f1e6}
+    figure.diagram figcaption{color:#5b564d}
+  }
+  /* timeline */
+  .timeline{border-left:3px solid var(--accent);margin:20px 0 20px 6px;padding-left:22px}
+  .timeline p{margin:0 0 11px}
+  .timeline .yr{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.04em}
+  /* triad */
+  .triad{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+  .triad .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px}
+  .triad .box b{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  /* playground */
+  .play{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .play h3{margin-top:0}
+  .play .hint{font-size:15px;color:var(--muted)}
+  .ctl{margin:14px 0}
+  .ctl label{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .ctl label output{font-variant-numeric:tabular-nums;color:var(--accent-ink);font-weight:700}
+  .ctl input[type="range"]{width:100%;min-height:36px;accent-color:var(--accent);cursor:pointer}
+  .play-out{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin-top:14px}
+  .fan-result{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .fan-result .big{font-size:40px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+  .fan-result .cap{font-size:14.5px;color:var(--muted)}
+  .play svg{width:100%;height:auto;display:block;margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+  /* refs */
+  .refs-note{background:var(--accent-soft);border-radius:8px;padding:13px 17px;font-size:15px;margin:12px 0 18px;line-height:1.6}
+  ol.refs{font-size:14.5px;padding-left:24px}
+  ol.refs li{margin-bottom:9px;overflow-wrap:anywhere}
+  ul.printrefs{font-size:14.5px;padding-left:22px}
+  ul.printrefs li{margin-bottom:7px}
+  .ptag{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 5px;white-space:nowrap}
+  .next-chapter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;margin-top:38px;box-shadow:var(--shadow)}
+  footer{margin-top:46px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+  @media(max-width:480px){
+    body{font-size:16.5px}
+    .wrap{padding:20px 15px 60px}
+    h1{font-size:29px} h2{font-size:23px}
+    .math{font-size:12px} pre.code{font-size:12px}
+    figure.diagram{padding:11px}
+    .play{padding:15px}
+    .fan-result .big{font-size:32px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="chapter">
+  <p class="series">How AI Broke Through · A learning project</p>
+  <h1>Chapter 1: The AI You Learned, and the Wall</h1>
+  <p class="subtitle">Expert systems, fuzzy logic, behavior-based robots, decision trees and decision support — what each one actually did, worked by hand, and the exact place it stopped scaling.</p>
+  <div class="chapter-meta">
+    <span class="chip">Span: <strong>1956 &ndash; 1993</strong></span>
+    <span class="chip">You&rsquo;ll work by hand: <strong>a MYCIN rule &middot; a fuzzy controller &middot; an ID3 tree</strong></span>
+    <span class="chip">Prerequisite: <strong>none &mdash; this is where your own AI starts</strong></span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Chapter contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#opening">Opening: where your AI education left off</a></li>
+    <li><a href="#s1">§1 Symbolic AI: the founding bet and the explosion</a></li>
+    <li><a href="#s2">§2 Expert systems: rules, MYCIN, XCON — and the bottleneck</a></li>
+    <li><a href="#s3">§3 Fuzzy logic: degrees instead of lines</a></li>
+    <li><a href="#playground">Try it: run the fuzzy fan controller</a></li>
+    <li><a href="#s4">§4 Behavior-based AI: robots without a world model</a></li>
+    <li><a href="#s5">§5 Decision trees and decision support systems</a></li>
+    <li><a href="#s6">§6 The two AI winters</a></li>
+    <li><a href="#closing">Closing: the wall, in one line each</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<h2 id="opening"><span class="era">Opening</span>Where your AI education left off</h2>
+
+<p>You learned AI when the field had a clear centre of gravity. Intelligence, the working assumption ran, is symbol manipulation: represent the world as facts and rules, search through the possibilities, deduce the answer. Expert systems were the commercial face of that idea — interview a specialist, encode what they know as IF–THEN rules, let an inference engine apply them. Around that centre sat the other things you studied: fuzzy logic, which softened the hard edges of rules with degrees of membership; behavior-based programming, which threw out the central world model and let layered reflexes drive a robot; and decision-making software — decision trees that induced rules from examples, and decision support systems that put data and models in front of a manager.</p>
+
+<p>From inside the 1980s, that landscape did not look like a dead end. It looked like an industry. MYCIN had matched infectious-disease specialists in a blinded evaluation. DEC was configuring VAX computers with XCON every day. Japan was putting fuzzy controllers into trains and washing machines. MIT robots were wandering the lab without maps. Decision-tree products were already commercial. The money, the conferences, and the Lisp machines all said the same thing: this is working.</p>
+
+<p>Then, within a few years, most of it collapsed — not because the demos were fake, but because each approach hit a specific, nameable wall. This chapter asks one question of each approach in turn: <strong>what did it actually do, mechanically, and where exactly did it hit its wall?</strong> Every mechanism below is explained at the level you would need to reimplement it, with worked arithmetic you can check by hand. Where the historical record gives a range, a disputed year, or a company-reported figure, the page prints it that way rather than smoothing it into a single confident number.</p>
+
+<div class="callout">
+  <p class="label">How to read the figures</p>
+  <p>Demonstrated results (measured in a study or a benchmark) are distinguished throughout from reported claims (a company's estimate, a manufacturer's comparison, a press figure). When sources disagree, both numbers appear with the disagreement stated. That discipline matters here, because the gap between what was demonstrated and what was claimed is itself part of why the winters happened.</p>
+</div>
+
+<p>This chapter reconstructs that starting point from the history. The starting point also exists in Stephane’s own words: in 2014, while researching AI for his Memorium project, he wrote <a href="../stephanes-earlier-take/"><strong>“Artificial Intelligence Technology Overview”</strong></a> — twelve technologies described in plain language with links to learn more, preserved here as written, before any of the breakthroughs this project traces. Read it first if you want to hear the baseline in his voice; this chapter then takes each approach in turn and asks what it did mechanically, and where exactly it hit its wall.</p>
+
+<h2 id="s1"><span class="era">§1 · 1956–1973</span>Symbolic AI: the founding bet and the explosion</h2>
+
+<h3>Dartmouth, 1956: intelligence as precise description</h3>
+
+<p>The field was named at the Dartmouth Summer Research Project on Artificial Intelligence, a summer workshop at Dartmouth College in Hanover, New Hampshire, in 1956, organized by John McCarthy, Marvin Minsky, Nathaniel Rochester, and Claude Shannon.<sup><a href="#ref1">[1]</a></sup> The proposal, dated August 31, 1955 and sent September 2, 1955, introduced the term “artificial intelligence” and stated the bet the whole symbolic era would live on:<sup><a href="#ref2">[2]</a></sup></p>
+
+<blockquote><p>“We propose that a 2-month, 10-man study of artificial intelligence be carried out during the summer of 1956 at Dartmouth College in Hanover, New Hampshire. The study is to proceed on the basis of the conjecture that every aspect of learning or any other feature of intelligence can in principle be so precisely described that a machine can be made to simulate it.”</p></blockquote>
+
+<p>Read that as an engineer: if intelligence can be <em>precisely described</em>, then programming it is a matter of writing the description down. Everything in this chapter — theorem provers, blocks worlds, rule bases — is an attempt to cash that cheque. The workshop itself ran roughly six to eight weeks, largely as brainstorming sessions.<sup><a href="#ref1">[1]</a></sup> What it launched was a research programme, not a product.</p>
+
+<h3>Logic Theorist: search over symbols, and a real first</h3>
+
+<p>The first proof that the bet could pay anything at all came the same year. Logic Theorist, completed in 1956 by Allen Newell, Herbert A. Simon, and Cliff Shaw, is described as the first program deliberately engineered to mimic human problem-solving, and is often called the first AI program.<sup><a href="#ref3">[3]</a></sup> Its task was narrow and well-defined: prove theorems in chapter 2 of Whitehead and Russell's <em>Principia Mathematica</em>, starting from the five axioms of propositional calculus (1.2–1.6) and three rules, using substitution, detachment, and forward chaining — heuristic search over symbolic expressions.<sup><a href="#ref4">[4]</a></sup></p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">38 / 52</div><div class="cap">Principia ch. 2 theorems proved by Logic Theorist (73%)</div></div>
+  <div class="figure-card"><div class="num">2.85</div><div class="cap">Theorem for which it found a new, shorter proof than the book's</div></div>
+  <div class="figure-card"><div class="num">b<sup>d</sup></div><div class="cap">Search-tree growth: branching factor to the depth — the arithmetic of the wall</div></div>
+</div>
+
+<p>It proved <strong>38 of the first 52 theorems</strong> in chapter 2, and found a new and shorter proof for Theorem 2.85 than the one in the book; Simon showed the new proof to Bertrand Russell, who is reported in secondary sources to have “responded with delight.”<sup><a href="#ref3">[3]</a></sup> Of the 38 proofs, 17 took one step by substitution, 19 took two steps, and 2 took three; most of the 14 failures ended on time or memory limits on the JOHNNIAC at RAND.<sup><a href="#ref4">[4]</a></sup> Two honest caveats belong on the page with that headline: the 1957 and 1958 papers describe the setup differently (whether earlier theorems were given to the program or only stored as it proved them), though both report 38 of 52; and the result measures one program on one ordered list of textbook theorems in propositional calculus — a narrow, genuine success, not general theorem proving.<sup><a href="#ref4">[4]</a></sup></p>
+
+<p>The follow-on, the General Problem Solver (GPS, 1957, by Simon, Shaw, and Newell), generalized the idea with <strong>means–ends analysis</strong>: given a current state and a goal state, find the most significant difference between them, select an operator known to reduce that difference, apply it — and if the operator's preconditions are unmet, create a subgoal to meet them and recurse.<sup><a href="#ref5">[5]</a></sup><sup><a href="#ref6">[6]</a></sup> GPS was the first program to separate its knowledge of problems (an operator–difference table, as input data) from its strategy for solving them (a generic solver engine) — the direct ancestor of the knowledge-base / inference-engine split you will meet in §2.<sup><a href="#ref5">[5]</a></sup> In principle any problem expressible as well-formed formulas forming a directed graph could be fed to it. In practice it solved formalized puzzles — logic theorems, Tower of Hanoi, small algebraic rearrangements — and scaled poorly, because a search tree grows as <em>b<sup>d</sup></em> (branching factor raised to the depth), and the knowledge that decided whether search finished lived in a hand-written table that nothing learned.<sup><a href="#ref5">[5]</a></sup></p>
+
+<h3>SHRDLU: dazzling inside a microworld, helpless outside it</h3>
+
+<p>If Logic Theorist showed search working on symbols, SHRDLU showed what it felt like when the symbols were tied to a world. Written by Terry Winograd at MIT, with a working program by August 1970 and the dissertation dated August 24, 1970 (revised January 1971 as MIT AI Laboratory Technical Report 235), SHRDLU held typed English conversations about a tabletop of toy blocks, moved a virtual robot arm on command, and answered questions about what it had done and why.<sup><a href="#ref7">[7]</a></sup> It could obey “stack up both of the red blocks and either a green cube or a pyramid,” correctly reply “I DON'T UNDERSTAND WHICH PYRAMID YOU MEAN” when three pyramids were visible, resolve pronouns from dialogue history, accept a new definition (“steeple” as a stack holding two green cubes plus a pyramid) and then build one, and climb chains of “why” questions through its subgoal record to “BECAUSE YOU ASKED ME TO.”<sup><a href="#ref7">[7]</a></sup></p>
+
+<p>The scale underneath the fluency is the instructive part. Running on a PDP-10 in LISP, with a vocabulary of about 200 words, each sentence took 5 to 20 seconds to process in compiled form, and a moderately busy scene filled roughly 80K words of core memory including the LISP interpreter.<sup><a href="#ref7">[7]</a></sup> Its grammar was written in Winograd's PROGRAMMAR language; deduction ran through Micro-Planner, with knowledge (clear a block before lifting it) written as small PLANNER theorems invoked by matching the goal they could achieve, with backtracking.<sup><a href="#ref7">[7]</a></sup> Unlike ELIZA's keyword matching, SHRDLU's answers were checked against a world model it could inspect and change — which is why it felt like understanding.</p>
+
+<p>The bet behind it was the <strong>microworld strategy</strong>: Minsky and Papert proposed in 1970 that AI study simpler artificial environments where complete knowledge is possible, understand one domain in depth, and let breadth follow by joining domains.<sup><a href="#ref8">[8]</a></sup> Breadth did not follow. Winograd himself stated the limits in the 1971 report: knowledge covered one small, simplified subject; nearly all of it was written in by hand instead of taught or learned; input was typed, not spoken. The “steeple” episode, he warned, was somewhat deceptive — a new word could be defined in English only when it was assemblable from concepts the system already had.<sup><a href="#ref7">[7]</a></sup> Adding a new object type meant modifying the core knowledge representation, the reasoning procedures, and potentially the grammar — not just telling the system. Sir James Lighthill, in his otherwise critical 1973 survey (§6), praised the thesis as “exceptionally good” and drew the opposite conclusion from the enthusiasts: a big machine and highly elaborate programming had barely managed a slow conversation about a tiny body of material, and stretching the methods to broad conversation would collide with combinatorial explosion. “One swallow does not make a summer.”<sup><a href="#ref7">[7]</a></sup> Britannica's summary is blunt: the appearance of understanding was an illusion in the sense that SHRDLU had no idea what a green block was beyond its formal model, and Winograd later argued (with Fernando Flores, 1986) that people act through embodied coupling with the world rather than by manipulating explicit representations.<sup><a href="#ref8">[8]</a></sup></p>
+
+<div class="callout wall">
+  <p class="label">The wall in §1 — combinatorial explosion</p>
+  <p>Search works by enumerating possibilities and evaluating them. In a toy world the possibilities are few; in a realistic one they grow faster than any feasible computer. Ordering stops on a route makes the arithmetic concrete: 5 cities allow 120 orders; 10 cities allow 3,628,800; 15 allow about 1.3 trillion; 20 allow about 2.4 billion billion.<sup><a href="#ref9">[9]</a></sup> Adding five cities multiplies the work by hundreds of thousands, so faster hardware barely dents the numbers. Chess has the same shape: dozens of legal moves per turn become billions of positions within a few moves of lookahead. Heuristics can prune the tree, but the heuristics that worked were domain-specific and did not generalize — which pushed the field toward the §2 answer: stop searching generally, and pack in narrow specialist knowledge instead.</p>
+</div>
+
+<h2 id="s2"><span class="era">§2 · 1970s–1980s</span>Expert systems: rules, MYCIN, XCON — and the bottleneck</h2>
+
+<h3>The architecture, as you would build it</h3>
+
+<p>An expert system, in the sense of MYCIN's builders, is a program designed to give expert-level solutions to complex problems, to be understandable, and to be flexible enough to take in new knowledge easily.<sup><a href="#ref10">[10]</a></sup> It has two main parts, and keeping them separate is the whole design:</p>
+
+<ul>
+  <li><strong>Knowledge base</strong> — the facts and associations about the subject. For MYCIN and most classic systems, mostly IF–THEN production rules plus domain facts and tables.</li>
+  <li><strong>Inference engine</strong> — applies the knowledge base to the case at hand, questioning the user and giving advice. The engine holds the reasoning strategy; the knowledge base holds the domain content, so rules can be added without changing the program. An engine plus interface with no rules is a <strong>shell</strong> (EMYCIN, CLIPS).</li>
+</ul>
+
+<p>Two supporting parts complete the teaching picture: <strong>working memory</strong> (the facts of the current case, growing as rules fire) and an <strong>explanation facility</strong> (answers WHY a question is asked and HOW a conclusion was reached, by showing the rule chain).<sup><a href="#ref10">[10]</a></sup> Rules are written by <strong>knowledge engineers</strong> interviewing domain experts: the expert supplies knowledge, the engineer encodes and tests it, the user answers questions and receives advice.<sup><a href="#ref10">[10]</a></sup> Remember that division of labour — §2's wall lives inside it.</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 720 300" role="img" aria-label="Expert system architecture: knowledge base and working memory feed an inference engine, which talks to the user through an interface with an explanation facility.">
+    <rect x="30" y="30" width="200" height="80" rx="8" fill="#f3e9d8" stroke="#7a4a12"/>
+    <text x="130" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#1c1a17">KNOWLEDGE BASE</text>
+    <text x="130" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">IF–THEN rules + tables</text>
+    <rect x="30" y="180" width="200" height="80" rx="8" fill="#ffffff" stroke="#7a4a12"/>
+    <text x="130" y="212" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#1c1a17">WORKING MEMORY</text>
+    <text x="130" y="234" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">facts of this case</text>
+    <rect x="300" y="95" width="180" height="110" rx="8" fill="#7a4a12"/>
+    <text x="390" y="140" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#ffffff">INFERENCE</text>
+    <text x="390" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#ffffff">ENGINE</text>
+    <text x="390" y="186" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#f3e9d8">forward / backward</text>
+    <rect x="550" y="30" width="140" height="80" rx="8" fill="#ffffff" stroke="#7a4a12"/>
+    <text x="620" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1c1a17">USER</text>
+    <text x="620" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">answers / advice</text>
+    <rect x="550" y="180" width="140" height="80" rx="8" fill="#f3e9d8" stroke="#7a4a12"/>
+    <text x="620" y="212" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1a17">EXPLANATION</text>
+    <text x="620" y="234" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">WHY / HOW traces</text>
+    <line x1="230" y1="70" x2="300" y2="125" stroke="#7a4a12" stroke-width="2" marker-end="url(#arr1)"/>
+    <line x1="230" y1="220" x2="300" y2="175" stroke="#7a4a12" stroke-width="2" marker-end="url(#arr1)"/>
+    <line x1="480" y1="125" x2="550" y2="75" stroke="#7a4a12" stroke-width="2" marker-end="url(#arr1)"/>
+    <line x1="480" y1="175" x2="550" y2="220" stroke="#7a4a12" stroke-width="2" marker-end="url(#arr1)"/>
+    <defs><marker id="arr1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#7a4a12"/></marker></defs>
+  </svg>
+  <figcaption>The two-part design: domain content (knowledge base) separated from reasoning strategy (inference engine), with working memory holding the current case and the explanation facility exposing the rule chain. An engine with no rules is a shell.</figcaption>
+</figure>
+
+<h3>Forward chaining vs backward chaining</h3>
+
+<p>The same rules can be run in either direction, and the choice is a task decision you would recognize from any production-system code:</p>
+
+<p><strong>Forward chaining (data-driven)</strong> starts from known facts in working memory, repeatedly finds rules whose IF parts are satisfied (the conflict set), chooses one (conflict resolution), fires it, and adds its conclusion to working memory, stopping when nothing new can be added. This is the recognize–act cycle. XCON used it: from a customer's order toward a configuration.<sup><a href="#ref11">[11]</a></sup></p>
+
+<p><strong>Backward chaining (goal-driven)</strong> starts from a hypothesis to establish, finds rules that could conclude it, and recursively tries to prove each rule's conditions; if a needed fact is unknown and no rule can deduce it, it asks the user. MYCIN primarily used backward chaining, through two procedures: MONITOR, which analyzes a rule's premise condition by condition, and FINDOUT, which looks for the data MONITOR needs — trying deduction first and asking the physician only when rules cannot settle it.<sup><a href="#ref10">[10]</a></sup> Only questions on the path to the goal get asked, which is why a MYCIN consultation felt like a dialogue rather than a form. Diagnosis (few hypotheses, many possible facts) wants backward chaining; configuration and monitoring (facts arrive, derive consequences) want forward chaining.<sup><a href="#ref11">[11]</a></sup></p>
+
+<pre class="code"><code>// Backward chaining, in modern dress — MYCIN's prove() with a question at the leaves
+function prove(goal):
+    for each rule that could conclude goal:
+        if every premise condition of rule is provable:
+            return combined certainty for goal
+    if no rule can settle goal and goal is askable:
+        return ask_user(goal)          // FINDOUT's last resort
+    return unknown
+
+function provable(condition):
+    if condition is already in working memory: return its certainty
+    return prove(condition)            // recurse; stop at first false condition</code></pre>
+
+<h3>Certainty factors: MYCIN's evidence algebra</h3>
+
+<p>Strict logic is all-or-nothing; clinical evidence is not. MYCIN's rules therefore carried a <strong>certainty factor (CF)</strong>, a number from −1 to +1 attached to a rule or conclusion: +1 ≈ definitely true, −1 ≈ definitely false, 0 = the evidence says nothing.<sup><a href="#ref10">[10]</a></sup> Three conventions make it computable:</p>
+
+<div class="math">Premise:    false if any condition CF ≤ 0.2 (stop there);
+            otherwise strength = min(condition CFs)   [weakest link]
+Conclusion: CF(conclusion) = CF(rule) × strength(premise)
+Combine X, Y (both positive):  X + Y(1 − X)   [= X + Y − XY]
+Combine X, Y (both negative):  X + Y + XY
+Otherwise:                     (X + Y) / (1 − min(|X|, |Y|))</div>
+
+<p>Each new piece of positive evidence closes part of the remaining gap to 1, so belief grows but never exceeds 1, and order does not matter.<sup><a href="#ref10">[10]</a></sup> MYCIN's developers argued that classical Bayesian statistics would demand unrealistic independence assumptions or an unfeasibly large number of conditional probabilities from experts. Later studies showed the CF model could be interpreted probabilistically and exposed problems with its implied assumptions — but the modular structure proved influential, leading toward graphical models such as Bayesian networks. The developers also found MYCIN's performance was minimally affected by perturbations in individual rules' uncertainty metrics, suggesting the power lay more in the knowledge representation and reasoning scheme than in the exact numbers.<sup><a href="#ref10">[10]</a></sup> Keep that finding in mind: it is an early hint that <em>where the knowledge comes from</em> matters more than the arithmetic applied to it.</p>
+
+<div class="callout">
+  <p class="label">Where do these numbers come from?</p>
+  <p>None of them was measured or fitted to data — each kind has a different human source. The <strong>0.2 premise threshold</strong> was a design convention in MYCIN itself: a premise condition believed at CF 0.2 or below counted as too weak to pursue, so the rule did not fire and the engine stopped there rather than chase faint evidence. It was Shortliffe's engineering judgment, not a value derived from cases — which is why 0.3 would have behaved nearly the same, as the perturbation finding above suggests.<sup><a href="#ref10">[10]</a></sup> A <strong>rule CF</strong> like RULE037's 0.8 came from the experts during knowledge acquisition: in interviews, specialists graded how strongly a pattern of findings pointed to a conclusion, using verbal anchors — 0.8 was the number attached to “strongly suggestive evidence.” A <strong>premise CF</strong> in a live consultation came from the case itself: either the physician's answer to MYCIN's question, with its own certainty attached, or the conclusion CF of another rule that had already fired. In short, in MYCIN every number was a human judgment typed in by hand. Modern systems invert that: their numbers are not elicited at all, but fitted to data by optimization — the contrast the rest of this project is built on.</p>
+</div>
+
+<h3>Worked example: a real MYCIN rule, by hand</h3>
+
+<p>Here is RULE037, printed in English in Buchanan &amp; Shortliffe (1984) and stored in the program as a LISP expression:<sup><a href="#ref10">[10]</a></sup></p>
+
+<blockquote><p><strong>RULE037.</strong> IF: 1) The identity of the organism is not known with certainty, and 2) The stain of the organism is gramneg, and 3) The morphology of the organism is rod, and 4) The aerobicity of the organism is aerobic. THEN: There is strongly suggestive evidence (.8) that the class of the organism is enterobacteriaceae.</p></blockquote>
+
+<p>Think of the rule as a function: <code>premise_facts → (hypothesis, weight)</code>, where the weight is a certainty factor, not a probability. Now run it. Suppose the four conditions are believed with CFs: identity-unknown = 1.0 (certain), gramneg = 0.9, rod = 0.8, aerobic = 1.0.</p>
+
+<div class="math">1. Premise strength = min(1.0, 0.9, 0.8, 1.0) = 0.8
+   (all exceed 0.2, so the premise holds)
+2. Conclusion CF = 0.8 (rule) × 0.8 (premise) = 0.64
+   for "class is enterobacteriaceae"
+3. A second rule supports the same class with CF 0.4:
+   combined = 0.64 + 0.4 × (1 − 0.64) = 0.64 + 0.144 = 0.784
+4. Edge case: if any premise condition were ≤ 0.2,
+   the premise counts as false and the rule does not fire at all.</div>
+
+<p>Step 4 is brittleness in miniature: 0.21 fires, 0.20 does not — a hard cliff, not a soft fade. And notice what the example exposes. The rule is readable, inspectable, and explainable: WHY/HOW questions trace exactly this chain. But someone had to interview infectious-disease experts to learn that <em>these</em> four observations warrant 0.8 for <em>this</em> class. The rule says nothing about organisms, stains, or morphologies outside its vocabulary. Multiply RULE037 by hundreds of rules — and by more than ten thousand in XCON's case — and the maintenance problem stops being abstract.</p>
+
+<h3>MYCIN: expert performance, zero patients</h3>
+
+<p>MYCIN was a backward-chaining expert system developed over five or six years in the early 1970s at Stanford, written in Lisp as Edward Shortliffe's doctoral dissertation (project begun spring 1972; dissertation dated 1974 in the MYCIN book, with a 1975 degree date in a later award citation — the discrepancy is noted in the sources rather than resolved).<sup><a href="#ref12">[12]</a></sup> Its task: identify bacteria causing bacteremia and meningitis, and recommend antibiotics with dosage adjusted for body weight — advice needed the same night, while laboratory identification usually takes 24 to 48 hours or more.<sup><a href="#ref12">[12]</a></sup> It ran on a DEC KI10 PDP-10 over ARPANet, queried the physician with yes/no and textual questions along the backward-chaining path, and output ranked candidate bacteria with confidences, reasoning, and a recommended treatment.<sup><a href="#ref12">[12]</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">Figure — MYCIN rule count: sources disagree</p>
+  <p>Print the range, not a single number: <strong>200 rules</strong> in the original dissertation-era system, growing to <strong>about 450 rules in the authors' own final assessment</strong> (Buchanan &amp; Shortliffe 1984, Ch. 36), plus about 1,000 facts in tables. The figure most commonly cited in later histories is <strong>~600 rules</strong>.<sup><a href="#ref12">[12]</a></sup><sup><a href="#ref13">[13]</a></sup> The spread reflects different dates and different counting conventions (rules alone vs rules plus table facts), not a contradiction about scale: this was a knowledge base of hundreds of hand-elicited rules.</p>
+</div>
+
+<p>The famous evaluation is Yu et al. (1979), published in <em>JAMA</em>. Ten meningitis test cases were chosen by a physician unacquainted with MYCIN's methods; for each case, ten prescriptions were compiled (MYCIN's, the treating physician's, and eight from other prescribers), and eight infectious-disease specialists, blinded to prescriber, assessed them.<sup><a href="#ref12">[12]</a></sup></p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">65%</div><div class="cap">MYCIN prescriptions rated acceptable</div></div>
+  <div class="figure-card"><div class="num">42.5–62.5%</div><div class="cap">Five Stanford faculty specialists (mean 55.5%)</div></div>
+  <div class="figure-card"><div class="num">n = 10</div><div class="cap">Meningitis cases; endpoint was acceptability, not patient outcomes</div></div>
+  <div class="figure-card"><div class="num">0</div><div class="cap">Patients treated by MYCIN in routine practice</div></div>
+</div>
+
+<p>Within its own terms, MYCIN performed at or above the human prescribers: 65% acceptable exceeds the top faculty figure of 62.5%, and 70% of MYCIN's therapies won a majority of evaluators against a faculty average of 44%.<sup><a href="#ref13">[13]</a></sup> What the study does <em>not</em> show matters just as much: the endpoint was regimen acceptability as judged by experts — not diagnostic accuracy against a gold standard, and not patient outcomes — in a small study of 10 cases. It must not be presented as proof MYCIN would have improved outcomes in routine care. The knowledge base was in fact “laid to rest” in 1978, before the evaluation was published: research ended without a ward trial.<sup><a href="#ref12">[12]</a></sup></p>
+
+<p>Why was a system that matched specialists never deployed? The sources converge that it was <strong>not</strong> weakness in evaluated performance. The barriers were practical:<sup><a href="#ref12">[12]</a></sup><sup><a href="#ref14">[14]</a></sup></p>
+
+<ol>
+  <li><strong>System integration (cited as the greatest problem).</strong> MYCIN was stand-alone, with no connection to hospital records or laboratory systems. A consultation meant typing answers to dozens of questions on a shared research mainframe, which could take half an hour — longer than a physician could spare at the bedside. (The half-hour figure comes from a teaching source; treat the exact duration as a secondary-source quantification of a consistently reported burden.)</li>
+  <li><strong>Legal and ethical responsibility.</strong> Nobody had settled who was liable if the program's advice harmed a patient; 1970s medical and legal frameworks had no settled answer for machine-generated recommendations.</li>
+  <li><strong>Maintenance.</strong> Knowledge would have needed continual updating as bacteria developed resistance and new antibiotics appeared — the acquisition bottleneck applied to keeping MYCIN current, not just building it.</li>
+</ol>
+
+<p>MYCIN's influence was demonstrative and architectural instead: it showed the power of separating representation from reasoning, and led to EMYCIN, the domain-independent shell from which 1980s expert-system shells derived. Allen Newell called it the system that “launched the field.”<sup><a href="#ref12">[12]</a></sup></p>
+
+<h3>XCON/R1: the commercial proof, and its maintenance bill</h3>
+
+<p>If MYCIN proved the idea on paper, XCON proved it in production. R1, internally called XCON (Expert Configurer), was a production-rule system written in OPS5 by John P. McDermott of Carnegie Mellon in 1978 (built 1978–1980 with DEC engineers) to configure Digital Equipment Corporation VAX systems from customer requirements.<sup><a href="#ref15">[15]</a></sup> The problem was real: a VAX was not sold complete in a box — every cable, connection, and piece of software was ordered separately, salespeople were not always technically expert, and customers received hardware without correct cables or processors without correct language chips. XCON asked critical questions, then printed a coherent, workable specification — components, cabinet layout, power supplies, cabling — and caught orders that could not be built.<sup><a href="#ref15">[15]</a></sup> It forward-chained from order facts toward a configuration, with OPS5's Rete pattern-matching (Charles Forgy) caching partial matches to make rule firing practical at scale.<sup><a href="#ref15">[15]</a></sup></p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">~750 → 10,129</div><div class="cap">XCON rules: 1980 → 1989 (6,200 by 1987)</div></div>
+  <div class="figure-card"><div class="num">80,000</div><div class="cap">Orders processed by 1986, as reported</div></div>
+  <div class="figure-card"><div class="num">95–98%</div><div class="cap">Accuracy, as reported (error definition unspecified)</div></div>
+  <div class="figure-card"><div class="num">50%/yr</div><div class="cap">Share of rules changing every year by 1987</div></div>
+</div>
+
+<p>XCON went into use in 1980 at DEC's Salem, New Hampshire plant. By 1986 it had processed 80,000 orders at a reported 95–98% accuracy, and related systems followed (XSEL for the salesforce, XSITE for location planning) before XCON was discontinued in the early 1990s.<sup><a href="#ref15">[15]</a></sup> The rule base grew from about 750 rules at initial delivery (about 700 in the 1987 maintainability paper's phrasing) to 6,200 by 1987 and 10,129 by 1989.<sup><a href="#ref15">[15]</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">Figure — XCON savings: DEC-reported, not audited</p>
+  <p>DEC credited XCON with saving an <strong>estimated $25 million a year by the mid-1980s</strong> — the best-sourced single figure, from Barker et al. (1989) via secondary citation — by reducing free components given to customers after technician errors, speeding assembly, and increasing satisfaction.<sup><a href="#ref15">[15]</a></sup> The broader literature says “tens of millions per year,” with some sources citing up to about $40 million under wider accounting, and one summary giving “$40 million over six years.” These cannot all be right as annual figures. <strong>All of them are DEC-reported estimates, not independently audited results</strong>, and whether the $25M figure netted out XCON's own development and maintenance costs is unverified in the sources read. The 95–98% accuracy and 80,000-orders figures are likewise as-reported, with the accuracy denominator unspecified.</p>
+</div>
+
+<p>The other half of the XCON story is documented in DEC's own maintainability study. By 1987 the system “had become difficult to maintain”: Soloway, Bachant &amp; Jensen (1987) wrote that “the problems of continually updating such a large system do not grow linearly; moving from 700 rules to 6,200 rules, with 50% of the rules changing every year, makes for an exceedingly difficult software enhancement problem.”<sup><a href="#ref15">[15]</a></sup> By 1989 DEC had 59 technical staff maintaining its internal expert systems — systems built to automate expertise forced the buyer to hire new experts to keep them running — and XCON's developers were rewriting it (XCON-in-RIME) because the rule base had become hard to change, even though performance was satisfactory.<sup><a href="#ref16">[16]</a></sup> As a developer, you know this failure mode from large codebases: interacting conditionals, regression risk on every change, cost growing faster than coverage. XCON is that parable with a rule base.</p>
+
+<h3>The wall: bottleneck, brittleness, interaction</h3>
+
+<p>Edward Feigenbaum named the central problem the <strong>knowledge acquisition bottleneck</strong>: extracting and representing expert knowledge is the hard part of building applied AI.<sup><a href="#ref17">[17]</a></sup> His knowledge principle — in the knowledge lies the power; a program's competence depends mainly on how much specific domain knowledge it holds, not on its inference scheme — was the lesson expert systems taught, and DENDRAL (Stanford, from 1965) was its first major demonstration.<sup><a href="#ref17">[17]</a></sup> Three structural problems made the bottleneck a wall rather than a chore:<sup><a href="#ref14">[14]</a></sup><sup><a href="#ref18">[18]</a></sup></p>
+
+<ol>
+  <li><strong>Experts cannot state all their rules.</strong> Much expertise is tacit — in Michael Polanyi's phrase, “we can know more than we can tell.” Rules elicited in interviews were often reconstructions of how the expert <em>thought</em> they decided; experts disagreed with each other (DEC's PDP/11 and VAX experts did, on optimal configurations); every gap found in testing meant more interviews. Faster machines could fire rules faster but could not speed up extracting human expertise one rule at a time. William Clancey's GUIDON found MYCIN's rules could not support teaching medical students: they recorded <em>what</em> experts concluded, not <em>why</em>.</li>
+  <li><strong>Brittleness at the edges — no graceful degradation.</strong> An expert system knows its rules and nothing else. Inside its domain it can be excellent; one step outside, it fails without warning, applying rules to whatever inputs it receives. John McCarthy (1984) called expert systems “brittle” — hard to extend beyond their designers' scope, unable to recognize their own limits — with MYCIN as the example: told a patient had cholera, MYCIN would recommend two weeks of tetracycline and nothing else; faced with Legionella, understood only after MYCIN was finished, it replied “unrecognized response.”<sup><a href="#ref16">[16]</a></sup> Douglas Lenat started the Cyc project in 1984 to hand-encode common sense precisely because of this — itself a measure of how much missing knowledge robustness required.</li>
+  <li><strong>Rules interact; maintenance grows faster than coverage.</strong> Each new rule fires on every case matching its conditions. With <em>n</em> rules there are <em>n</em>(<em>n</em>−1)/2 pairs that might interact: 100 rules → 4,950 pairs; 1,000 rules → 499,500 pairs. No one can reason about that many by inspection, so every change needs regression testing, and each new rule is more likely to break something that used to work. Knowledge is also not static — new products, new antibiotics, new resistance — and expert systems did not learn from mistakes: every fix needed a human to find the bad rule and edit it by hand.</li>
+</ol>
+
+<div class="callout">
+  <p class="label">Forward connection — what a learned model does instead</p>
+  <p>Hold RULE037 in mind and contrast the move the rest of this series is about. A hand-written rule base stores knowledge as inspectable sentences a person elicited, tested, and must maintain. A learned model stores knowledge as numeric parameters fitted to examples: nobody interviews an expert about the 0.8; the system adjusts weights until its outputs match the training data, and its “explanation” is a trace of activations, not a rule chain. That trade — auditability for scale — is the hinge of the whole breakthrough story. Chapter 2 takes up the neural thread, the other approach that learned instead of eliciting; §5 below shows the one member of <em>your</em> toolkit that already made that trade in the 1980s and kept the readable rules.</p>
+</div>
+
+<h2 id="s3"><span class="era">§3 · 1965–1990s</span>Fuzzy logic: degrees instead of lines</h2>
+
+<h3>Zadeh 1965: membership as a number in [0, 1]</h3>
+
+<p>Lotfi Zadeh's “Fuzzy Sets” (<em>Information and Control</em> 8(3), June 1965, pp. 338–353) defined a fuzzy set A on a universe X by a membership function μ<sub>A</sub> : X → [0, 1], where μ<sub>A</sub>(x) is the <em>grade of membership</em> of x in A: 0 = no membership, 1 = full membership, values in between = partial membership.<sup><a href="#ref19">[19]</a></sup><sup><a href="#ref20">[20]</a></sup> A classical (crisp) set is the special case where μ takes only {0, 1}. Zadeh extended the set operations to graded sets — in his original formulation, intersection = min, union = max, complement = 1 − μ.<sup><a href="#ref20">[20]</a></sup> The paper had accumulated on the order of 115,000–123,000 citations by 2021.<sup><a href="#ref19">[19]</a></sup></p>
+
+<p>The move that made it usable for control came in 1973: the <strong>linguistic variable</strong> — a variable whose values are words (“slightly too low”), each word a fuzzy set over a numeric scale.<sup><a href="#ref21">[21]</a></sup> A handful of word-rules, blended by degree of match, yields a smooth control surface: precise interpolation between rules stated in words. That sentence is the whole engineering pitch, and the worked example below shows it earning its keep.</p>
+
+<h3>The mechanism: fuzzify, fire, aggregate, defuzzify</h3>
+
+<p>Two membership shapes do most of the work, because they are cheap and easy to tune (Gaussian and sigmoid forms also appear; 3–7 curves typically cover an input's universe of discourse):<sup><a href="#ref21">[21]</a></sup></p>
+
+<div class="math">Triangular:   μ_tri(x; a,b,c) = max(0, min((x−a)/(b−a), (c−x)/(c−b)))
+              rises 0→1 from a to b, falls 1→0 from b to c
+Trapezoidal:  μ(x) = max(min((x−a)/(b−a), 1, (d−x)/(d−c)), 0)
+              rises a→b, plateau at 1 from b to c, falls c→d
+              (end sets are often "shoulders" staying at 1 to the axis edge)</div>
+
+<p>The standard architecture since Mamdani &amp; Assilian (1975) is <strong>Mamdani inference</strong>, in four steps:<sup><a href="#ref22">[22]</a></sup><sup><a href="#ref21">[21]</a></sup></p>
+
+<ol>
+  <li><strong>Fuzzification:</strong> evaluate every input membership function at the crisp sensor value, producing a degree in [0, 1] per linguistic term. Neighbouring terms overlap on purpose, so one input usually belongs to two terms at once.</li>
+  <li><strong>Rule evaluation:</strong> each rule's firing strength combines its antecedent degrees — AND = min, OR = max, NOT = 1 − μ (the Zadeh operators). The strength clips (min-implication) or scales the rule's consequent fuzzy set at that height.</li>
+  <li><strong>Aggregation:</strong> combine all clipped consequents pointwise by max into one output fuzzy set.</li>
+  <li><strong>Defuzzification:</strong> convert the aggregated set to one crisp number, most commonly by the <strong>centroid</strong> (center of gravity): y* = ∫ y·μ(y) dy / ∫ μ(y) dy, or sampled as Σ μ(z)·z / Σ μ(z).<sup><a href="#ref23">[23]</a></sup></li>
+</ol>
+
+<p>The first closed-loop demonstration was Mamdani and Assilian's fuzzy controller for a laboratory steam engine at Queen Mary College, London — built 1974, published 1975 — with inputs heat and throttle, outputs pressure and speed, 24 rules in the paper's scheme implemented on a PDP-8 (one secondary source says “some 29 rules” for the throttle policy; the count discrepancy is noted rather than resolved).<sup><a href="#ref19">[19]</a></sup> The first industrial use was cement kilns in Denmark (F. L. Smidth): sources place experiments in 1976–1978 with the first commercial kiln-automation system by 1980.<sup><a href="#ref19">[19]</a></sup><sup><a href="#ref21">[21]</a></sup> A kiln is slow and nonlinear, resists differential equations, but yields to an operator's rules of thumb — the canonical fuzzy niche, and the pattern to remember when judging every later claim.</p>
+
+<h3>Worked example: a fan controller, end to end</h3>
+
+<p>This is a teaching example from a university course page, not the settings of a real product; every step below was re-derived independently and matches the source's arithmetic.<sup><a href="#ref24">[24]</a></sup> Room at T = 30 °C, humidity H = 70%. Membership functions (tri = triangular (a,b,c); trap = trapezoidal (a,b,c,d)):</p>
+
+<div class="math">Temperature: cool = trap(15,15,20,26); warm = tri(20,27,34); hot = trap(28,35,40,40)
+Humidity:    dry = trap(30,30,45,65);  humid = trap(50,75,100,100)
+Fan speed %: low = trap(0,0,15,45); medium = tri(25,50,75); high = trap(55,85,100,100)
+
+Rules: R1: IF cool THEN low.  R2: IF warm AND dry THEN low.
+       R3: IF warm AND humid THEN medium.  R4: IF hot THEN high.</div>
+
+<figure class="diagram">
+  <svg viewBox="0 0 620 220" role="img" aria-label="Temperature membership functions: cool, warm and hot curves, with 30 degrees marked as 0.57 warm and 0.29 hot.">
+    <line x1="60" y1="160" x2="570" y2="160" stroke="#5b564d" stroke-width="1.5"/>
+    <line x1="60" y1="30" x2="60" y2="160" stroke="#5b564d" stroke-width="1.5"/>
+    <polyline points="60,40 160,40 280,160" fill="none" stroke="#256d3b" stroke-width="2.5"/>
+    <polyline points="160,160 300,40 440,160" fill="none" stroke="#8a5a00" stroke-width="2.5"/>
+    <polyline points="320,160 460,40 560,40" fill="none" stroke="#8f2d2d" stroke-width="2.5"/>
+    <line x1="360" y1="30" x2="360" y2="160" stroke="#7a4a12" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <circle cx="360" cy="92" r="5" fill="#8a5a00"/>
+    <circle cx="360" cy="126" r="5" fill="#8f2d2d"/>
+    <text x="100" y="30" font-family="system-ui,sans-serif" font-size="13" fill="#256d3b">cool</text>
+    <text x="288" y="30" font-family="system-ui,sans-serif" font-size="13" fill="#8a5a00">warm</text>
+    <text x="500" y="30" font-family="system-ui,sans-serif" font-size="13" fill="#8f2d2d">hot</text>
+    <text x="368" y="88" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">0.57</text>
+    <text x="378" y="130" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">0.29</text>
+    <text x="348" y="180" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">30 °C</text>
+    <text x="55" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">15</text>
+    <text x="150" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">20</text>
+    <text x="290" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">27</text>
+    <text x="430" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">34</text>
+    <text x="550" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">40</text>
+    <text x="20" y="44" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">1.0</text>
+    <text x="28" y="164" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">0</text>
+    <text x="300" y="205" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">temperature (°C) — degrees need not sum to 1</text>
+  </svg>
+  <figcaption>Fuzzification at 30 °C: the reading sits on the falling side of <em>warm</em> (0.57) and the rising side of <em>hot</em> (0.29) at the same time. That overlap is the formalism working as intended — and 0.57 + 0.29 ≠ 1, because memberships are not probabilities (see below).</figcaption>
+</figure>
+
+<div class="math">Step 1 — Fuzzify
+  μ_warm(30)  = (34−30)/(34−27) = 4/7  ≈ 0.57
+  μ_hot(30)   = (30−28)/(35−28) = 2/7  ≈ 0.29
+  μ_humid(70) = (70−50)/(75−50) = 20/25 = 0.80
+  μ_cool(30) = 0;  μ_dry(70) = 0
+
+Step 2 — Rule strengths (AND = min)
+  R1 = 0.00 → low      R2 = min(0.57, 0)    = 0.00 → low
+  R3 = min(0.57, 0.80) = 0.57 → medium
+  R4 = 0.29 → high
+
+Step 3 — Clip and aggregate (max), sampled every 10%:
+  z (%):    0–20   30    40    50    60    70–100
+  μ(z):       0   0.20  0.57  0.57  0.57    0.29
+
+Step 4 — Centroid (sampled): Σ μ(z)·z / Σ μ(z)
+  numerator   = 0.20·30 + 0.57·(40+50+60) + 0.29·(70+80+90+100) ≈ 188.9
+  denominator = 0.20 + 3·0.57 + 4·0.29 ≈ 3.06
+  fan speed ≈ 188.9 / 3.06 ≈ 61.8%</div>
+
+<figure class="diagram">
+  <svg viewBox="0 0 620 220" role="img" aria-label="Aggregated fan-speed output: medium clipped at 0.57 and high clipped at 0.29, with centroid at 61.8 percent.">
+    <line x1="60" y1="160" x2="570" y2="160" stroke="#5b564d" stroke-width="1.5"/>
+    <line x1="60" y1="30" x2="60" y2="160" stroke="#5b564d" stroke-width="1.5"/>
+    <polyline points="185,160 310,40 435,160" fill="none" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <polyline points="335,160 485,40 560,40" fill="none" stroke="#8f2d2d" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <polyline points="185,160 257,92 364,92 378,126 560,126" fill="none" stroke="#7a4a12" stroke-width="3"/>
+    <line x1="369" y1="30" x2="369" y2="160" stroke="#256d3b" stroke-width="2"/>
+    <text x="300" y="28" font-family="system-ui,sans-serif" font-size="12" fill="#8a5a00">medium (unclipped)</text>
+    <text x="470" y="28" font-family="system-ui,sans-serif" font-size="12" fill="#8f2d2d">high</text>
+    <text x="180" y="85" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">clipped 0.57</text>
+    <text x="440" y="118" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">clipped 0.29</text>
+    <text x="376" y="50" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#256d3b">centroid 61.8%</text>
+    <text x="55" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">0</text>
+    <text x="200" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">30</text>
+    <text x="305" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">50</text>
+    <text x="355" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#256d3b">61.8</text>
+    <text x="455" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">80</text>
+    <text x="545" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">100</text>
+    <text x="310" y="205" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">fan speed (%) — bold: aggregated output μ(z)</text>
+  </svg>
+  <figcaption>Aggregation and defuzzification: the medium triangle clipped at 0.57 and the high trapezoid clipped at 0.29 combine by pointwise max; the centroid of the bold shape is 61.8% on the 11-point sampled sum (60.2% with fine continuous sampling in the source). The defuzzification choice moves the answer by a few points — a Sugeno variant gives 63.3% for the same inputs.<sup><a href="#ref24">[24]</a></sup></figcaption>
+</figure>
+
+<p>Why the example earns its place: a crisp rule (“hot if T ≥ 30”) flips the fan between two states at an arbitrary line. The fuzzy version blends two rules by degree and produces a smooth, intermediate 60%-ish output. No new information was created — the smoothness comes entirely from overlapping memberships and the centroid's averaging.</p>
+<div class="play" id="playground">
+  <h3>Try it: run the fan controller yourself</h3>
+  <p class="hint">The exact controller from the worked example above — same membership functions, same four rules, Mamdani inference with centroid defuzzification, sampled finely (step 0.25). It starts at the worked example&rsquo;s inputs, 30&nbsp;&deg;C and 70% humidity, where the fine-sampled answer is about 60%. Drag the sliders and watch which rules fire, and how the output moves <em>smoothly</em> — no threshold ever flips it.</p>
+  <div class="ctl">
+    <label for="fz-temp">Temperature <output id="fz-temp-out">30.0 &deg;C</output></label>
+    <input type="range" id="fz-temp" min="15" max="40" step="0.5" value="30">
+  </div>
+  <div class="ctl">
+    <label for="fz-hum">Humidity <output id="fz-hum-out">70%</output></label>
+    <input type="range" id="fz-hum" min="30" max="100" step="1" value="70">
+  </div>
+  <div class="play-out" id="fz-steps" aria-live="polite"></div>
+  <svg id="fz-plot" viewBox="0 0 620 190" role="img" aria-label="Aggregated fuzzy output set for fan speed, with the centroid marked"></svg>
+  <div class="fan-result">
+    <span class="big" id="fz-speed">&mdash;</span>
+    <span class="cap">defuzzified fan speed (centroid of the aggregated output above)</span>
+  </div>
+</div>
+<script>
+(function(){
+  function tri(x,a,b,c){
+    if(x<=a||x>=c) return 0;
+    return x<b ? (x-a)/(b-a) : (c-x)/(c-b);
+  }
+  function trap(x,a,b,c,d){
+    var rise = (b===a) ? (x<a?0:1) : (x-a)/(b-a);
+    var fall = (d===c) ? (x>d?0:1) : (d-x)/(d-c);
+    return Math.max(0, Math.min(rise, 1, fall));
+  }
+  // Membership functions, exactly as printed in the worked example.
+  var tempMF = {
+    cool: function(t){ return trap(t,15,15,20,26); },
+    warm: function(t){ return tri(t,20,27,34); },
+    hot:  function(t){ return trap(t,28,35,40,40); }
+  };
+  var humMF = {
+    dry:   function(h){ return trap(h,30,30,45,65); },
+    humid: function(h){ return trap(h,50,75,100,100); }
+  };
+  var fanMF = {
+    low:    function(z){ return trap(z,0,0,15,45); },
+    medium: function(z){ return tri(z,25,50,75); },
+    high:   function(z){ return trap(z,55,85,100,100); }
+  };
+  var tempEl = document.getElementById('fz-temp'),
+      humEl  = document.getElementById('fz-hum'),
+      tempOut= document.getElementById('fz-temp-out'),
+      humOut = document.getElementById('fz-hum-out'),
+      stepsEl= document.getElementById('fz-steps'),
+      speedEl= document.getElementById('fz-speed'),
+      plot   = document.getElementById('fz-plot');
+  var NS = 'http://www.w3.org/2000/svg';
+  function fmt(n){ return n.toFixed(2); }
+  function run(){
+    var T = parseFloat(tempEl.value), H = parseFloat(humEl.value);
+    tempOut.textContent = T.toFixed(1) + ' °C';
+    humOut.textContent = Math.round(H) + '%';
+    var mu = {
+      cool: tempMF.cool(T), warm: tempMF.warm(T), hot: tempMF.hot(T),
+      dry: humMF.dry(H), humid: humMF.humid(H)
+    };
+    var r1 = mu.cool;
+    var r2 = Math.min(mu.warm, mu.dry);
+    var r3 = Math.min(mu.warm, mu.humid);
+    var r4 = mu.hot;
+    var clip = { low: Math.max(r1, r2), medium: r3, high: r4 };
+    // Aggregate (pointwise max of clipped consequents) and take the centroid.
+    var num = 0, den = 0, pts = [];
+    for(var z = 0; z <= 100.001; z += 0.25){
+      var m = Math.max(
+        Math.min(fanMF.low(z),    clip.low),
+        Math.min(fanMF.medium(z), clip.medium),
+        Math.min(fanMF.high(z),   clip.high)
+      );
+      pts.push([z, m]);
+      num += m * z; den += m;
+    }
+    var speed = den > 0 ? num / den : 0;
+    stepsEl.textContent =
+      'Fuzzify   μ_cool(' + T.toFixed(1) + ') = ' + fmt(mu.cool) +
+      '   μ_warm = ' + fmt(mu.warm) + '   μ_hot = ' + fmt(mu.hot) + '\n' +
+      '          μ_dry(' + Math.round(H) + ') = ' + fmt(mu.dry) +
+      '   μ_humid = ' + fmt(mu.humid) + '\n' +
+      'Rules     R1 cool → low: ' + fmt(r1) +
+      '   R2 warm∧dry → low: ' + fmt(r2) + '\n' +
+      '          R3 warm∧humid → medium: ' + fmt(r3) +
+      '   R4 hot → high: ' + fmt(r4);
+    speedEl.textContent = speed.toFixed(1) + '%';
+    // Draw the aggregated output set.
+    while(plot.firstChild) plot.removeChild(plot.firstChild);
+    var X0 = 46, X1 = 606, Y0 = 158, Y1 = 18;
+    function px(z){ return X0 + (X1 - X0) * z / 100; }
+    function py(m){ return Y0 - (Y0 - Y1) * m; }
+    var axis = document.createElementNS(NS, 'path');
+    axis.setAttribute('d', 'M' + X0 + ' ' + Y1 + ' L' + X0 + ' ' + Y0 + ' L' + X1 + ' ' + Y0);
+    axis.setAttribute('fill', 'none');
+    axis.setAttribute('stroke', '#8a8172');
+    axis.setAttribute('stroke-width', '1.2');
+    plot.appendChild(axis);
+    var d = 'M' + px(0) + ' ' + py(0);
+    for(var i = 0; i < pts.length; i++){ d += ' L' + px(pts[i][0]).toFixed(1) + ' ' + py(pts[i][1]).toFixed(1); }
+    d += ' L' + px(100) + ' ' + py(0) + ' Z';
+    var area = document.createElementNS(NS, 'path');
+    area.setAttribute('d', d);
+    area.setAttribute('fill', 'rgba(138,84,16,0.25)');
+    area.setAttribute('stroke', '#8a5410');
+    area.setAttribute('stroke-width', '2');
+    plot.appendChild(area);
+    var cx = px(speed);
+    var cl = document.createElementNS(NS, 'line');
+    cl.setAttribute('x1', cx); cl.setAttribute('x2', cx);
+    cl.setAttribute('y1', Y1); cl.setAttribute('y2', Y0);
+    cl.setAttribute('stroke', '#1e6b3a'); cl.setAttribute('stroke-width', '2');
+    plot.appendChild(cl);
+    var labels = [[0,'0'],[25,'25'],[50,'50'],[75,'75'],[100,'100%']];
+    for(var j = 0; j < labels.length; j++){
+      var tx = document.createElementNS(NS, 'text');
+      tx.setAttribute('x', px(labels[j][0]));
+      tx.setAttribute('y', Y0 + 18);
+      tx.setAttribute('text-anchor', 'middle');
+      tx.setAttribute('font-size', '11');
+      tx.setAttribute('fill', '#8a8172');
+      tx.textContent = labels[j][1];
+      plot.appendChild(tx);
+    }
+    var ct = document.createElementNS(NS, 'text');
+    if(speed > 62){
+      ct.setAttribute('x', cx - 6);
+      ct.setAttribute('text-anchor', 'end');
+    } else {
+      ct.setAttribute('x', cx + 6);
+    }
+    ct.setAttribute('y', Y1 + 4);
+    ct.setAttribute('font-size', '12');
+    ct.setAttribute('font-weight', '700');
+    ct.setAttribute('fill', '#1e6b3a');
+    ct.textContent = 'centroid ' + speed.toFixed(1) + '%';
+    plot.appendChild(ct);
+  }
+  tempEl.addEventListener('input', run);
+  humEl.addEventListener('input', run);
+  run();
+})();
+</script>
+
+
+<h3>Japan: the demonstration case and the boom</h3>
+
+<p>The case that converted manufacturers was a train. Hitachi engineers Seiji Yasunobu and Soji Miyamoto developed a <em>predictive</em> fuzzy controller for automatic train operation, encoding veteran drivers' judgments about power notches and coasting: evaluate candidate control actions by predicting safety, comfort, and stop-gap outcomes under fuzzy criteria, then apply the best-rated action (primary papers 1983–1984; simulations reported by 1985).<sup><a href="#ref25">[25]</a></sup> On <strong>15 July 1987</strong> the Sendai Subway Namboku Line opened with fuzzy automatic train operation in command of acceleration, braking, and station stops — 14.8 km, 17 stations — described in sources as the world's first public railway to use fuzzy logic for speed control.<sup><a href="#ref25">[25]</a></sup><sup><a href="#ref26">[26]</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">Sendai performance — reported, with the sourcing stated</p>
+  <p>Consistent across sources: about <strong>10% less energy</strong> than human-controlled acceleration.<sup><a href="#ref25">[25]</a></sup> Finer figures — stopping precision <strong>7 cm vs about 20 cm</strong> for a human driver, stop-gap distance reduced about 2.5×, comfort index doubled, about one-third the gear/notch changes, validated over a reported 300,000 simulations and 3,000 riderless test runs — come from secondary slides and summaries citing Hitachi's own comparison. <strong>Report them as reported by Hitachi-derived secondary sources, not as independently audited.</strong> One secondary page claims the system had 59 rules; that figure rests on a single weak source and is <strong>unverified — it is not printed as fact on this page</strong>. The primary Yasunobu/Miyamoto papers were read in abstract only (full texts paywalled), so exact rule counts and the comfort-index definition remain open.</p>
+</div>
+
+<p>Consumer products followed. In February 1990 Matsushita's fully automatic washing machine estimated load size and water dirtiness with sensors and chose the wash program in graded increments; within the year came dust-sensing vacuum cleaners, heat-adjusting rice cookers, camcorders with image stabilization, and a Canon autofocus camera running <strong>12 inputs and 13 rules in 1.1 KB of memory</strong>.<sup><a href="#ref19">[19]</a></sup><sup><a href="#ref21">[21]</a></sup> <em>Time</em> (25 September 1989) reported Japan pursuing more than 100 fuzzy applications while American researchers scoffed.<sup><a href="#ref19">[19]</a></sup> The Laboratory for International Fuzzy Engineering Research (LIFE) in Yokohama — established 1988, programme running from 1989, a cooperative venture of 48 companies with Volkswagen as the only foreign corporate member — carried institutional backing from MITI.<sup><a href="#ref21">[21]</a></sup><sup><a href="#ref27">[27]</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">Figures — LIFE funding and the appliance claims</p>
+  <p><strong>LIFE funding is disputed; do not reconcile it into one number:</strong> sources give about $34 million committed over six years and, separately, a £25 million budget over five years, half from MITI and half from member companies.<sup><a href="#ref19">[19]</a></sup><sup><a href="#ref27">[27]</a></sup> LIFE closed when its funding term ran out in the mid-1990s, “leaving useful engineering results but nothing resembling the fuzzy computer” some proponents had promised.<sup><a href="#ref19">[19]</a></sup></p>
+  <p>Demonstrated vs marketing needs the same care. A Mitsubishi industrial air conditioner is reported (second-hand, from the design's own comparison) as heating/cooling 5× faster with 24% less power and 2× temperature stability using 25 heating + 25 cooling rules — a <strong>manufacturer's comparison, reported second-hand</strong>.<sup><a href="#ref21">[21]</a></sup> In 1990 “fuzzy” won gold in the new-word category of Japan's New Words and Buzzwords Award; by 1991 the word was on so many appliances it stopped discriminating between products. A 1991 trade-press survey passed along venture-capital <em>projections</em> of a $2–3 billion/year fuzzy industry — a projection, not a result — and press reports of “more than a billion dollars” of Matsushita fuzzy sales are company/market claims, not audited figures.<sup><a href="#ref19">[19]</a></sup><sup><a href="#ref27">[27]</a></sup> The hype collapsed in the mid-1990s; the controllers kept shipping.<sup><a href="#ref19">[19]</a></sup></p>
+</div>
+
+<p>Why Japan and not the US? The sources support several factors, not a single cause: a working proof in steel (Sendai carried commuters with measurable gains, creating a follow-the-leader dynamic); MITI co-funding through LIFE; US academic resistance leaving the commercialization opening to Japanese firms — an INSEAD review notes the theory developed largely in America and Europe while Japanese companies spearheaded commercialization; and fit to the problem class of operator-judgment processes with no precise model.<sup><a href="#ref19">[19]</a></sup><sup><a href="#ref28">[28]</a></sup></p>
+
+<h3>The American resistance, in its own words</h3>
+
+<p>The US reception was hostile at the top of the relevant fields. Rudolf Kálmán (1972) called fuzzification “a kind of scientific permissiveness” tending to “socially appealing slogans unaccompanied by the discipline of hard scientific work.” William Kahan (1975): “Fuzzy theory is wrong, wrong, and pernicious.” Senator William Proxmire's Golden Fleece program targeted Zadeh's NSF funding, and US research money stayed thin into the 1980s; statisticians objected that subjective probability already handled graded uncertainty.<sup><a href="#ref29">[29]</a></sup> (These quotations are sourced via secondary histories citing contemporary reporting; the primary 1972/1975 texts were not read directly — consistent across two histories, but second-hand.)</p>
+
+<p>The fight was partly at cross-purposes. Kálmán's methods assume a precise mathematical model of the system being controlled; fuzzy control targeted systems with no such model but where experienced human operators demonstrably do the job.<sup><a href="#ref19">[19]</a></sup> Control theorists' deflation, also sourced, is worth stating plainly because it is correct as far as it goes: a Mamdani controller is mathematically a smooth interpolation between operating points, achievable by gain scheduling or a tuned nonlinear PID; where formal stability guarantees are required, classical methods kept the job.<sup><a href="#ref19">[19]</a></sup> Fuzzy control's defensible niche was never “better mathematics.” It was: encode an experienced operator's judgment into a cheap embedded controller for a process nobody can model exactly.</p>
+
+<h3>Where fuzzy control still lives — stated carefully</h3>
+
+<p>Rice cookers, washing machines, air conditioners, camera stabilizers, and transmission controllers still run fuzzy rules today, mostly unadvertised; the Sendai trains never stopped; <em>IEEE Transactions on Fuzzy Systems</em>, founded in 1993, still publishes.<sup><a href="#ref19">[19]</a></sup> Application lists in secondary literature widely include automotive transmission control and braking — but modern production ABS is not universally fuzzy, and no manufacturer source was found in this research establishing that any specific current production ABS or transmission is fuzzy-controlled. The honest sentence is: <strong>fuzzy methods have been applied to transmission shift control and braking</strong> — not “your car's ABS is fuzzy.” ANFIS (Jang, 1993) later trained fuzzy parameters with neural-network methods, which is the bridge from this section to the neural thread.<sup><a href="#ref19">[19]</a></sup></p>
+
+<h3>Fuzzy membership vs probability: the distinction, precisely</h3>
+
+<p>This is the confusion to kill, because the numbers look alike. Degrees of truth are conceptually distinct from probabilities: fuzzy truth represents membership in vaguely defined sets, not the likelihood of an event. Fuzzy logic models <em>vagueness</em>; probability models <em>ignorance</em> (randomness).<sup><a href="#ref30">[30]</a></sup><sup><a href="#ref20">[20]</a></sup> Zadeh argued fuzzy logic is different in character from probability, not a replacement; his related construct is possibility theory (1978).<sup><a href="#ref29">[29]</a></sup></p>
+
+<p>Concretely: a 100 ml glass with 30 ml of water can be 0.7 empty and 0.3 full <em>as memberships</em> — a statement about how well the words fit, settled by looking. A probability would concern the chance of an event, resolved only after the event. Membership degrees over terms need not sum to 1; probabilities over outcomes must.<sup><a href="#ref30">[30]</a></sup> In developer terms: μ<sub>hot</sub>(29 °C) = 0.7 does not mean “70% chance it is hot.” The thermometer reading is certain; 0.7 says how fully the word “hot” applies to that certain reading. The fan example above is the same point with the arithmetic showing: 30 °C is 0.57 warm and 0.29 hot simultaneously, and nothing about that is a statement of chance.</p>
+
+<div class="callout">
+  <p class="label">Values or rules? Both — in layers</p>
+  <p>A fuzzy system is built in two storeys. At the bottom are <strong>values</strong>: each input gets a graded membership in each fuzzy set, read off membership functions whose breakpoints the designer picks — in the fan example, “warm” is the triangle (20, 27, 34) because someone chose those numbers.<sup><a href="#ref21">[21]</a></sup> On top sit <strong>rules</strong> that look like expert-system rules — IF temperature is warm AND humid THEN fan is medium — except they fire <em>partially</em>: the firing strength is computed from the membership values below (min for AND), each rule's output set is clipped at that strength, and aggregation plus centroid defuzzification blend the partially fired rules into the single output — the fan's 61.8%.<sup><a href="#ref24">[24]</a></sup> Neither layer works alone: without the values the rules would be crisp switches; without the rules the values would say nothing.</p>
+  <p>Do not confuse the membership value with MYCIN's certainty factor from §2, though both are decimals between 0 and 1. A certainty factor expresses <strong>belief</strong> — how confident the system is that a fact holds.<sup><a href="#ref10">[10]</a></sup> Membership expresses <strong>vagueness</strong> — how fully a certain reading fits a category whose edges are themselves soft: 30 °C is 0.57 warm not because anyone doubts the thermometer, but because “warm” has no sharp boundary. Same-looking decimals, different meanings. And the hand-set thread runs here too: membership breakpoints were traditionally chosen by the designer, like MYCIN's numbers; neuro-fuzzy systems such as ANFIS (Jang, 1993) later learned them from data instead — the same hand-set-to-fitted move the rest of this project is about.<sup><a href="#ref19">[19]</a></sup></p>
+</div>
+
+<div class="callout wall">
+  <p class="label">The wall in §3 — still hand-tuned, and honestly deflatable</p>
+  <p>Fuzzy control softened the rule boundary without removing the hand-encoding: someone still chooses the membership curves, their placement, and the rule table, and tunes them against the plant. It interpolates gracefully inside its operating envelope and offers no learning from data in its classic form and no stability guarantees of the classical kind. Its survival is real but narrow — embedded controllers for operator-judgment processes — and its mid-1990s marketing collapse is a warning this series will meet again: a label that stops discriminating between products stops meaning anything, even when the underlying controllers keep working.</p>
+</div>
+
+<h2 id="s4"><span class="era">§4 · 1986–1991</span>Behavior-based AI: robots without a world model</h2>
+
+<h3>Brooks 1986: decompose by behavior, not by function</h3>
+
+<p>Rodney Brooks's “A Robust Layered Control System for a Mobile Robot” (<em>IEEE Journal of Robotics and Automation</em> RA-2(1), March 1986, pp. 14–23; MIT AI Lab Memo 864, September 1985) attacked the incumbent architecture head-on.<sup><a href="#ref31">[31]</a></sup> Traditional control decomposed by <em>function</em>: sensing → world representation → planning → task execution → motor control, a chain of vertical slices in which every piece must exist before the robot runs at all. Brooks decomposed by <em>task-achieving behavior</em> — avoid objects, wander, explore, build maps, identify objects, plan changes, reason about behavior — horizontal slices, each of which, together with the layers below it, is a complete working control system.<sup><a href="#ref31">[31]</a></sup></p>
+
+<p>The mechanism is worth stating as code-shaped facts. Layers are built for increasing levels of competence. Each layer is a network of asynchronous, fairly simple computational modules (augmented finite-state machines) communicating over low-bandwidth wires with one-message buffers — no handshaking, no shared memory, no global clock, no central control. <strong>Higher layers subsume lower ones by suppressing their inputs or inhibiting their outputs</strong> (suppression replaces a signal at an input for a fixed time; inhibition blocks an output). Lower levels keep functioning, unaware, as higher levels are added: Level 0 is built, debugged, and never altered; each new layer goes on top of an already-running robot.<sup><a href="#ref31">[31]</a></sup> In the 1986 implementation, Level 0 was obstacle avoidance (sonar returns as repulsive forces), Level 1 was Wander (a new heading roughly every 10 seconds, bent away from obstacles, suppressing Level 0's runaway behavior), and Level 2 was corridor following / path planning by dead reckoning, suppressing Wander — Level 2 was incomplete in the paper, with a sonar corridor-finder substituted for stereo.<sup><a href="#ref31">[31]</a></sup> There is no shared symbolic representation and no planner driving low-level action: every layer reads the sensors directly and couples sensing to action. The system was demonstrated on a real mobile robot wandering unconstrained laboratory areas and machine rooms.<sup><a href="#ref31">[31]</a></sup></p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 720 330" role="img" aria-label="Subsumption architecture: Level 2 corridor following suppresses Level 1 wander, which suppresses Level 0 obstacle avoidance; all layers read sensors directly.">
+    <rect x="40" y="120" width="110" height="90" rx="8" fill="#f3e9d8" stroke="#7a4a12"/>
+    <text x="95" y="158" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1a17">SENSORS</text>
+    <text x="95" y="180" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">sonar · IR · laser</text>
+    <rect x="570" y="120" width="110" height="90" rx="8" fill="#f3e9d8" stroke="#7a4a12"/>
+    <text x="625" y="158" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1a17">ACTUATORS</text>
+    <text x="625" y="180" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">motors · steering</text>
+    <rect x="220" y="30" width="280" height="62" rx="8" fill="#ffffff" stroke="#7a4a12" stroke-width="2"/>
+    <text x="360" y="56" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1a17">LEVEL 2 — follow corridor / pathplan</text>
+    <text x="360" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">suppresses Wander</text>
+    <rect x="220" y="135" width="280" height="62" rx="8" fill="#ffffff" stroke="#7a4a12" stroke-width="2"/>
+    <text x="360" y="161" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1a17">LEVEL 1 — wander</text>
+    <text x="360" y="181" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#5b564d">new heading ~every 10 s; suppresses Runaway</text>
+    <rect x="220" y="240" width="280" height="62" rx="8" fill="#7a4a12"/>
+    <text x="360" y="266" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#ffffff">LEVEL 0 — avoid obstacles</text>
+    <text x="360" y="286" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#f3e9d8">sonar as repulsive forces; built first, never altered</text>
+    <line x1="150" y1="145" x2="220" y2="65" stroke="#7a4a12" stroke-width="1.5"/>
+    <line x1="150" y1="165" x2="220" y2="166" stroke="#7a4a12" stroke-width="1.5"/>
+    <line x1="150" y1="190" x2="220" y2="270" stroke="#7a4a12" stroke-width="1.5"/>
+    <line x1="500" y1="65" x2="570" y2="145" stroke="#7a4a12" stroke-width="1.5"/>
+    <line x1="500" y1="166" x2="570" y2="165" stroke="#7a4a12" stroke-width="1.5"/>
+    <line x1="500" y1="270" x2="570" y2="190" stroke="#7a4a12" stroke-width="1.5"/>
+    <line x1="300" y1="92" x2="300" y2="135" stroke="#8f2d2d" stroke-width="2.5" marker-end="url(#arr2)"/>
+    <line x1="420" y1="197" x2="420" y2="240" stroke="#8f2d2d" stroke-width="2.5" marker-end="url(#arr2)"/>
+    <text x="308" y="118" font-family="system-ui,sans-serif" font-size="11" fill="#8f2d2d">suppress</text>
+    <text x="428" y="223" font-family="system-ui,sans-serif" font-size="11" fill="#8f2d2d">suppress</text>
+    <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#8f2d2d"/></marker></defs>
+  </svg>
+  <figcaption>Subsumption: every layer reads the sensors directly and can drive the actuators; higher layers win by suppressing inputs or inhibiting outputs of lower ones. Level 0 alone is already a working robot; competence accumulates upward without rebuilding what works.</figcaption>
+</figure>
+
+<p>Brooks designed against explicit requirements — multiple possibly conflicting goals, multiple noisy sensors, robustness to sensor and processor failure, extensibility — and stated his principles dogmatically: complex behavior need not come from a complex control system (it may reflect a complex environment); build cheap robots for human-inhabited space; absolute coordinate systems accumulate error, so relational maps are more useful; no explicit calibration steps; robots should survive days to months unaided.<sup><a href="#ref31">[31]</a></sup> As a developer, recognize the shape: this is event-driven, decentralized, failure-tolerant design — closer to embedded reflexes than to a batch planner — proposed as a theory of intelligence, not just a control trick.</p>
+
+<h3>The robots</h3>
+
+<ul>
+  <li><strong>Allen</strong> (named for Allen Newell), the first subsumption robot: a ring of 12 sonars, able to avoid people and operate in dynamic, unstructured lab environments; the 1986 paper's demonstration platform.<sup><a href="#ref32">[32]</a></sup></li>
+  <li><strong>Herbert</strong> (named for Herbert Simon): a soda-can-collecting robot with 30 infrared sensors, a laser (structured-light) scanner, and a magnetic compass, run by 24 simple distributed microprocessors — switching any off degraded but did not stop the system. It located empty cans in the MIT AI Lab and returned them to a recycling bin.<sup><a href="#ref32">[32]</a></sup></li>
+  <li><strong>Genghis</strong>: a six-legged insect-like walker with completely decentralized leg controllers coordinated locally, producing a stable gait over changing terrain; later displayed at the Smithsonian. Its year is disputed — 1989 in one timeline source (a 1989 AI Memo already describes ten mobots) vs 1991 in the NEC C&amp;C Prize citation — so print it as <strong>1989–1991, sources differ</strong>.<sup><a href="#ref33">[33]</a></sup></li>
+</ul>
+
+<h3>“The world is its own best model” — with the attribution corrected</h3>
+
+<p>The famous slogan needs its source stated exactly, because it is routinely misdated. The exact wording — “the world is its own best model. It is always exactly up to date. It always contains every detail there is to be known. The trick is to sense it appropriately and often enough” — is from <strong>“Elephants Don't Play Chess,” <em>Robotics and Autonomous Systems</em> 6 (1990), pp. 3–15</strong>, §3, “The Physical Grounding Hypothesis.”<sup><a href="#ref34">[34]</a></sup> The better-known 1991 paper, “Intelligence without representation” (<em>Artificial Intelligence</em> 47, pp. 139–159; received September 1987), puts it differently: “it turns out to be better to use the world as its own model.”<sup><a href="#ref35">[35]</a></sup> That paper's claims, in its own terms: AI research “has foundered on the issue of representation”; the fundamental decomposition is into “independent and parallel activity producers which all interface directly to the world through perception and action”; “the notions of central and peripheral systems evaporate”; and, as hypothesis (H), “representation is the wrong unit of abstraction in building the bulkiest parts of intelligent systems.” Its methodological demand was to build complete systems at each step and let them loose in the real world: “Anything less provides a candidate with which we can delude ourselves.”<sup><a href="#ref35">[35]</a></sup></p>
+
+<p>One nuance the chapter should keep: Brooks's rejection was of <em>explicit symbolic</em> representations and goal representations, not of every internal state — “there can, however, be representations which are partial models of the world” (Brooks 1991, as quoted in later analysis). Reactive systems still predict, for example by integrating motion to estimate future location.<sup><a href="#ref36">[36]</a></sup> “No model” was always shorthand for “no central, explicit, symbolic world model driving action.”</p>
+
+<h3>Why it mattered, and its limits — printed together</h3>
+
+<p>It mattered because the incumbent sense–plan–act paradigm had visible shortcomings by 1985: planning and world modeling were very hard, and open-loop plan execution failed under environmental uncertainty (the “running researcher syndrome” of chasing the robot to hit the emergency stop). Subsumption robots navigated in real time while sense–plan–act robots were still planning.<sup><a href="#ref37">[37]</a></sup> Brooks proved a robot could behave competently — avoid, wander, forage, walk — with no map, no planner, and trivial compute, and degrade gracefully when sensors or processors failed (Herbert with processors switched off).<sup><a href="#ref37">[37]</a></sup></p>
+
+<p>The limits are equally well sourced, chiefly through Erann Gat's retrospective on three-layer architectures:<sup><a href="#ref37">[37]</a></sup></p>
+
+<ul>
+  <li><strong>Capability ceiling and reliability.</strong> Herbert was “very unreliable (there is no record of it ever having performed a complete can-retrieval task flawlessly), and no Subsumption-based robot has ever matched its capabilities since.” The architecture “lacks mechanisms for managing complexity.”</li>
+  <li><strong>Modularity critique (Hartley &amp; Pipitone 1991, quoted in Gat).</strong> Because upper layers interfere with lower layers' internals, layers cannot be designed independently; small changes to low-level behaviors force redesigning the whole controller; “communicate through the world” fails when similar world states mean different things in different contexts.</li>
+  <li><strong>No memory of absent things.</strong> By minimizing internal state, a purely reactive robot cannot remember a wall its sonar momentarily misses (specular reflection): it can collide with an obstacle it “saw” a second ago. Eliminating state avoids state going stale but runs into unreliable, occluded sensing.</li>
+  <li><strong>No planning, not taskable.</strong> Pure subsumption has no mechanism to compose behaviors toward a novel goal or change tasks without rewriting the control program. The field's fix was the <strong>three-layer architecture</strong> — reactive controller + sequencer (memory of the past) + deliberator/planner (predictions of the future) — arrived at independently by Connell, Gat, and Bonasso around 1990–91. The synthesis became the de facto standard, which is the honest verdict: <strong>Brooks won the bottom layer, not the whole robot.</strong></li>
+</ul>
+
+<p>Asynchronous decentralized modules are also hard to reason about as they stack; the probabilistic-representation approach (a common representation making multi-sensor integration and history-dependent disambiguation far easier) is the one that later won the 2005 DARPA Grand Challenge with Stanley — a secondary, opinionated source, used here only for that contrast and flagged as paraphrase.<sup><a href="#ref38">[38]</a></sup></p>
+
+<h3>The later arc: Roomba, Baxter, and the echo question</h3>
+
+<p>Brooks co-founded iRobot in 1990 with Colin Angle and Helen Greiner.<sup><a href="#ref33">[33]</a></sup> The original Roomba (September 2002) is a genuine descendant of the behavior-based approach — with care about what that means. The original design carried no room map and no route plan; it covered floors with reactive behaviors (bump → turn, dirt detected → spiral, cliff detected → reverse) and randomized pattern-switching. A Wiley Roomba book excerpt calls it “a physical embodiment of Brooks' subsumption architecture.”<sup><a href="#ref39">[39]</a></sup> Its $199 launch price rests on a secondary source and is flagged as such.<sup><a href="#ref40">[40]</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — Roomba lineage covers the original model only</p>
+  <p>“Descendant of the approach” is defensible for the <em>original</em> 2002 Roomba's control philosophy. Later Roombas added mapping/SLAM — the opposite of “no model” — so current models must not be claimed as subsumption machines. There is a sourced irony underneath: Brooks had floated a robot vacuum as an example in the rejected draft of the 1991 paper and removed the passage before publication.<sup><a href="#ref41">[41]</a></sup></p>
+</div>
+
+<p>Rethink Robotics (founded 2008) introduced Baxter in 2012, a two-armed, force-limited collaborative robot designed to work safely beside people and be programmed by demonstration, reported at $22,000; Sawyer followed in 2015. The company raised $149.5M in total and shut down on 3 October 2018 after a planned acquisition fell through.<sup><a href="#ref42">[42]</a></sup><sup><a href="#ref43">[43]</a></sup> (A Rethink Robotics relaunched in 2024 under new ownership is a different company.)</p>
+
+<div class="callout honest">
+  <p class="label">Modern-agent echoes — interpretation, not established lineage</p>
+  <p>It is tempting to draw a line from subsumption layers to modern LLM agents (tool loops, reflexive guardrails under a planner). One 2025 paper explicitly proposes extending subsumption into “Agentic AI” by replacing the priority arbiter with an LLM “Generative Orchestrator” — a proposal and analogy by its author, not evidence that modern agent frameworks descend from Brooks.<sup><a href="#ref44">[44]</a></sup> The defensible, sourced claim is narrower: the three-layer pattern (fast reactive layer + sequencing + slow deliberation) became standard in robotics, and the same fast/slow split reappears wherever systems must act in real time.<sup><a href="#ref37">[37]</a></sup> Anything stronger on this page would be interpretation, and is flagged as such wherever the resemblance is mentioned.</p>
+</div>
+
+<div class="callout wall">
+  <p class="label">The wall in §4 — competence without memory or goals</p>
+  <p>Subsumption bought robustness and real-time competence by giving up exactly what deliberation needs: memory of things not currently sensed, composition of behaviors toward a novel goal, and taskability without a rewrite. The field kept the reactive bottom and rebuilt sequencing and planning on top. For your toolkit, the lasting lesson is architectural rather than philosophical: layered reflexes with suppression are a durable pattern for the fast path — and a ceiling, not a complete intelligence, above it.</p>
+</div>
+
+<h2 id="s5"><span class="era">§5 · 1966–today</span>Decision trees and decision support systems</h2>
+
+<p>This is the other half of what you learned — and the half with the strangest afterlife. Decision trees are the one idea from the 1980s toolkit that never died: they learned rules from data while staying readable, and their ensemble descendants still lead on typical medium-sized tabular data in the strongest independent benchmarks. Decision support systems did not die either; they were absorbed — into data warehouses, OLAP, business intelligence, and modern analytics dashboards. This section takes the trees first, mechanism by mechanism, then the support systems they lived alongside.</p>
+
+<h3>Origins: Hunt's CLS and the divide-and-conquer skeleton</h3>
+
+<p>The family root is Hunt, Marin &amp; Stone, <em>Experiments in Induction</em> (1966), describing concept learning systems (CLS-1 to CLS-9) that built decision trees from examples by divide-and-conquer.<sup><a href="#ref45">[45]</a></sup> Quinlan's C4.5 book states the skeleton every later system shares. For a set T of training cases: (a) if all cases belong to a single class, the tree is a leaf naming that class; (b) if T is empty, the leaf class comes from other information (C4.5 uses the most frequent class at the parent); (c) if T mixes classes, choose a test on a single attribute, partition T by the test outcomes, and apply the same machinery recursively to each subset.<sup><a href="#ref46">[46]</a></sup> ID3, C4.5, and CART are this skeleton with different test-choice rules and different stopping and pruning rules. CLS itself used a cost-driven lookahead similar to minimax, exploring trees to a fixed depth; Quinlan (1986) calls CLS “the patriarch of this family” and notes Hunt himself suggested an information-theory approach might have advantages — the idea ID3 later adopted.<sup><a href="#ref47">[47]</a></sup></p>
+
+<h3>ID3: entropy and information gain, precisely</h3>
+
+<p>J. R. Quinlan's “Induction of Decision Trees” (<em>Machine Learning</em> 1: 81–106, 1986) describes ID3, developed from CLS in response to a chess-endgame induction task posed by Donald Michie.<sup><a href="#ref47">[47]</a></sup> The paper's keywords include “knowledge acquisition, expert systems” — tree induction is framed from the start as a way to build knowledge-based systems from examples. The mechanism has three pieces:</p>
+
+<div class="math">Entropy (bits), for class proportions p_c:
+  H(S) = − Σ_c p_c · log2(p_c)        [0·log2(0) = 0]
+  H = 0 when pure; H = 1 bit for a 50/50 two-class split
+
+Information gain, for attribute A partitioning S into subsets S_v:
+  Gain(S, A) = H(S) − Σ_v (|S_v|/|S|) · H(S_v)
+  = entropy before − size-weighted entropy after
+  (equals mutual information I(Y; A) under the empirical distribution)
+
+Induction: at each node score EVERY remaining attribute by gain,
+pick the maximum, split, recurse. Never backtrack.</div>
+
+<p>Quinlan is explicit that greedy choice is a heuristic: ID3 “cannot guarantee that better trees have not been overlooked.” Finding the smallest consistent tree is NP-complete (Hyafil &amp; Rivest, 1976), and C4.5's book notes there are more than 4 × 10<sup>6</sup> decision trees consistent with the tiny 14-row weather training set used below. Greedy local choice is what makes the method tractable.<sup><a href="#ref46">[46]</a></sup> Basic ID3 stops when a subset is empty or single-class; the 1986 paper adds a chi-square brake (refuse splits whose attribute cannot be shown independent of class at high confidence, e.g. 99%) and proportional handling of unknown values. ID3 as described in 1986 also wraps induction in <em>iterative windowing</em>: grow a tree on a random subset (the window), test it on the full set, add misclassified objects to the window, repeat — Quinlan reports correct trees after a few iterations for training sets up to 30,000 objects with up to 50 attributes.<sup><a href="#ref47">[47]</a></sup> Modern textbook ID3 usually omits windowing; the gain-based recursion is the part that survived.</p>
+
+<p>What the 1986 paper demonstrated is the empirical claim that matters: induced trees <em>generalize</em>. In the chess-endgame domain, 715 distinct objects (from 1.4 million positions over 49 attributes) yielded a correct tree of about 150 nodes, and training on random 20% subsets correctly classified over 84% of unseen objects; in a simpler 1,987-object domain (48-node tree), 20% training sets gave 98% correct on unseen objects.<sup><a href="#ref47">[47]</a></sup> These are single-paper experimental reports without modern confidence intervals — quote them as reported, not as universal ID3 performance. Commercial derivatives (Expert-Ease 1983, EX-TRAN 1984, RuleMaster 1984) already had industrial successes by 1986.<sup><a href="#ref47">[47]</a></sup></p>
+
+<h3>Worked example: Play Tennis — which question first?</h3>
+
+<p>The 14-row weather table originates in Quinlan (1986), Table 1 (“Saturday mornings”), reproduced as PlayTennis in Mitchell (1997), Table 3.2: 9 Play (Yes), 5 Don't Play (No).<sup><a href="#ref47">[47]</a></sup><sup><a href="#ref48">[48]</a></sup> Every number below was re-derived from the table and matches Quinlan's printed values (printed gains 0.246/0.151 subtract rounded entropies; exact gains round to 0.247/0.152 — the root choice is identical either way).</p>
+
+<div class="scroll">
+<table>
+  <tr><th>#</th><th>Outlook</th><th>Temperature</th><th>Humidity</th><th>Windy</th><th>Play?</th></tr>
+  <tr><td>1</td><td>Sunny</td><td>Hot</td><td>High</td><td>False</td><td>No</td></tr>
+  <tr><td>2</td><td>Sunny</td><td>Hot</td><td>High</td><td>True</td><td>No</td></tr>
+  <tr><td>3</td><td>Overcast</td><td>Hot</td><td>High</td><td>False</td><td>Yes</td></tr>
+  <tr><td>4</td><td>Rain</td><td>Mild</td><td>High</td><td>False</td><td>Yes</td></tr>
+  <tr><td>5</td><td>Rain</td><td>Cool</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+  <tr><td>6</td><td>Rain</td><td>Cool</td><td>Normal</td><td>True</td><td>No</td></tr>
+  <tr><td>7</td><td>Overcast</td><td>Cool</td><td>Normal</td><td>True</td><td>Yes</td></tr>
+  <tr><td>8</td><td>Sunny</td><td>Mild</td><td>High</td><td>False</td><td>No</td></tr>
+  <tr><td>9</td><td>Sunny</td><td>Cool</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+  <tr><td>10</td><td>Rain</td><td>Mild</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+  <tr><td>11</td><td>Sunny</td><td>Mild</td><td>Normal</td><td>True</td><td>Yes</td></tr>
+  <tr><td>12</td><td>Overcast</td><td>Mild</td><td>High</td><td>True</td><td>Yes</td></tr>
+  <tr><td>13</td><td>Overcast</td><td>Hot</td><td>Normal</td><td>False</td><td>Yes</td></tr>
+  <tr><td>14</td><td>Rain</td><td>Mild</td><td>High</td><td>True</td><td>No</td></tr>
+</table>
+</div>
+
+<div class="math">Step 1 — Root entropy
+  H(S) = −(9/14)·log2(9/14) − (5/14)·log2(5/14)
+       = 0.4097 + 0.5305 = 0.940 bits   (exact 0.9403)
+
+Step 2 — Outlook
+  Sunny (2Y,3N): H=0.9710   Overcast (4Y,0N): H=0   Rain (3Y,2N): H=0.9710
+  weighted = (5/14)(0.9710)+(4/14)(0)+(5/14)(0.9710) = 0.694
+  Gain(Outlook) = 0.940 − 0.694 = 0.246 bits   (exact 0.2467)
+
+Step 3 — Windy
+  True (3Y,3N): H=1.0000   False (6Y,2N): H=0.8113
+  weighted = (6/14)(1.0000)+(8/14)(0.8113) = 0.892
+  Gain(Windy) = 0.940 − 0.892 = 0.048 bits
+
+Step 4 — Humidity: Gain = 0.151   Temperature: Gain = 0.029
+
+Step 5 — Outlook wins (0.246 &gt; 0.151 &gt; 0.048 &gt; 0.029) → root = Outlook.
+  Under Sunny, Humidity separates perfectly; under Rain, Windy does.</div>
+
+<figure class="diagram">
+  <svg viewBox="0 0 720 360" role="img" aria-label="Play Tennis decision tree: Outlook at the root; Overcast leads to Play; Sunny splits on Humidity; Rain splits on Windy.">
+    <rect x="300" y="15" width="120" height="42" rx="8" fill="#7a4a12"/>
+    <text x="360" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Outlook?</text>
+    <rect x="60" y="120" width="120" height="42" rx="8" fill="#ffffff" stroke="#7a4a12" stroke-width="2"/>
+    <text x="120" y="147" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1a17">Humidity?</text>
+    <rect x="300" y="120" width="120" height="42" rx="8" fill="#256d3b"/>
+    <text x="360" y="147" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#ffffff">Play</text>
+    <rect x="540" y="120" width="120" height="42" rx="8" fill="#ffffff" stroke="#7a4a12" stroke-width="2"/>
+    <text x="600" y="147" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#1c1a17">Windy?</text>
+    <rect x="10" y="230" width="105" height="42" rx="8" fill="#8f2d2d"/>
+    <text x="62" y="257" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">Don't Play</text>
+    <rect x="140" y="230" width="105" height="42" rx="8" fill="#256d3b"/>
+    <text x="192" y="257" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">Play</text>
+    <rect x="475" y="230" width="105" height="42" rx="8" fill="#8f2d2d"/>
+    <text x="527" y="257" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">Don't Play</text>
+    <rect x="605" y="230" width="105" height="42" rx="8" fill="#256d3b"/>
+    <text x="657" y="257" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">Play</text>
+    <line x1="320" y1="57" x2="140" y2="120" stroke="#7a4a12" stroke-width="2"/>
+    <line x1="360" y1="57" x2="360" y2="120" stroke="#7a4a12" stroke-width="2"/>
+    <line x1="400" y1="57" x2="580" y2="120" stroke="#7a4a12" stroke-width="2"/>
+    <text x="200" y="88" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">Sunny</text>
+    <text x="368" y="92" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">Overcast</text>
+    <text x="500" y="88" font-family="system-ui,sans-serif" font-size="12" fill="#1c1a17">Rain</text>
+    <line x1="95" y1="162" x2="65" y2="230" stroke="#7a4a12" stroke-width="2"/>
+    <line x1="145" y1="162" x2="190" y2="230" stroke="#7a4a12" stroke-width="2"/>
+    <line x1="575" y1="162" x2="530" y2="230" stroke="#7a4a12" stroke-width="2"/>
+    <line x1="625" y1="162" x2="655" y2="230" stroke="#7a4a12" stroke-width="2"/>
+    <text x="45" y="200" font-family="system-ui,sans-serif" font-size="11" fill="#1c1a17">High</text>
+    <text x="185" y="200" font-family="system-ui,sans-serif" font-size="11" fill="#1c1a17">Normal</text>
+    <text x="520" y="200" font-family="system-ui,sans-serif" font-size="11" fill="#1c1a17">True</text>
+    <text x="655" y="200" font-family="system-ui,sans-serif" font-size="11" fill="#1c1a17">False</text>
+    <text x="360" y="315" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">Training accuracy 14/14. Each root-to-leaf path reads as an IF–THEN rule.</text>
+    <text x="360" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#5b564d">Outlook wins because it isolates a pure Overcast branch immediately.</text>
+  </svg>
+  <figcaption>The induced Play Tennis tree (8 nodes in Quinlan's figure). Outlook is the question whose answer most reduces uncertainty about Play. C4.5's gain-ratio check on the same table: SplitInfo(Outlook) = 1.577 bits, GainRatio = 0.246 / 1.577 = 0.156 — Outlook still wins under C4.5's criterion.<sup><a href="#ref46">[46]</a></sup></figcaption>
+</figure>
+
+<div class="callout">
+  <p class="label">Second check — an 8-row illustrative example (constructed, labeled)</p>
+  <p><em>Illustrative dataset invented for teaching, not from any source; the method is ID3's.</em> Eight customers, 4 Buy-Yes and 4 Buy-No, described by Student? and Income. Root entropy H = 1.000 bits (a coin flip). Student = Yes gives (3Y,1N), H = 0.8113; Student = No gives (1Y,3N), H = 0.8113; Gain(Student) = 1.0000 − 0.8113 = <strong>0.1887 bits</strong>. Income High and Low are each (2Y,2N), H = 1.0000; Gain(Income) = <strong>0.0000 bits</strong>. Student wins; Income tells you nothing in this sample. CART's Gini agrees: parent 0.500, Student children 0.375 each (decrease 0.125), Income children 0.500 (decrease 0). <em>Caveat, printed with the example:</em> with 8 rows this demonstrates arithmetic, not evidence about real customers — one row moving branches changes the gains. That fragility is the single-tree variance problem, and the reason ensembles exist.</p>
+</div>
+
+<h3>C4.5: four fixes to ID3</h3>
+
+<p>Quinlan's <em>C4.5: Programs for Machine Learning</em> (1993) kept the skeleton and fixed ID3's known weaknesses:<sup><a href="#ref46">[46]</a></sup><sup><a href="#ref49">[49]</a></sup></p>
+
+<ul>
+  <li><strong>Gain ratio.</strong> Raw gain “has a strong bias in favor of tests with many outcomes” — a patient-ID attribute unique per case gives pure one-case subsets and maximal gain (0.940 bits on the weather set) yet is predictively useless. C4.5 normalizes: SplitInfo(A) = −Σ (|S<sub>v</sub>|/|S|)·log<sub>2</sub>(|S<sub>v</sub>|/|S|), GainRatio = Gain / SplitInfo, maximizing the ratio only among tests whose gain is at least the average gain (the ratio is unstable when SplitInfo ≈ 0). Worked check from the book: Outlook gain 0.246, SplitInfo 1.577, gain ratio 0.156.<sup><a href="#ref46">[46]</a></sup></li>
+  <li><strong>Continuous attributes.</strong> Consider binary tests A ≤ Z vs A &gt; Z: sort the cases on A, examine the m−1 candidate thresholds between distinct values in one sorted pass updating class counts on the fly, pick the best gain ratio. Thresholds printed in trees are values that actually occur in the data.<sup><a href="#ref46">[46]</a></sup></li>
+  <li><strong>Missing values, fractionally.</strong> Assuming missing-at-random: when scoring, cases with unknown A contribute with weight distributed across branches in proportion to known branch populations, and gain is discounted by the known fraction; when classifying, a case with a missing value goes down <em>every</em> branch with fractional weights summing to 1, and branch predictions merge by weight. (This detail rests on consistent secondary and implementation sources; the 1993 book's missing-value chapters were not read in full for this research — see the gaps note near the end.)<sup><a href="#ref50">[50]</a></sup></li>
+  <li><strong>Pessimistic pruning.</strong> Grow the full tree, then prune bottom-up without a separate test set: estimate each node's error rate pessimistically (upper confidence bound, treating errors as binomial; default confidence factor 0.25) and replace a subtree by a leaf (or its most frequent subtree) when the leaf's estimated errors are no worse. Quinlan's cautionary figures: on the 20,000-case letter-recognition dataset, training (resubstitution) error was 4% but leave-one-out cross-validation error was 11.7% — the gap pruning exists to close (dataset-specific values via a secondary chapter; the direction is the point).<sup><a href="#ref51">[51]</a></sup></li>
+</ul>
+
+<p>C4.5 can also convert a pruned tree into an ordered set of if-then rules (C4.5rules): each root-to-leaf path becomes a rule, simplified and selected per class, usually far fewer rules than leaves. This is the direct bridge to expert-system practice — the output <em>is</em> a rule base, but induced rather than interviewed.<sup><a href="#ref49">[49]</a></sup> C4.5 was superseded in 1997 by See5/C5.0, a commercial system from Quinlan's RuleQuest Research.<sup><a href="#ref49">[49]</a></sup></p>
+
+<h3>CART: the statistics-side twin</h3>
+
+<p>Breiman, Friedman, Olshen &amp; Stone's <em>Classification and Regression Trees</em> (1984) is the statistics-side counterpart to Quinlan's machine-learning-side line.<sup><a href="#ref52">[52]</a></sup> Its durable differences:</p>
+
+<ul>
+  <li><strong>Binary splits only.</strong> Every test is yes/no (x<sub>j</sub> ≤ θ, or membership in a subset of categories) — always exactly two children, where ID3/C4.5 branch once per discrete value.<sup><a href="#ref53">[53]</a></sup></li>
+  <li><strong>Gini impurity.</strong> Gini = 1 − Σ<sub>k</sub> p<sub>k</sub><sup>2</sup>. Pure node: 0; 50/50 two-class node: 0.5. CART maximizes the weighted impurity decrease ΔI = I(parent) − (n<sub>L</sub>/n)·I(L) − (n<sub>R</sub>/n)·I(R). Worked check: 10 points, 5 red / 5 blue → Gini 0.5; a split into {4R,1B} and {1R,4B} gives child Gini 0.32 each, weighted 0.32, decrease 0.18. For regression trees the impurity is within-node variance around the leaf mean, and leaves predict a constant.<sup><a href="#ref53">[53]</a></sup> Gini and entropy usually choose near-identical splits; Gini is cheaper (no logarithms).</li>
+  <li><strong>Cost-complexity pruning.</strong> Grow a maximal tree, then minimize R<sub>α</sub>(T) = R(T) + α·|leaves(T)| — training risk plus a per-leaf price — collapsing the weakest link repeatedly to get a nested sequence, and choose α by cross-validation. Contrast C4.5's training-data confidence bound, which needs no validation data.<sup><a href="#ref53">[53]</a></sup></li>
+  <li><strong>Surrogate splits for missing values.</strong> Each node stores backup splits mimicking the primary; a case missing the primary feature routes by its first available surrogate. Contrast C4.5's fractional distribution across all branches.<sup><a href="#ref53">[53]</a></sup></li>
+</ul>
+
+<div class="scroll">
+<table>
+  <tr><th></th><th>ID3 (1986)</th><th>C4.5 (1993)</th><th>CART (1984)</th></tr>
+  <tr><td>Split shape</td><td>Multi-way (per value)</td><td>Multi-way discrete; binary thresholds for continuous</td><td>Always binary</td></tr>
+  <tr><td>Split score</td><td>Information gain (entropy)</td><td>Gain ratio</td><td>Gini decrease; SSE decrease for regression</td></tr>
+  <tr><td>Output</td><td>Class label</td><td>Class label; optional ruleset</td><td>Class label <em>or</em> numeric prediction</td></tr>
+  <tr><td>Pruning</td><td>Chi-square stopping (extensions)</td><td>Pessimistic error pruning</td><td>Cost-complexity sequence + cross-validation</td></tr>
+  <tr><td>Missing values</td><td>Proportional scoring; discard on split</td><td>Fractional weights down all branches</td><td>Surrogate splits</td></tr>
+</table>
+</div>
+
+<h3>The bridge — stated with the refinement the sources require</h3>
+
+<p>Quinlan (1986) opens with Feigenbaum's bottleneck: expert systems were “codified through protracted interaction between a domain specialist and a knowledge engineer,” at “a few rules per man day,” while “an expert system for a complex task may require hundreds or even thousands of such rules. It is obvious that the interview approach to knowledge acquisition cannot keep pace.”<sup><a href="#ref47">[47]</a></sup> Tree induction is presented by its own author as the data-driven answer to the interview bottleneck. And its output stayed readable: a tree path is a conjunction of attribute tests ending in a class — directly an if-then rule, made literal by C4.5's rulesets. Intelligibility was an explicit design value, traded against accuracy knowingly (subset splits in the ASSISTANT system gave smaller, more accurate trees that “were judged to be less intelligible”).<sup><a href="#ref47">[47]</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — “the one bridge” is too strong</p>
+  <p>Calling decision trees <em>the</em> one bridge between symbolic AI and machine learning overclaims: probabilistic and other statistical learners also crossed in the same years. The defensible claim is narrower and stronger: <strong>decision trees were the bridge that kept the expert-system output format (readable rules) while replacing the expert-system input method (interviews) with induction from examples</strong> — they kept the rule format, and replaced interviews with induction. A modern gloss calls this “an expert system where the data writes the rules”; that phrase is modern secondary phrasing, not a period quotation, and is labeled as such here.<sup><a href="#ref54">[54]</a></sup></p>
+</div>
+
+<h3>Limits of a single tree</h3>
+
+<ul>
+  <li><strong>Instability / high variance.</strong> Small changes in training data can produce a substantially different tree; a deep tree has low bias and high variance, memorizing noise into pure leaves while test error rises.<sup><a href="#ref55">[55]</a></sup></li>
+  <li><strong>Greedy suboptimality.</strong> Each split is locally optimal only; the globally smallest consistent tree is NP-hard to find, and a split that looks useless now might enable a useful split one level down (the XOR pattern). Grow-large-then-prune is partly a defence against greedy early stopping.<sup><a href="#ref46">[46]</a></sup></li>
+  <li><strong>Axis-aligned splits.</strong> Each test thresholds one raw feature, so boundaries are axis-parallel rectangles; a diagonal boundary such as x<sub>1</sub> &gt; x<sub>2</sub> needs a staircase of many splits. One sourced demonstration (secondary, with reproducible code reported): 1,000 points labelled by x<sub>1</sub> &gt; x<sub>2</sub> — a depth-5 tree needed 21 leaves for 0.970 test accuracy, trailing logistic regression (0.980), which finds the line immediately. Paradoxically, the same axis-alignment is why trees win on tabular data: rotating the features reverses the tree-vs-network ranking (see the benchmark below).<sup><a href="#ref56">[56]</a></sup></li>
+  <li><strong>No extrapolation.</strong> A regression tree predicts the mean of training targets in a leaf; outside the training range it predicts the edge leaf's constant forever — ruling trees out for trending extrapolation.<sup><a href="#ref56">[56]</a></sup></li>
+  <li><strong>Interpretability decays with size.</strong> A shallow tree is genuinely readable; a tree with hundreds of leaves is no easier to reason about than a black box, and instability weakens naive readings of feature importance.<sup><a href="#ref55">[55]</a></sup></li>
+  <li><strong>Many-valued bias.</strong> Gain and impurity importance favour features with many distinct values; identifier-like columns can dominate while carrying no signal. Gain ratio is the classical partial fix.<sup><a href="#ref46">[46]</a></sup></li>
+</ul>
+
+<h3>The survival story: ensembles, and the tabular-data evidence</h3>
+
+<p>The lasting answer to single-tree variance was ensembles — many trees, averaged or boosted:</p>
+
+<div class="timeline">
+  <p><span class="yr">1996 — Bagging (Breiman).</span> Train many predictors on bootstrap resamples and average/vote. Especially effective for unstable learners like trees: bagging turns the single tree's defect (variance) into the ensemble's resource.<sup><a href="#ref57">[57]</a></sup></p>
+  <p><span class="yr">2001 — Random forests (Breiman).</span> Bagging plus per-split feature randomness (commonly √p features eligible per split for classification, p/3 for regression), decorrelating the trees, with out-of-bag error estimation. Builds on Ho (1995) and Amit &amp; Geman (1997).<sup><a href="#ref58">[58]</a></sup></p>
+  <p><span class="yr">2001 — Gradient boosting (Friedman; stochastic variant 1999).</span> Boosting as gradient descent in function space: at each stage fit a shallow tree to the negative gradient (pseudo-residuals) of any differentiable loss, add it scaled by a step size. Sequential error-correction reduces bias where bagging reduces variance.<sup><a href="#ref57">[57]</a></sup></p>
+  <p><span class="yr">2016 — XGBoost (Chen &amp; Guestrin; released 2014).</span> A scalable tree-boosting system: regularized objective (per-leaf penalty γ, L2 penalty λ; second-order gradient/Hessian split gain), sparsity-aware split finding, cache-aware blocks, distributed training. The paper reports “more than ten times faster than existing popular solutions on a single machine” and use by every top-10 winning team at KDD Cup 2015 — author-reported benchmarks and practitioner adoption, presented here as such, not as independent measurement.<sup><a href="#ref59">[59]</a></sup></p>
+  <p><span class="yr">2017 — LightGBM (Ke et al., Microsoft Research).</span> Histogram-based GBDT with Gradient-based One-Side Sampling and Exclusive Feature Bundling, plus leaf-wise growth. The paper reports speedups “up to over 20 times” at almost the same accuracy — again an author benchmark on chosen datasets.<sup><a href="#ref60">[60]</a></sup></p>
+</div>
+
+<p>Do boosted trees still beat deep learning on tabular data? Two independent NeurIPS benchmark studies are the strongest evidence, and the page cites both with their scopes — because the scopes are what keep the claim honest.</p>
+
+<div class="callout">
+  <p class="label">Benchmark A — Gorishniy et al., NeurIPS 2021 (not 2022)</p>
+  <p>“Revisiting Deep Learning Models for Tabular Data” evaluated 11 tabular datasets under one tuning protocol, introducing strong deep baselines (a ResNet-like model and FT-Transformer). Headline conclusion: <strong>“there is still no universally superior solution”</strong> among GBDT and deep models. With default hyperparameters, FT-Transformer ensembles beat GBDT ensembles on most tasks (exceptions: California Housing, Adult); with tuned hyperparameters, GBDTs dominate on several datasets with significant gaps. The authors warn their benchmark is “slightly biased towards 'DL-friendly' problems.” GBDT's clear weakness is many-class problems (1K+ classes); it is “undoubtedly… a more lightweight solution.”<sup><a href="#ref61">[61]</a></sup></p>
+</div>
+
+<div class="callout">
+  <p class="label">Benchmark B — Grinsztajn et al., NeurIPS 2022: a 2022 result, with its scope</p>
+  <p>“Why do tree-based models still outperform deep learning on typical tabular data?” studied <strong>45 datasets</strong> under explicit inclusion criteria (heterogeneous columns; d/n &lt; 1/10 and d &lt; 500; i.i.d.; real-world; ≥ 3,000 samples), in the <strong>medium-sized regime with training sets truncated to 10,000 samples</strong> (a 50,000-sample regime appears in the appendix), with about 400 random-search iterations per dataset per model and <strong>20,000 compute-hours</strong> of tuning in total. Result: “tree-based models remain state-of-the-art on medium-sized data (∼10K samples) even without accounting for their superior speed,” superior at every tuning budget. Three experimentally probed reasons: tabular targets are <em>irregular</em> (smoothing targets hurts trees markedly but barely affects nets); tabular data carry many <em>uninformative features</em> (removing up to half barely hurts a GBT, while noise features widen the gap against MLPs); and features carry individual meaning (<em>non-rotation-invariant</em> data) — <strong>randomly rotating the feature space reverses the ranking</strong>, proving axis-aligned splits exploit the original column orientation. Stated limitations: small and very large datasets, multi-class tasks, probabilistic metrics, and missing-data/high-cardinality handling are left open.<sup><a href="#ref62">[62]</a></sup></p>
+</div>
+
+<p>The precise claim the evidence licenses: on typical medium-sized tabular data (thousands to about 10,000 training rows of heterogeneous named columns), tree ensembles remained state-of-the-art against tuned deep networks in the largest independent benchmark (45 datasets, NeurIPS 2022), winning at every tuning budget and training faster; the earlier 11-dataset study (NeurIPS 2021) found no universal winner. Deep learning's decisive wins remain on unstructured data (images, text, audio), with specific tabular advantages (very many classes, end-to-end multimodal pipelines, learned embeddings). The tree edge is a fact about data shape — irregular targets, uninformative columns, meaningful axes — not a universal law. Whether post-2022 tabular architectures have moved the medium-sized result is <strong>unverified in this research</strong>; the 2022 result must not be silently presented as a 2026 result, and this page does not.</p>
+
+<h3>Decision support systems: data + models + dialog, for semi-structured decisions</h3>
+
+<p>The other half of your decision-making software aimed at a different target: not automating a decision, but supporting a human making one. The term “decision support system” first appears in Gorry &amp; Scott Morton's 1971 <em>Sloan Management Review</em> article, “A Framework for Management Information Systems,” which argued that management information systems focused on structured decisions, and that support systems for semi-structured and unstructured decisions should be termed decision support systems.<sup><a href="#ref63">[63]</a></sup> (Page numbers for that article are unverified from a primary copy in this research and are omitted.) Their framework crosses decision structuredness (structured / semi-structured / unstructured, after Simon) with managerial activity (operational control / management control / strategic planning, after Anthony): DSS target the semi-structured middle, where a model helps but judgment remains essential.<sup><a href="#ref63">[63]</a></sup> Scott Morton's 1967 dissertation had already field-tested an interactive, model-driven Management Decision System — managers coordinating laundry-equipment production planning via a 21-inch CRT with light pen over a 2400 bps modem.<sup><a href="#ref63">[63]</a></sup></p>
+
+<p>Keen &amp; Scott Morton (1978) gave the classic definition: “Decision support systems couple the intellectual resources of individuals with the capabilities of the computer to improve the quality of decisions” — for management decision makers dealing with semistructured problems. Their three key concepts: assist managers in semi-structured tasks; <strong>support, rather than replace, managerial judgment</strong>; improve decision <em>effectiveness</em> rather than efficiency.<sup><a href="#ref63">[63]</a></sup> Sprague (1980) gave the architecture that still reads as modern — three components:<sup><a href="#ref64">[64]</a></sup></p>
+
+<div class="triad">
+  <div class="box"><b>1 · Database</b>A dedicated decision-support database — the foreshadowing of data marts and warehouses.</div>
+  <div class="box"><b>2 · Model base</b>Quantitative models (financial, optimization, simulation) whose consequences can be computed for alternatives.</div>
+  <div class="box"><b>3 · Dialog</b>Dialog generation and management software — the user interface through which the decision-maker explores.</div>
+</div>
+
+<p>Sprague's definition: DSS are “interactive computer-based systems, which help decision makers utilize data and models to solve unstructured problems.”<sup><a href="#ref64">[64]</a></sup> The mainstream synthesis, with every element sourced: <em>a decision support system is an interactive computer-based system combining data, models, and a user interface to help a decision-maker solve semi-structured or unstructured problems — supporting, not replacing, human judgment.</em> The field itself notes there is no universally accepted definition; this is the mainstream one, not a contested invention.<sup><a href="#ref63">[63]</a></sup></p>
+
+<p>Where did expert systems sit inside DSS? Not as a rival field — as one category. Daniel Power's standard taxonomy classifies DSS by dominant technology: communications-driven, data-driven, document-driven, <strong>knowledge-driven</strong>, and <strong>model-driven</strong>. Knowledge-driven DSS “are sometimes generically called expert systems or recommender systems”; model-driven DSS “use quantitative models for functionality.”<sup><a href="#ref65">[65]</a></sup> The contrast is clean: model-driven DSS compute consequences of alternatives; knowledge-driven DSS apply stored domain expertise (rules) to suggest a decision. The history traces DENDRAL → MYCIN and its shell → commercial shells (by 1992, per National Research Council figures: 11 shells for Macintosh, 29 for IBM-DOS, 4 for Unix, 12 for mainframes) → knowledge-driven DSS for fraud detection, scheduling, medical diagnosis, and web advisory systems.<sup><a href="#ref63">[63]</a></sup></p>
+
+<p>Two named examples fix the era. <strong>IFPS</strong> (Interactive Financial Planning System), developed in the late 1970s by Gerald R. Wagner and students at the University of Texas and marketed by EXECUCOM until the mid-1990s, was the first commercial tool for building model-driven DSS; it separated model logic from data, ran from mainframes to PCs, and was “eventually out-competed by spreadsheets.”<sup><a href="#ref66">[66]</a></sup> And spreadsheets themselves: period sources treat Lotus 1-2-3's analytic functions as DSS tools — a 1986 paper has student teams “use Lotus 1-2-3 as a custom-made DSS,” and the <em>Encyclopedia of Business</em> calls spreadsheet analytic functions “mini-DSS.”<sup><a href="#ref67">[67]</a></sup></p>
+
+<div class="callout correction">
+  <p class="label">Correction — Lotus 1-2-3 was used as a DSS, not a DSS product</p>
+  <p>Spreadsheets were <em>used as</em> DSS — end-user-built what-if models — which is well sourced. Calling Lotus 1-2-3 itself “a DSS product” would overstate: it was a general spreadsheet that became the era's most widespread DSS platform.<sup><a href="#ref67">[67]</a></sup> The distinction is the DSS story in miniature: the capability spread by being absorbed into general tools.</p>
+</div>
+
+<h3>What happened to DSS: absorbed and renamed</h3>
+
+<p>Power's periodisation, read directly: model-driven DSS (late 1960s) → DSS theory (1970s) → financial planning systems, spreadsheet DSS, group DSS (early/mid-1980s) → <strong>“Data warehouses, Executive Information Systems, OLAP and Business Intelligence evolved in the late 1980s and early 1990s”</strong> → knowledge-driven and web-based DSS (mid-1990s).<sup><a href="#ref63">[63]</a></sup> Textbook lineages run the same way: DSS (1970s) → expert systems joining operations-research models → BI → analytics/data science, with Sprague's dedicated database explicitly identified as consistent with today's data marts and warehouses, and the dialog–data–models paradigm “still a good way of thinking about even the most current DSS developments.”<sup><a href="#ref68">[68]</a></sup></p>
+
+<p>The honest wording is <em>absorbed and renamed</em>, not <em>replaced</em>. “DSS → BI → analytics” as a single clean arrow is a textbook simplification; the verified picture is convergence — the DSS streams merged with warehousing, OLAP, web delivery, and later machine learning into what vendors relabelled BI, then analytics. Power himself notes DSS history is “neither neat nor linear.”<sup><a href="#ref63">[63]</a></sup> But look at a modern analytics dashboard with a model behind it and you are looking at Sprague's triad: data, models, dialog. Of everything in this chapter, the trees and the triad are the two survivals you can still touch.</p>
+
+<div class="callout wall">
+  <p class="label">The wall in §5 — variance for trees, absorption for DSS</p>
+  <p>A single tree is unstable, greedy, axis-bound, and cannot extrapolate; the 1980s answer was pruning, and the lasting answer was ensembles. The DSS wall was different — not technical failure but absorption: warehouses, OLAP, and BI took over the job under new names. When Chapter 3 reaches AlexNet, keep one contrast in mind: deep networks won where data has spatial or sequential structure (images, language). On the spreadsheet-shaped data of ordinary business systems — the DSS world — the descendants of Hunt's 1966 idea still win. Both halves of that sentence are benchmark facts, within the scopes stated above.</p>
+</div>
+
+<p>One neighbor deserves naming before we leave the decision-making strand, because you may have met its engines: the multi-criteria decision-making methods — Saaty’s AHP and ANP, Roy’s ELECTRE, Brans’s PROMETHEE, MACBETH, PAPRIKA, AIRM. They were never AI in the sense this chapter has used the word. A tree induced rules from examples; these methods induce nothing — they take a person’s judgments (this matters more than that; no price above this line, whatever the score) and make those judgments consistent, auditable, and hard to fudge. That is decision science, operations research’s home ground: AI’s neighbor, sharing the DSS shelf in the 1980s, which is why they feel adjacent. They sit beside this story rather than inside it — until Chapter 5, where preference learning pulls their central move, the pairwise comparison, back into modern AI as the training signal for RLHF. The companion page <a href="../mcdm-samples/#families"><strong>MCDM Samples: One Problem, Many Judges</strong></a> runs ten of these engines on a single problem so you can watch them disagree; its references carry the primary sources.</p>
+
+<div class="callout good">
+  <p class="label">Run the techniques — Decision-Making Samples</p>
+  <p>This section told the story of trees and decision support. The companion page <a href="../decision-making-samples/"><strong>Decision-Making Samples: The Old Techniques, Run by Hand</strong></a> lets you operate the era's decision-making machinery yourself: a decision-table checker that tests completeness, consistency, and redundancy and shows the compiled code; an ID3 tree you build split by split, with the scikit-learn equivalent; an expected-value rollback with the utility caveat; MYCIN-style certainty-factor rules (the algebra from §2 above) applied to a loan decision; and an AHP ranking with its consistency ratio. Every number is worked in the open, so you can check each step.</p>
+</div>
+
+<h2 id="s6"><span class="era">§6 · 1973–1993</span>The two AI winters</h2>
+
+<p>“AI winter” is a retrospective label. Its earliest widely cited printed use is a 1984 AAAI panel in Austin chaired by Drew McDermott (“The Dark Ages of AI,” transcript in <em>AI Magazine</em> 1985), where the term was already circulating as a warning about the 1980s boom — not as a description of the 1970s.<sup><a href="#ref69">[69]</a></sup> Contemporaries experienced specific reports, cancellations, and losses of confidence, later grouped under the meteorological metaphor. The metaphor can falsely imply a single natural event; what existed was a cluster of human decisions, and work continued underneath both winters. That caution governs everything below.</p>
+
+<h3>Lighthill 1973: the British verdict</h3>
+
+<p>Britain's Science Research Council, then the main funder of university science, faced growing AI funding applications and sharply divided experts. Its chairman, B. H. Flowers, judged that no neutral panel could be assembled and commissioned a single outsider: Sir James Lighthill, Lucasian Professor of Applied Mathematics at Cambridge, a distinguished fluid dynamicist with no AI background, who spent about two months reading the literature and corresponding with researchers. The survey is dated July 1972 and was published in 1973 as “Artificial Intelligence: A General Survey.”<sup><a href="#ref9">[9]</a></sup> Its opening verdict: “In no part of the field have the discoveries made so far produced the major impact that was then promised.”</p>
+
+<p>Lighthill sorted the field into three categories. <strong>A — Advanced Automation</strong> (replacing people at specific jobs: reading text, recognizing speech, translation, theorem proving, industrial robots): respectable if disappointing progress, with conventional engineering often beating AI. <strong>C — Computer-based studies of the central nervous system</strong> (modeling brain and mind for psychology and neurobiology): legitimate science, respectable progress. <strong>B — the “Bridge”</strong> (robots combining seeing, moving, and common-sense problem solving; broadly intelligent machines): judged most discouraging of all — nothing of practical value, no coherent theory of its own. Because most excitement sat in B, a report praising the edges and condemning the centre read as condemnation of AI as such.<sup><a href="#ref9">[9]</a></sup> He also noticed the pattern §2 would confirm: programs that worked (DENDRAL) relied on large amounts of detailed knowledge about one narrow problem, while general-purpose methods kept failing. And he named the technical cause above all: the combinatorial explosion (§1) — toy-world methods that would “grind to a halt” on real tasks.<sup><a href="#ref9">[9]</a></sup></p>
+
+<p>The effect was real but must be claimed narrowly. The report is widely described as the basis for the British government's decision to stop supporting AI research at all but a few universities; Edinburgh, Sussex, and Essex are named among those that kept going, though one summary says “two” while listing three — the exact count is inconsistently reported, so the safe phrasing is “only a few centers, Edinburgh among them, continued at diminished scale.” The SRC sharply cut AI funding, Michie's Edinburgh group was dismantled or reduced, and British AI did not fully recover until the early-1980s Alvey Programme.<sup><a href="#ref69">[69]</a></sup> What Lighthill demonstrably did — persuade one council to withdraw support from most British AI groups — is well evidenced. What he is often said to have done — freeze a global field on a single date — is a composite of independent decisions on two continents. He did not create the promise–delivery gap; he measured it. His error, if any, was treating a contemporary limit as a permanent ceiling: he thought handwriting recognition “completely out of reach,” and neural networks later read digits, speech, and translation routinely by learning from huge data — an approach with little support in 1972. Even later successes respect his point about search: AlphaGo (2016) succeeded by learning which moves to ignore rather than checking them all. (Chapter 3 takes up AlphaGo.)</p>
+
+<h3>The first winter (late 1960s–1970s): a cluster, not an event</h3>
+
+<p>The first winter is often dated about 1974–1980, but the chain of decisions starts earlier:<sup><a href="#ref70">[70]</a></sup><sup><a href="#ref69">[69]</a></sup></p>
+
+<div class="timeline">
+  <p><span class="yr">1966 — ALPAC report.</span> The Automatic Language Processing Advisory Committee concluded machine translation was more expensive (about twice as expensive), less accurate, and slower than human translation, with no immediate prospect of useful general scientific translation. The government had spent some $20 million on machine translation and closely related subjects over the previous ten years. US machine-translation funding largely dried up for roughly a decade.</p>
+  <p><span class="yr">1969 — <em>Perceptrons</em> (Minsky &amp; Papert).</span> A rigorous proof that single-layer perceptrons cannot compute XOR/parity, with pointed questions about training multilayer versions. Careful mathematics, but it landed as a verdict on the neural approach; neural funding thinned through the 1970s. The book did not prove the direction hopeless — backpropagation in the mid-1980s addressed the training problem. (Chapter 2 takes up the neural thread.)</p>
+  <p><span class="yr">1969 — Mansfield Amendment.</span> Congress required ARPA/DARPA to fund only research with a direct and apparent relationship to a specific military function. Undirected 1960s-style research would no longer be funded; labs had to justify themselves with demonstrable progress.</p>
+  <p><span class="yr">1971–1975 — DARPA Speech Understanding Research.</span> About $3 million a year for five years produced systems such as CMU's HARPY (vocabulary of roughly 1,000 words, constrained word order). DARPA felt promised a pilot voice-command system, felt duped, and declined follow-on funding; by 1974 funding for AI projects was hard to find.</p>
+  <p><span class="yr">1973 — Lighthill Report.</span> Large decrease in UK AI research, as above.</p>
+</div>
+
+<p>The overpromise context is part of the record: Simon &amp; Newell (1958) predicted a computer world chess champion and an important new theorem within ten years (the chess champion arrived in 1997, nearly forty years later); a 1966 MIT summer project proposed students solve a large part of machine perception in a single vacation. Hubert Dreyfus's philosophical critique (1965; <em>What Computers Can't Do</em>, 1972) argued symbolic AI's assumptions were mistaken in principle — treated with hostility at the time, some predictions wrong, but converging practically with ALPAC and Lighthill's bottom line that results did not match rhetoric.<sup><a href="#ref69">[69]</a></sup> What kept running matters as much as what stopped: cuts fell unevenly, and the 1970s were when expert systems (DENDRAL, MYCIN) matured by narrowing to well-bounded domains — fueling the early-1980s boom, then the second winter when that boom over-reached. The pattern to carry forward: constrained useful results oversold as general intelligence → gap becomes visible → funders retrench → disciplined work carries on underneath.</p>
+
+<h3>The second winter (from 1987): a commercial bubble bursts</h3>
+
+<p>The second winter was a different animal: specialized hardware markets collapsed, expert-system firms went into loss, and the main government funder turned against the field — all within about two years of 1987. Sources date it 1987–1993, with endpoints approximate; historian Thomas Haigh argues it began “a two-decade slump” and was, rather than the 1970s retrenchment, the real winter.<sup><a href="#ref16">[16]</a></sup></p>
+
+<p>The boom had three supports. <em>The idea:</em> DENDRAL/MYCIN showed encoded specialist knowledge solves hard narrow problems; XCON proved a hand-built rule base could save money; new expert-system companies seemed to appear “about one a week.” <em>The hardware:</em> Lisp machines from Symbolics and Lisp Machines Inc. (both MIT spinouts, competing with Xerox and Texas Instruments), selling for <strong>$50,000–$100,000</strong> (some sources $70,000–$100,000, up to $150,000 in one summary — $50k–$100k is the best-sourced range). <em>Government money:</em> after Japan announced its Fifth Generation project in 1981, DARPA launched the Strategic Computing Program in 1983, committing <strong>$1 billion over a planned ten years</strong>; total federal AI funding rose from <strong>$106 million in 1984 to $274 million in 1988</strong>.<sup><a href="#ref16">[16]</a></sup></p>
+
+<p>The collapse had an economic mechanism you can state in one sentence: specialized hardware must stay ahead of general-purpose processors to justify its price, and in the 1980s general-purpose processors improved very fast. By early 1986 DARPA contractors free to choose were picking Sun workstations over Lisp machines costing three to four times as much; Common Lisp ran on stock hardware; in August 1989 Symbolics offered its Ivory Lisp processor on a $13,900 plug-in board for Sun workstations — conceding the point. Around 1987 the specialized AI hardware market collapsed almost overnight.<sup><a href="#ref16">[16]</a></sup></p>
+
+<div class="figures">
+  <div class="figure-card"><div class="num">$2.75M</div><div class="cap">Highest bid for LMI in bankruptcy auction, May 1987</div></div>
+  <div class="figure-card"><div class="num">$101.6M → $55.6M</div><div class="cap">Symbolics product revenues, FY1986 → FY1988</div></div>
+  <div class="figure-card"><div class="num">$47M → &lt;$31M</div><div class="cap">DARPA AI + robotics budgets, 1987 → 1989</div></div>
+  <div class="figure-card"><div class="num">16,421</div><div class="cap">AAAI membership peak, 1987 — then decline</div></div>
+</div>
+
+<p>The company figures, from contemporaneous trade press as reported in the sources: LMI was being auctioned in bankruptcy court by May 1987 (highest bid $2.75 million), the first Lisp machine company to go under. Teknowledge in July 1987 expected a fourth-quarter loss of about $2.9 million on revenue of about $5.1 million, blaming a slower-growing expert-systems software market. Symbolics lost $4.5 million on revenue of $24 million in the quarter to October 4, 1987, cut about 10% of its roughly 730 employees in January 1988, and saw product revenues fall $101.6M (fiscal 1986) → $82.1M (1987) → $55.6M (1988).<sup><a href="#ref16">[16]</a></sup></p>
+
+<div class="callout honest">
+  <p class="label">Figure — Symbolics bankruptcy year is disputed</p>
+  <p>Symbolics struggled on until it <strong>filed for bankruptcy in the early 1990s (1993 per the trade-press-based account; some secondary sources say 1991)</strong>. The year is disputed and is printed that way here. Xerox and Texas Instruments abandoned Lisp machines years before that.<sup><a href="#ref16">[16]</a></sup></p>
+</div>
+
+<p>The software collapse had the technical mechanism §2 already named. The structural weaknesses — brittleness, the knowledge-acquisition bottleneck, rule interaction — were discovered first-hand by thousands of companies in the late 1980s: an impressive prototype in months with a few hundred rules, then a rule base growing to thousands, debugging and maintenance costs spiraling past delivered value, no learning from mistakes. When buyers grasped these were paradigm-structural, not product flaws, enthusiasm cooled, and the label itself became a liability — users rebranded work as “knowledge-based systems.”<sup><a href="#ref16">[16]</a></sup> DARPA retrenched in parallel: in September 1987 its Information Systems Technology Office went to Jacob Schwartz, a skeptic; programs were cancelled or not renewed; DARPA AI + robotics budgets fell from $47 million in 1987 to under $31 million by 1989; new AI spending under Strategic Computing was cancelled in 1988. Japan's Fifth Generation project closed in the early 1990s (exact year approximate in summaries). AAAI membership peaked at 16,421 in 1987 and declined for the rest of the decade and beyond.<sup><a href="#ref16">[16]</a></sup></p>
+
+<h3>What survived each winter</h3>
+
+<p>The first winter's survivors were the narrowed, disciplined lines: expert systems maturing inside well-bounded domains, decision-tree induction answering the bottleneck Quinlan named in 1986, and — underneath, largely unfunded — the neural work Chapter 2 follows. The second winter's survivors are the ones this chapter has already pointed to: shells absorbed into knowledge-driven decision support and then into BI; fuzzy controllers shipping unadvertised in appliances and trains while the marketing label died; Brooks's reactive bottom layer inside the three-layer robotics standard; and trees, which never needed rescuing because ensembles turned their defect into a resource. Winters, in this record, are what happens when funders and markets price the gap between demonstrated results and claimed ones. The work that survives is the work whose claims were already scoped to what it could demonstrate.</p>
+
+<h2 id="closing"><span class="era">Closing</span>The wall, in one line each</h2>
+
+<div class="scroll">
+<table>
+  <tr><th>Approach</th><th>What it actually did</th><th>The wall, in one line</th></tr>
+  <tr><td>Symbolic search (§1)</td><td>Proved theorems and conversed in microworlds by searching symbol spaces</td><td>Possibilities grow as b<sup>d</sup>; heuristics that prune them do not generalize</td></tr>
+  <tr><td>Expert systems (§2)</td><td>Matched specialists (MYCIN) and configured real systems daily (XCON)</td><td>Knowledge must be extracted rule by rule from tacit expertise, and interacting rules make upkeep grow faster than coverage</td></tr>
+  <tr><td>Fuzzy logic (§3)</td><td>Blended word-rules into smooth control for operator-judgment processes</td><td>Still hand-tuned curves and tables, with no learning and no classical stability guarantees — a durable niche, not a general method</td></tr>
+  <tr><td>Behavior-based AI (§4)</td><td>Competent, robust robots with no map and no planner</td><td>No memory of absent things, no composition toward novel goals — the bottom layer won, not the whole robot</td></tr>
+  <tr><td>Decision trees (§5)</td><td>Learned readable rules from examples; ensembles still lead on medium tabular data (2022 benchmark scope)</td><td>A single tree is unstable, greedy, axis-bound, and cannot extrapolate — answered by pruning, then by ensembles</td></tr>
+  <tr><td>Decision support (§5)</td><td>Put data, models, and dialog in front of managers for semi-structured decisions</td><td>Not failure but absorption: warehouses, OLAP, and BI took over the job under new names</td></tr>
+</table>
+</div>
+
+<p>Most of the era encoded knowledge by hand, and hand-encoding does not scale. Decision trees were the exception that learned — kept the rule format, replaced interviews with induction — and they are still here. That exception is the thread to pull. Chapter 2 takes up the neural thread: the other approach that learned instead, from the perceptron's rise and fall through backpropagation — the approach whose wall, for a long time, was that nobody knew how to train it.</p>
+
+<div class="callout honest">
+  <p class="label">Gaps and open items, flagged rather than filled</p>
+  <ul>
+    <li><strong>Sendai rule count and fine performance definitions:</strong> unverified (single weak source for “59 rules”; fine figures are Hitachi-derived secondary). The page prints the ~10% energy figure as consistent and the finer figures as reported, and omits the rule count.</li>
+    <li><strong>MYCIN exact rule count and dissertation year:</strong> ranges/discrepancies printed (200 → ~450 → ~600; dissertation 1974 vs degree 1975).</li>
+    <li><strong>XCON savings audit and accuracy definition:</strong> no independent audit found; figures are DEC-reported with the disagreement stated.</li>
+    <li><strong>Symbolics bankruptcy year:</strong> disputed (1993 trade-press-based vs 1991 secondary); printed as early 1990s with both.</li>
+    <li><strong>Post-2022 tabular landscape:</strong> unverified in this research; the 2021/2022 benchmark results are presented with their scopes and dates, never as 2026 results.</li>
+    <li><strong>C4.5/CART internals:</strong> pruning and missing-value mechanisms rest partly on consistent secondary and implementation sources; the 1993/1984 books are cited as print sources and were not read in full.</li>
+    <li><strong>Gorry &amp; Scott Morton (1971) page numbers:</strong> unverified from a primary copy; omitted.</li>
+    <li><strong>Kirsh (1991) philosophical critique of Brooks:</strong> cited via Gat, not read directly; the page uses Gat's engineering critique and does not present Kirsh's argument in Kirsh's terms.</li>
+  </ul>
+</div>
+
+<div class="next-chapter">
+  <p style="margin:0"><strong>Next:</strong> Chapter 2 — The Neural Thread. The perceptron, the XOR verdict, and the long search for a way to train hidden layers: the other bet that knowledge should be learned from examples rather than elicited by interview. <span class="small">(Plain-text pointer; chapters are linked by the series home page.)</span></p>
+</div>
+
+<h2 id="references">References</h2>
+<div class="refs-note">
+  <p style="margin:0"><strong>How these references work.</strong> Numbered entries [1]–[70] are web sources actually read for this chapter; each link uses the verbatim URL recorded in the research files — no URL was constructed or guessed. Entries marked <span class="ptag">PRINT</span> are print sources (books, journal articles, and reports) cited in full without a link, because no stable open URL was used for them in the research. Where a web link leads to a PDF of a print paper, the entry says so. Figures attributed in the text as “reported,” “DEC-reported,” or “manufacturer's comparison” trace to the entries below with that status; disputed figures carry both values in the text. If a link has moved since verification (2026-12-02), the print citation in the same entry is the durable reference.</p>
+</div>
+
+<ol class="refs">
+  <li id="ref1">Dartmouth workshop — overview. <a href="https://en.wikipedia.org/wiki/Dartmouth_workshop">https://en.wikipedia.org/wiki/Dartmouth_workshop</a></li>
+  <li id="ref2">Dartmouth proposal reprint (<em>AI Magazine</em> 27(4), 2006). <a href="https://www.cs.utexas.edu/~pstone/Courses/109fall23/readings/W9-Dartmouth.pdf">https://www.cs.utexas.edu/~pstone/Courses/109fall23/readings/W9-Dartmouth.pdf</a></li>
+  <li id="ref3">Logic Theorist. <a href="https://en.wikipedia.org/wiki/Logic_Theorist">https://en.wikipedia.org/wiki/Logic_Theorist</a></li>
+  <li id="ref4">Logic Theorist — detailed chronicle with run breakdown. <a href="https://epoch.founden.co/events/logic-theorist">https://epoch.founden.co/events/logic-theorist</a></li>
+  <li id="ref5">General Problem Solver. <a href="https://en.wikipedia.org/wiki/General_Problem_Solver">https://en.wikipedia.org/wiki/General_Problem_Solver</a></li>
+  <li id="ref6">Means–ends analysis. <a href="https://en.wikipedia.org/wiki/Means-ends_analysis">https://en.wikipedia.org/wiki/Means-ends_analysis</a></li>
+  <li id="ref7">SHRDLU — detailed sourced chronicle. <a href="https://epoch.founden.co/events/shrdlu">https://epoch.founden.co/events/shrdlu</a></li>
+  <li id="ref8">Britannica, History of Artificial Intelligence (microworlds / SHRDLU). <a href="https://www.britannica.com/science/history-of-artificial-intelligence">https://www.britannica.com/science/history-of-artificial-intelligence</a></li>
+  <li id="ref9">Lighthill report guide (categories, combinatorial explosion). <a href="https://www.guidetoartificialintelligence.com/en/learn/what-was-the-lighthill-report/">https://www.guidetoartificialintelligence.com/en/learn/what-was-the-lighthill-report/</a></li>
+  <li id="ref10">MYCIN lesson (architecture, chaining, certainty factors, RULE037, evaluation). <a href="https://seehowthingswork.com/ai/units/expert-systems-ai-winters/mycin">https://seehowthingswork.com/ai/units/expert-systems-ai-winters/mycin</a></li>
+  <li id="ref11">Brandeis expert-systems lecture slides (forward/backward chaining, recognize–act cycle). <a href="https://www.cs.brandeis.edu/~cs35a/lectures/expertsys.pdf">https://www.cs.brandeis.edu/~cs35a/lectures/expertsys.pdf</a></li>
+  <li id="ref12">MYCIN. <a href="https://en.wikipedia.org/wiki/MYCIN">https://en.wikipedia.org/wiki/MYCIN</a></li>
+  <li id="ref13">History of Expert Systems (450 rules Ch. 36; 65% vs 55.5% mean; 70% vs 44%). <a href="https://resources.rework.com/libraries/history-of-ai/history-of-expert-systems">https://resources.rework.com/libraries/history-of-ai/history-of-expert-systems</a></li>
+  <li id="ref14">Expert Systems: MYCIN, XCON and the Knowledge Bottleneck (65% vs 42.5–62.5%; half-hour consultations; liability/integration/upkeep; rule interaction). <a href="https://kindatechnical.com/history-of-ai/lesson-9-expert-systems-and-their-applications.html">https://kindatechnical.com/history-of-ai/lesson-9-expert-systems-and-their-applications.html</a></li>
+  <li id="ref15">XCON. <a href="https://en.wikipedia.org/wiki/Xcon">https://en.wikipedia.org/wiki/Xcon</a></li>
+  <li id="ref16">Second AI winter chronicle (LMI auction; Symbolics revenues/bankruptcy; DARPA budgets; AAAI 16,421; DEC 59 staff; McCarthy “brittle”). <a href="https://epoch.founden.co/events/second-ai-winter">https://epoch.founden.co/events/second-ai-winter</a></li>
+  <li id="ref17">Introduction to Machine Learning Systems (Feigenbaum 1984 bottleneck definition). <a href="https://mlsysbook.ai/vol1/introduction/introduction.html">https://mlsysbook.ai/vol1/introduction/introduction.html</a></li>
+  <li id="ref18">The Rule-Based Interregnum (tacit knowledge, brittleness, Polanyi). <a href="https://jameshoward.us/2026/05/20/the-rule-based-interregnum/">https://jameshoward.us/2026/05/20/the-rule-based-interregnum/</a></li>
+  <li id="ref19">Fuzzy Logic — history (Zadeh, Mamdani, kilns, Sendai, Japan boom, LIFE, modern niche). <a href="https://www.geschichte-der-informatik.de/articles/fuzzy_logic/">https://www.geschichte-der-informatik.de/articles/fuzzy_logic/</a></li>
+  <li id="ref20">Membership function (mathematics). <a href="https://en.wikipedia.org/wiki/Membership_function_(mathematics)">https://en.wikipedia.org/wiki/Membership_function_(mathematics)</a></li>
+  <li id="ref21">Fuzzy control system (linguistic variables, Mamdani steps, kilns, Canon AF, Mitsubishi, LIFE). <a href="https://en.wikipedia.org/wiki/Fuzzy_control_system">https://en.wikipedia.org/wiki/Fuzzy_control_system</a></li>
+  <li id="ref22">Fuzzy logic systems — course notes (Mamdani four steps). <a href="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/08-fuzzy-logic.html">https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/08-fuzzy-logic.html</a></li>
+  <li id="ref23">Defuzzification (centroid formula and alternatives). <a href="https://www.sciencedirect.com/topics/computer-science/defuzzification">https://www.sciencedirect.com/topics/computer-science/defuzzification</a></li>
+  <li id="ref24">Fuzzy logic worked example — fan controller (teaching example; arithmetic re-derived for this page). <a href="https://smsakeefsani.hbitcorp.com/courses/ai/w05/l2/">https://smsakeefsani.hbitcorp.com/courses/ai/w05/l2/</a></li>
+  <li id="ref25">Namboku Line (Sendai) — fuzzy ATO opening and performance. <a href="https://en.wikipedia.org/wiki/Namboku_Line_(Sendai)">https://en.wikipedia.org/wiki/Namboku_Line_(Sendai)</a></li>
+  <li id="ref26">History of train automation (Sendai as first fuzzy subway speed control). <a href="https://en.wikipedia.org/wiki/History_of_train_automation">https://en.wikipedia.org/wiki/History_of_train_automation</a></li>
+  <li id="ref27">Fuzzy logic goes to market (<em>New Scientist</em>, 1992; LIFE £25M; Matsushita sales claim). <a href="https://www.newscientist.com/article/1825382-fuzzy-logic-goes-to-market/">https://www.newscientist.com/article/1825382-fuzzy-logic-goes-to-market/</a></li>
+  <li id="ref28">INSEAD WP 93/05, Fuzzy Logic Applications: Technological and Strategic Issues. <a href="https://flora.insead.edu/fichiersti_wp/Inseadwp1993/93-05.pdf">https://flora.insead.edu/fichiersti_wp/Inseadwp1993/93-05.pdf</a></li>
+  <li id="ref29">Lotfi Zadeh — biography and reception (Kálmán/Kahan/Proxmire; possibility theory). <a href="https://www.geschichte-der-informatik.de/articles/lotfi_zadeh/">https://www.geschichte-der-informatik.de/articles/lotfi_zadeh/</a></li>
+  <li id="ref30">Fuzzy logic (degrees of truth vs probability; glass example). <a href="https://en.wikipedia.org/wiki/Fuzzy_logic">https://en.wikipedia.org/wiki/Fuzzy_logic</a></li>
+  <li id="ref31">Brooks (1986), A Robust Layered Control System for a Mobile Robot — PDF of print paper. <a href="https://cim.mcgill.ca/~jer/courses/ai/readings/brooks-robust.pdf">https://cim.mcgill.ca/~jer/courses/ai/readings/brooks-robust.pdf</a></li>
+  <li id="ref32">Brooks interview describing Allen/Herbert/Genghis hardware. <a href="https://createdigital.org.au/rethink-robotics-collaborative-robots-pioneer/">https://createdigital.org.au/rethink-robotics-collaborative-robots-pioneer/</a></li>
+  <li id="ref33">NEC C&amp;C Prize 2021 citation (Genghis 1991 dating; iRobot; Robust.AI). <a href="https://www.candc.or.jp/en/2021/group_b.html">https://www.candc.or.jp/en/2021/group_b.html</a></li>
+  <li id="ref34">Brooks (1990), Elephants Don't Play Chess — PDF of print paper (exact slogan, §3). <a href="https://www2.cs.sfu.ca/~vaughan/teaching/894/papers/elephants.pdf">https://www2.cs.sfu.ca/~vaughan/teaching/894/papers/elephants.pdf</a></li>
+  <li id="ref35">Brooks (1991), Intelligence without representation — PDF of print paper. <a href="https://people.csail.mit.edu/brooks/papers/representation.pdf">https://people.csail.mit.edu/brooks/papers/representation.pdf</a></li>
+  <li id="ref36">What does an artificial design agent mean by being situated? (<em>Design Studies</em> 26(5), 2005; partial-models nuance). <a href="https://www.academia.edu/56394209/What_does_an_artificial_design_agent_mean_by_being_situated_">https://www.academia.edu/56394209/What_does_an_artificial_design_agent_mean_by_being_situated_</a></li>
+  <li id="ref37">Gat, On Three-Layer Architectures — PDF of print chapter (limits, three-layer synthesis). <a href="https://flownet.com/ron/papers/tla.pdf">https://flownet.com/ron/papers/tla.pdf</a></li>
+  <li id="ref38">Secondary critique source (Thrun probabilistic-representation contrast; paraphrase only). <a href="https://datasets.osmarks.net/alignment_texts/4f/3602fc7131c741ecb7d33bc2592d04422de2a51a62876c80b0530716a5b31cffd6ea4c2e3e430d4b51121fe4cb2f59a350bd368eea2bc5902bd423476e5b01.html">https://datasets.osmarks.net/alignment_texts/4f/3602fc7131c741ecb7d33bc2592d04422de2a51a62876c80b0530716a5b31cffd6ea4c2e3e430d4b51121fe4cb2f59a350bd368eea2bc5902bd423476e5b01.html</a></li>
+  <li id="ref39">Roomba book excerpt (Wiley; “physical embodiment of Brooks' subsumption architecture”). <a href="https://catalogimages.wiley.com/images/db/pdf/0470072717.excerpt.pdf">https://catalogimages.wiley.com/images/db/pdf/0470072717.excerpt.pdf</a></li>
+  <li id="ref40">Roomba milestone (launch price $199, secondary). <a href="https://achievements.ai/milestone/roomba-from-the-irobot-corp">https://achievements.ai/milestone/roomba-from-the-irobot-corp</a></li>
+  <li id="ref41">Brooks, Peer Review (rejected AIM-899 draft; removed vacuum passage). <a href="https://rodneybrooks.com/peer-review/">https://rodneybrooks.com/peer-review/</a></li>
+  <li id="ref42">Rethink Robotics. <a href="https://en.wikipedia.org/wiki/Rethink_Robotics">https://en.wikipedia.org/wiki/Rethink_Robotics</a></li>
+  <li id="ref43">Rethink Robotics shutdown (3 Oct 2018; $149.5M raised). <a href="https://www.therobotreport.com/rethink-robotics-shutdown/">https://www.therobotreport.com/rethink-robotics-shutdown/</a></li>
+  <li id="ref44">Bovshover (2025), subsumption extended to Agentic AI — proposal/analogy. <a href="https://mdpi-res.com/d_attachment/algorithms/algorithms-18-00773/article_deploy/algorithms-18-00773-v2.pdf?version=1765448560">https://mdpi-res.com/d_attachment/algorithms/algorithms-18-00773/article_deploy/algorithms-18-00773-v2.pdf?version=1765448560</a></li>
+  <li id="ref45">Ritschard (2013), CHAID and Earlier Supervised Tree Methods (CLS-1…CLS-9). <a href="https://mephisto.unige.ch/pub/publications/gr/Ritschard-chaid-edm.pdf">https://mephisto.unige.ch/pub/publications/gr/Ritschard-chaid-edm.pdf</a></li>
+  <li id="ref46">Quinlan (1993), <em>C4.5</em>, Chapter 2 — PDF of print book chapter (skeleton, gain ratio, continuous tests). <a href="http://mercury.webster.edu/aleshunas/source%20code%20and%20executables/C4.5/Chapter%202.pdf">http://mercury.webster.edu/aleshunas/source%20code%20and%20executables/C4.5/Chapter%202.pdf</a></li>
+  <li id="ref47">Quinlan (1986), Induction of Decision Trees — PDF of print paper. <a href="https://www2.cs.sfu.ca/CourseCentral/741/jpei/readings/Quin86.pdf">https://www2.cs.sfu.ca/CourseCentral/741/jpei/readings/Quin86.pdf</a></li>
+  <li id="ref48">Information gain (formulas, PlayTennis table, gain ratio). <a href="https://algorithm.tamnd.com/information-gain/">https://algorithm.tamnd.com/information-gain/</a></li>
+  <li id="ref49">C4.5 overview (rulesets, See5/C5.0 succession). <a href="https://aiwiki.ai/wiki/c4_5">https://aiwiki.ai/wiki/c4_5</a></li>
+  <li id="ref50">C4.5 implementation documentation (gain ratio, continuous splits, fractional missing values, pruning defaults). <a href="https://www.swi-prolog.org/pack/file_details/logtalk/logtalk-3.103.0/docs/handbook/libraries/c45_classifier.html">https://www.swi-prolog.org/pack/file_details/logtalk/logtalk-3.103.0/docs/handbook/libraries/c45_classifier.html</a></li>
+  <li id="ref51">Top Ten Algorithms in Data Mining, C4.5 chapter (pessimistic pruning, letter-recognition errors). <a href="https://cdn-avatars.qwak.ai/datasets/thefcraft/gentoomen-lib/resolve/829e093d862d88fda27a645e8cd42cea5ead9b14/Algorithms/Top%20Ten%20Data%20Mining%20Algos%20Chapters/%232.pdf?download=true">https://cdn-avatars.qwak.ai/datasets/thefcraft/gentoomen-lib/resolve/829e093d862d88fda27a645e8cd42cea5ead9b14/Algorithms/Top%20Ten%20Data%20Mining%20Algos%20Chapters/%232.pdf?download=true</a></li>
+  <li id="ref52">Decision trees overview (CART/Gini/cost-complexity summary). <a href="https://technav.ieee.org/topic/decision-trees/">https://technav.ieee.org/topic/decision-trees/</a></li>
+  <li id="ref53">CART (Gini, cost-complexity, surrogates). <a href="https://algorithm.tamnd.com/cart/">https://algorithm.tamnd.com/cart/</a></li>
+  <li id="ref54">Let the Data Decide (modern gloss “an expert system where the data writes the rules” — secondary phrasing only). <a href="https://www.jameshoward.us/2026/06/25/let-the-data-decide/">https://www.jameshoward.us/2026/06/25/let-the-data-decide/</a></li>
+  <li id="ref55">Single-tree limits (instability, interpretability decay). <a href="https://DiogoRibeiro7.github.io/machine-learning/decision_tree_algorithms/">https://DiogoRibeiro7.github.io/machine-learning/decision_tree_algorithms/</a></li>
+  <li id="ref56">Decision tree limits (axis-aligned staircase, extrapolation). <a href="https://medium.com/@udayjoga04/decision-tree-algorithm-717465afd40e">https://medium.com/@udayjoga04/decision-tree-algorithm-717465afd40e</a></li>
+  <li id="ref57">Ensemble methods (bagging 1996, gradient boosting 2001). <a href="https://aiwiki.ai/wiki/ensemble">https://aiwiki.ai/wiki/ensemble</a></li>
+  <li id="ref58">Decision forest (random forests 2001). <a href="https://aiwiki.ai/wiki/decision_forest">https://aiwiki.ai/wiki/decision_forest</a></li>
+  <li id="ref59">Chen &amp; Guestrin (2016), XGBoost — paper (HTML). <a href="https://arxiv.org/html/1603.02754">https://arxiv.org/html/1603.02754</a></li>
+  <li id="ref60">Ke et al. (2017), LightGBM — paper PDF. <a href="https://papers.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf">https://papers.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf</a></li>
+  <li id="ref61">Gorishniy et al. (2021), Revisiting Deep Learning Models for Tabular Data, NeurIPS 2021 — paper PDF. <a href="https://proceedings.neurips.cc/paper/2021/file/9d86d83f925f2149e9edb0ac3b49229c-Paper.pdf">https://proceedings.neurips.cc/paper/2021/file/9d86d83f925f2149e9edb0ac3b49229c-Paper.pdf</a></li>
+  <li id="ref62">Grinsztajn et al. (2022), Why do tree-based models still outperform deep learning on typical tabular data? NeurIPS 2022 — paper PDF. <a href="https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf">https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf</a></li>
+  <li id="ref63">Power, A Brief History of Decision Support Systems (Gorry &amp; Scott Morton 1971; Keen &amp; Scott Morton 1978; DSS→BI lineage). <a href="https://www.dssresources.com/history/dsshistory.html">https://www.dssresources.com/history/dsshistory.html</a></li>
+  <li id="ref64">Sprague (1980), A Framework for the Development of Decision Support Systems — first page. <a href="https://www.scribd.com/document/690692678/A-Framework-for-the-Development-of-Decision-Support-Systems">https://www.scribd.com/document/690692678/A-Framework-for-the-Development-of-Decision-Support-Systems</a></li>
+  <li id="ref65">Power DSS taxonomy (five types; knowledge-driven = expert systems). <a href="https://onlinelibrary.wiley.com/doi/10.1002/9781118785317.weom070211">https://onlinelibrary.wiley.com/doi/10.1002/9781118785317.weom070211</a></li>
+  <li id="ref66">IFPS. <a href="https://en.wikipedia.org/wiki/IFPS">https://en.wikipedia.org/wiki/IFPS</a></li>
+  <li id="ref67">Decision Support Systems — <em>Encyclopedia of Business</em> entry (spreadsheets as mini-DSS). <a href="https://www.referenceforbusiness.com/encyclopedia/Cos-Des/Decision-Support-Systems.html">https://www.referenceforbusiness.com/encyclopedia/Cos-Des/Decision-Support-Systems.html</a></li>
+  <li id="ref68">Watson, Business Intelligence: Past, Present and Future (Sprague triad → data marts/warehouses). <a href="https://www.scribd.com/document/716054451/WatsonBusinessIntelligence-PastPresentandFuturearticle">https://www.scribd.com/document/716054451/WatsonBusinessIntelligence-PastPresentandFuturearticle</a></li>
+  <li id="ref69">First AI winter chronicle (Lighthill narrow/broad; SUR; Dreyfus; terminology). <a href="https://epoch.founden.co/events/first-ai-winter">https://epoch.founden.co/events/first-ai-winter</a></li>
+  <li id="ref70">AI winter overview (1966/1969/1971–75/1973 timeline; ALPAC $20M; SUR $3M/yr; 1988 Strategic Computing cancellation). <a href="https://en.wikipedia.org/w/index.php?title=AI_winter&amp;oldid=1371263615">https://en.wikipedia.org/w/index.php?title=AI_winter&amp;oldid=1371263615</a></li>
+</ol>
+
+<h3>Print sources</h3>
+<ul class="printrefs">
+  <li><span class="ptag">PRINT</span> McCarthy, J., Minsky, M. L., Rochester, N. &amp; Shannon, C. E. (1955). <em>A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence</em> (August 31, 1955). Reprinted in <em>AI Magazine</em> 27(4), 2006, 12–14.</li>
+  <li><span class="ptag">PRINT</span> Newell, A. &amp; Simon, H. A. (1956). “The Logic Theory Machine.” <em>IRE Transactions on Information Theory</em> (September 1956).</li>
+  <li><span class="ptag">PRINT</span> Newell, A., Shaw, J. C. &amp; Simon, H. A. (1957). “Empirical Explorations of the Logic Theory Machine.” Western Joint Computer Conference, Los Angeles.</li>
+  <li><span class="ptag">PRINT</span> Newell, A., Shaw, J. C. &amp; Simon, H. A. (1959). <em>Report on a General Problem-Solving Program.</em> RAND Corporation.</li>
+  <li><span class="ptag">PRINT</span> Winograd, T. (1971). <em>Procedures as a Representation for Data in a Computer Program for Understanding Natural Language.</em> MIT AI Laboratory Technical Report 235 (dissertation, MIT, August 1970).</li>
+  <li><span class="ptag">PRINT</span> Winograd, T. (1972). <em>Understanding Natural Language.</em> Academic Press; <em>Cognitive Psychology</em> 3(1).</li>
+  <li><span class="ptag">PRINT</span> Shortliffe, E. H. &amp; Buchanan, B. G. (1975). “A model of inexact reasoning in medicine.” <em>Mathematical Biosciences</em> 23(3–4), 351–379.</li>
+  <li><span class="ptag">PRINT</span> Yu, V. L. et al. (1979). “Antimicrobial selection by a computer: A blinded evaluation by infectious diseases experts.” <em>JAMA</em> 242(12), 1279–1282.</li>
+  <li><span class="ptag">PRINT</span> Buchanan, B. G. &amp; Shortliffe, E. H., eds. (1984). <em>Rule-Based Expert Systems: The MYCIN Experiments of the Stanford Heuristic Programming Project.</em> Addison-Wesley. ISBN 978-0-201-10172-0.</li>
+  <li><span class="ptag">PRINT</span> Feigenbaum, E. A. (1984). “Knowledge Engineering: The Applied Side of Artificial Intelligence.” <em>Annals of the New York Academy of Sciences</em> 426(1), 91–107.</li>
+  <li><span class="ptag">PRINT</span> Polanyi, M. (1958). <em>Personal Knowledge.</em> University of Chicago Press.</li>
+  <li><span class="ptag">PRINT</span> Lenat, D. et al. (1985). “CYC: Using Common Sense Knowledge to Overcome Brittleness and Knowledge Acquisition Bottlenecks.” <em>AI Magazine</em>.</li>
+  <li><span class="ptag">PRINT</span> McDermott, J. (1982). “R1: A rule-based configurer of computer systems.” <em>Artificial Intelligence</em> 19(1), 39–88.</li>
+  <li><span class="ptag">PRINT</span> Soloway, E., Bachant, J. &amp; Jensen, K. (1987). “Assessing the Maintainability of XCON-in-RIME.” <em>Proceedings, National Conference on Artificial Intelligence (AAAI)</em> 6, 824–829.</li>
+  <li><span class="ptag">PRINT</span> Barker, V. E., O'Connor, D. E., Bachant, J. &amp; Soloway, E. (1989). “Expert systems for configuration at Digital: XCON and beyond.” <em>Communications of the ACM</em> 32(3), 298–318.</li>
+  <li><span class="ptag">PRINT</span> ALPAC (1966). <em>Language and Machines: Computers in Translation and Linguistics.</em> National Research Council / National Academy of Sciences.</li>
+  <li><span class="ptag">PRINT</span> Minsky, M. &amp; Papert, S. (1969). <em>Perceptrons.</em> MIT Press.</li>
+  <li><span class="ptag">PRINT</span> Lighthill, J. (1973). “Artificial Intelligence: A General Survey.” In <em>Artificial Intelligence: A Paper Symposium.</em> Science Research Council (survey dated July 1972).</li>
+  <li><span class="ptag">PRINT</span> Dreyfus, H. (1965). <em>Alchemy and Artificial Intelligence.</em> RAND Corporation; (1972). <em>What Computers Can't Do.</em></li>
+  <li><span class="ptag">PRINT</span> McDermott, D. et al. (1985). “The Dark Ages of AI” (1984 AAAI panel transcript). <em>AI Magazine</em>.</li>
+  <li><span class="ptag">PRINT</span> Norvig, P. (1992). <em>Paradigms of Artificial Intelligence Programming</em>, Ch. 16. Morgan Kaufmann.</li>
+  <li><span class="ptag">PRINT</span> Zadeh, L. A. (1965). “Fuzzy sets.” <em>Information and Control</em> 8(3), 338–353.</li>
+  <li><span class="ptag">PRINT</span> Mamdani, E. H. &amp; Assilian, S. (1975). “An experiment in linguistic synthesis with a fuzzy logic controller.” <em>International Journal of Man-Machine Studies</em> 7(1), 1–13.</li>
+  <li><span class="ptag">PRINT</span> Yasunobu, S., Miyamoto, S. &amp; Ihara, H. (1983). “A fuzzy control for train automatic stop control.” <em>Trans. SICE</em> 19(11), 873–880. (Abstract read.)</li>
+  <li><span class="ptag">PRINT</span> Yasunobu, S., Miyamoto, S. &amp; Ihara, H. (1984). “Fuzzy control for automatic train operation system.” <em>Control in Transportation Systems</em>, IFAC proceedings, 33–39. (Abstract read.)</li>
+  <li><span class="ptag">PRINT</span> Brooks, R. A. (1986). “A robust layered control system for a mobile robot.” <em>IEEE Journal of Robotics and Automation</em> RA-2(1), 14–23.</li>
+  <li><span class="ptag">PRINT</span> Brooks, R. A. (1990). “Elephants don't play chess.” <em>Robotics and Autonomous Systems</em> 6, 3–15.</li>
+  <li><span class="ptag">PRINT</span> Brooks, R. A. (1991). “Intelligence without representation.” <em>Artificial Intelligence</em> 47, 139–159.</li>
+  <li><span class="ptag">PRINT</span> Gat, E. “On three-layer architectures.” In <em>Artificial Intelligence and Mobile Robots</em> (Kortenkamp, Bonnasso &amp; Murphy, eds.), AAAI Press.</li>
+  <li><span class="ptag">PRINT</span> Hunt, E. B., Marin, J., &amp; Stone, P. J. (1966). <em>Experiments in Induction.</em> Academic Press.</li>
+  <li><span class="ptag">PRINT</span> Quinlan, J. R. (1993). <em>C4.5: Programs for Machine Learning.</em> Morgan Kaufmann.</li>
+  <li><span class="ptag">PRINT</span> Breiman, L., Friedman, J. H., Olshen, R. A., &amp; Stone, C. J. (1984). <em>Classification and Regression Trees.</em> Wadsworth.</li>
+  <li><span class="ptag">PRINT</span> Mitchell, T. M. (1997). <em>Machine Learning.</em> McGraw-Hill. (Ch. 3, PlayTennis Table 3.2.)</li>
+  <li><span class="ptag">PRINT</span> Breiman, L. (1996). “Bagging Predictors.” <em>Machine Learning</em> 24: 123–140.</li>
+  <li><span class="ptag">PRINT</span> Breiman, L. (2001). “Random Forests.” <em>Machine Learning</em> 45(1): 5–32.</li>
+  <li><span class="ptag">PRINT</span> Friedman, J. H. (2001). “Greedy Function Approximation: A Gradient Boosting Machine.” <em>Annals of Statistics</em> 29(5): 1189–1232.</li>
+  <li><span class="ptag">PRINT</span> Gorry, G. A., &amp; Scott Morton, M. S. (1971). “A Framework for Management Information Systems.” <em>Sloan Management Review</em>. (Page numbers unverified — omitted.)</li>
+  <li><span class="ptag">PRINT</span> Keen, P. G. W., &amp; Scott Morton, M. S. (1978). <em>Decision Support Systems: An Organizational Perspective.</em> Addison-Wesley.</li>
+  <li><span class="ptag">PRINT</span> Scott Morton, M. S. (1971). <em>Management Decision Systems.</em> Harvard Business School.</li>
+  <li><span class="ptag">PRINT</span> Sprague, R. H., Jr. (1980). “A Framework for the Development of Decision Support Systems.” <em>MIS Quarterly</em> 4(4): 1–26.</li>
+</ul>
+
+<footer>
+  <p>Chapter 1 of <em>How AI Broke Through</em>, a learning project. Sources verified 2026-12-02. Every figure on this page traces to the research files behind the References above; disputed and reported figures are labeled where they appear. Worked examples (MYCIN RULE037, fuzzy fan controller, Play Tennis, 8-row illustration) were re-derived independently before publication.</p>
+</footer>
+
+</div>
+</body>
+</html>
